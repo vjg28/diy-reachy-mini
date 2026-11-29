@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 640 200" role="img" aria-label="Bench test: adapter to the card's terminal, laptop USB to the RP2040, one servo on column 1"><style>svg{--sheet:#ffffff;--ink:#17202a;--muted:#5a6573;--accent:#1f62a8;--code-bg:#edf0f3;--pcb:#dcefe1;--pcb-edge:#3d8a56;--pin:#b8862a;--w-red:#d23a2e;--w-black:#1e242b;--w-orange:#e8861a;--w-brown:#7b4a24;--w-green:#2a9a4c;--w-white:#ffffff;--wedge:#8995a2;background:#fff}
+svg.dg { display: block; width: 100%; height: auto; max-width: 100%; color: var(--ink); font: 11px ui-monospace,Menlo,monospace; }
+.dg text { fill: currentColor; }
+.dg .lbl { font: 600 12px -apple-system,Segoe UI,Helvetica,Arial,sans-serif; }
+.dg .sm { font-size: 10.5px; }
+.dg .big { font: 700 20px ui-monospace,Menlo,monospace; }
+.dg .mut { fill: var(--muted); }
+.dg .acc { fill: var(--accent); }
+.dg .tr { fill: var(--w-red); font-weight: 600; }
+.dg .box { fill: var(--sheet); stroke: currentColor; stroke-width: 1.5; }
+.dg .pcb { fill: var(--pcb); stroke: var(--pcb-edge); stroke-width: 1.5; }
+.dg .pin { fill: var(--pin); }
+.dg .part { fill: var(--code-bg); stroke: currentColor; stroke-width: 1.2; }
+.dg .ln { fill: none; stroke: currentColor; stroke-width: 1; }
+.dg .ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.dg .cut { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.dg .dim { fill: none; stroke: var(--accent); stroke-width: 1; }
+.dg .dimh { fill: var(--accent); }
+.dg .dot { fill: currentColor; }
+.dg .we { fill: none; stroke: var(--wedge); stroke-linecap: round; stroke-linejoin: round; }
+.dg .w { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dg .wr { stroke: var(--w-red); } .dg .wk { stroke: var(--w-black); } .dg .wo { stroke: var(--w-orange); }
+.dg .wb { stroke: var(--w-brown); } .dg .wg { stroke: var(--w-green); } .dg .ww { stroke: var(--w-white); }
+.dg .wi { stroke: currentColor; }
+.dg .jg { fill: var(--w-green); }</style><rect width="100%" height="100%" fill="#fff"/><rect x="20" y="34" width="110" height="44" rx="6" class="box"/><text x="75" y="60" class="lbl" text-anchor="middle">5 V adapter</text><path class="we" stroke-width="5" d="M130 50 H230 V75 H268"/><path class="w wr" stroke-width="3" d="M130 50 H230 V75 H268"/><path class="we" stroke-width="5" d="M130 62 H218 V95 H268"/><path class="w wk" stroke-width="3" d="M130 62 H218 V95 H268"/><text x="176" y="42" class="mut sm" text-anchor="middle">bench lead</text><rect x="20" y="122" width="110" height="44" rx="6" class="box"/><text x="75" y="148" class="lbl" text-anchor="middle">laptop</text><path class="we" stroke-width="5" d="M130 144 H318"/><path class="w wi" stroke-width="3" d="M130 144 H318"/><text x="224" y="136" class="mut sm" text-anchor="middle">USB</text><rect x="268" y="40" width="180" height="140" rx="6" class="pcb"/><text x="372" y="60" class="lbl" text-anchor="middle">header card</text><rect x="268" y="62" width="26" height="46" rx="3" class="part"/><circle cx="281" cy="75" r="5" class="box"/><circle cx="281" cy="95" r="5" class="box"/><rect x="318" y="126" width="80" height="36" rx="3" class="part"/><text x="358" y="149" class="sm" text-anchor="middle">RP2040</text><rect x="432" y="76" width="8" height="8" class="pin"/><rect x="432" y="101" width="8" height="8" class="pin"/><rect x="432" y="126" width="8" height="8" class="pin"/><text x="424" y="84" class="sm" text-anchor="end">S</text><text x="424" y="109" class="sm" text-anchor="end">V</text><text x="424" y="134" class="sm" text-anchor="end">G</text><path class="we" stroke-width="4.5" d="M440 80 H480 V92 H530"/><path class="w wo" stroke-width="2.5" d="M440 80 H480 V92 H530"/><path class="we" stroke-width="4.5" d="M440 105 H530"/><path class="w wr" stroke-width="2.5" d="M440 105 H530"/><path class="we" stroke-width="4.5" d="M440 130 H480 V120 H530"/><path class="w wb" stroke-width="2.5" d="M440 130 H480 V120 H530"/><rect x="530" y="78" width="90" height="58" rx="6" class="box"/><text x="575" y="103" class="lbl" text-anchor="middle">spare</text><text x="575" y="120" class="mut sm" text-anchor="middle">MG90S</text><text x="575" y="160" class="mut sm" text-anchor="middle">column 1 = GP0</text></svg>

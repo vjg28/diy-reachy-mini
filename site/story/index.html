@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How It Was Made · Reachy Mini Off-the-Shelf Build</title>
+<meta name="description" content="How a low-cost Reachy Mini was designed in code with Claude and text-to-cad, checked in simulation, printed, wired, assembled and calibrated.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../site/assets/site.css">
+<script src="../assets/site.js" defer></script>
+<style>
+  /* ---------- page: How it was made ---------- */
+  body.site { overflow-x: hidden; }
+  .section > *, .hero > * { min-width: 0; }
+  .wrap.section { padding-left: 16px; padding-right: 16px; }
+  .media { background: #e7ecea; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .media { background: #1b2421; } }
+  :root[data-theme="dark"] .media { background: #1b2421; }
+  .media.dark { background: #212629; }
+  .media video, .media img { aspect-ratio: auto; }
+
+  /* hero */
+  .hero { padding: 48px 16px 24px; display: grid; gap: 26px; }
+  .hero h1 { font-size: clamp(2.3rem, 6.4vw, 4.4rem); font-weight: 800; letter-spacing: -.01em; max-width: 16ch; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero-film { position: relative; }
+  .hero-film video { aspect-ratio: 16 / 9; background: #dfe5e2; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 18px; padding: 6px 0; }
+
+  /* three ideas */
+  .idea { position: relative; padding-top: 52px; }
+  .idea .n { position: absolute; top: 18px; left: 20px; font: 600 12px/1 var(--mono); color: var(--hot); letter-spacing: .08em; }
+
+  /* rules */
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+  .rules li { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 18px; display: grid; gap: 6px; }
+  .rules b { font: 750 1.06rem/1.25 var(--display); font-stretch: 88%; }
+  .rules span { color: var(--muted); font-size: .94rem; }
+  .rules small { font: 600 11px/1.3 var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* loop diagram */
+  .loop { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .loop .step { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 9px 12px; font: 600 14px/1.2 var(--body); }
+  .loop .step.hot { border-color: var(--hot); color: var(--hot); background: var(--hot-soft); }
+  .loop .arr { color: var(--muted); font: 600 14px/1 var(--mono); }
+
+  /* timeline rail */
+  .rail { position: sticky; top: var(--navh, 52px); z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); margin: 0 -16px; padding: 10px 16px; }
+  .rail ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .rail ol::-webkit-scrollbar { display: none; }
+  .rail a { display: flex; gap: 7px; align-items: center; white-space: nowrap; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--rule);
+    background: var(--sheet); color: var(--muted); text-decoration: none; font: 600 13px/1 var(--body); }
+  .rail a i { font: 600 11px/1 var(--mono); font-style: normal; color: var(--accent); }
+  .rail a[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+  .rail a[aria-current="true"] i { color: var(--sheet); }
+  .tl-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button.chip { font: 600 13px/1 var(--body); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+  button.chip:hover { border-color: var(--accent); }
+  button.chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+  .phases { display: grid; gap: 0; position: relative; }
+  .phase { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 18px; padding: 34px 0; scroll-margin-top: calc(var(--navh, 52px) + 64px); }
+  .phase + .phase { border-top: 1px dashed var(--rule); }
+  .phase .dot { width: 46px; height: 46px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+    font: 800 1.1rem/1 var(--display); font-stretch: 80%; border: 2px solid var(--accent); }
+  .phase .spine { display: grid; justify-items: center; grid-template-rows: auto 1fr; gap: 8px; }
+  .phase .spine::after { content: ""; width: 2px; background: var(--rule); height: 100%; }
+  .phase .body { display: grid; gap: 16px; min-width: 0; }
+  .phase .top { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 860px) { .phase .top { grid-template-columns: 1fr; } .phase { grid-template-columns: 40px minmax(0,1fr); gap: 0 12px; } .phase .dot { width: 36px; height: 36px; font-size: .95rem; } }
+  .phase .when { font: 600 12px/1 var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .phase h3 { font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 800; }
+  .phase .txt { display: grid; gap: 12px; }
+  .phase .txt p { color: var(--ink); }
+  .phase .why { color: var(--muted); }
+  details.it { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; }
+  details.it > summary { cursor: pointer; list-style: none; padding: 13px 16px; font: 700 15px/1.2 var(--body); display: flex; gap: 10px; align-items: center; }
+  details.it > summary::-webkit-details-marker { display: none; }
+  details.it > summary::before { content: "+"; font: 600 16px/1 var(--mono); color: var(--accent); width: 14px; }
+  details.it[open] > summary::before { content: "–"; }
+  details.it > summary small { margin-left: auto; color: var(--muted); font: 600 12px/1 var(--mono); }
+  details.it .in { padding: 0 16px 16px; display: grid; gap: 14px; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+  ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; font-size: .97rem; }
+  ol.steps > li::before { content: counter(s, decimal-leading-zero); font: 600 12px/1.9 var(--mono); color: var(--accent); }
+  ol.steps b { font-weight: 700; }
+  .wrong { border-left: 3px solid var(--hot); background: var(--hot-soft); border-radius: 0 10px 10px 0; padding: 12px 16px; display: grid; gap: 6px; }
+  .wrong h4 { margin: 0; font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--hot); }
+  .wrong ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .95rem; }
+  .deeper { font-size: .9rem; color: var(--muted); }
+  .phases.only-wrong .phase .txt > p, .phases.only-wrong .phase .media, .phases.only-wrong details.it, .phases.only-wrong .deeper, .phases.only-wrong figure { display: none; }
+  .phases.only-wrong .phase .top { grid-template-columns: 1fr; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .duo.real .media img, .duo.real .media video { aspect-ratio: 3 / 4; object-fit: cover; height: auto; }
+  .pill.bench { padding: 4px 8px; font-size: 11px; margin-right: 4px; background: var(--hot-soft); color: var(--hot); }
+  q { quotes: "“" "”"; font-style: italic; }
+
+  /* text-to-cad */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button { font: 600 14px/1 var(--body); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rule); background: var(--sheet); color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected="true"], .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .ex { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  @media (max-width: 960px) { .ex { grid-template-columns: minmax(0, 1fr); } }
+  .ex[hidden] { display: none; }
+  .ex .col { display: grid; gap: 10px; min-width: 0; }
+  .ex .lab { font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--accent); display: flex; gap: 8px; align-items: center; }
+  .ex .lab::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .prompt { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px 14px 14px 4px; padding: 16px; font-size: 1.02rem; display: grid; gap: 10px; }
+  .prompt .who { font: 600 11px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+  .prompt .did { font-size: .93rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 10px; }
+  .ex pre { max-height: 430px; font-size: 12.5px; }
+  .tok-k { color: #a2357a; } .tok-s { color: #2f7d32; } .tok-c { color: var(--muted); font-style: italic; } .tok-n { color: #b05a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tok-k { color: #ff8ccf; } :root:not([data-theme="light"]) .tok-s { color: #9be49f; } :root:not([data-theme="light"]) .tok-n { color: #ffbd6e; } }
+  :root[data-theme="dark"] .tok-k { color: #ff8ccf; } :root[data-theme="dark"] .tok-s { color: #9be49f; } :root[data-theme="dark"] .tok-n { color: #ffbd6e; }
+
+  /* kept vs new */
+  .kv { display: grid; gap: 12px; }
+  .kv h3 { display: flex; gap: 10px; align-items: center; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .kv ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--muted); }
+  .kv ul b { color: var(--ink); font-weight: 600; }
+
+  /* compare slider */
+  .cmp-wrap { display: grid; gap: 14px; }
+  .cmp { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid var(--rule); background: #eef2f5; --x: 50%; aspect-ratio: 4 / 3; max-height: 72vh; margin: 0 auto; width: 100%; touch-action: pan-y; }
+  .cmp.tall { width: min(100%, 520px); }
+  .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .cmp .before { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+  .cmp .bar { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--hot); pointer-events: none; }
+  .cmp .knob { position: absolute; top: 50%; left: var(--x); width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: var(--hot); color: #fff;
+    display: grid; place-items: center; font: 700 15px/1 var(--mono); pointer-events: none; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  .cmp .tag { position: absolute; top: 12px; font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 6px 9px; border-radius: 6px; pointer-events: none; }
+  .cmp .tag.b { left: 12px; background: #16201c; color: #fff; }
+  .cmp .tag.a { right: 12px; background: var(--hot); color: #fff; }
+  .cmp input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  .cmp input[type="range"]:focus-visible + .knob { outline: 3px solid var(--accent); outline-offset: 2px; }
+  body.site a.card { color: var(--ink); }
+  .three { max-width: 760px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .three figure .media { background: #eef2f5; }
+  .three figcaption b { color: var(--ink); }
+
+  /* sim teaser */
+  a.teaser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+  a.teaser .t { padding: 26px; display: grid; gap: 12px; align-content: center; }
+  a.teaser img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 220px; }
+  @media (max-width: 760px) { a.teaser { grid-template-columns: 1fr; } }
+  .go { font: 700 15px/1 var(--body); color: var(--accent); }
+
+  .links { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .links a.card { padding: 16px; gap: 4px; }
+  .links a.card b { font: 750 1.05rem/1.2 var(--display); font-stretch: 88%; }
+  .links a.card span { color: var(--muted); font-size: .9rem; }
+  .links code { font-size: .8em; }
+  @media (prefers-reduced-motion: reduce) { a.card { transition: none; } }
+</style>
+</head>
+<body class="site">
+
+<main>
+<!-- ================= HERO ================= -->
+<header class="wrap hero" id="top">
+  <div class="head" style="max-width:none">
+    <p class="eyebrow">How it was made</p>
+    <h1>Designed in code. <em>Built on a bench.</em></h1>
+    <p class="lede">Pollen Robotics' Reachy Mini, rebuilt from hobby servos and parts ordered in India. Every new part was written as Python CAD with Claude and <a href="https://github.com/earthtojake/text-to-cad">text-to-cad</a>, checked against Pollen's own meshes and in simulation, and only then printed. This page shows how, one iteration at a time.</p>
+  </div>
+  <figure class="hero-film">
+    <div class="media">
+      <video controls playsinline preload="metadata" poster="../../media/video/posters/film_how_it_was_designed.jpg">
+        <source src="../../media/video/film_how_it_was_designed.mp4" type="video/mp4">
+      </video>
+    </div>
+    <figcaption>How it was designed, 53 s, with music: renders made from the CAD, and clips from the text-to-cad viewer.</figcaption>
+  </figure>
+  <div class="stats">
+    <div class="stat"><b>~4,500</b><span>prompts across 15 Claude sessions</span></div>
+    <div class="stat"><b>96</b><span>commits: CAD and software</span></div>
+    <div class="stat"><b>379</b><span>software tests by the end</span></div>
+    <div class="stat"><b data-var="cost_inr">~₹10,400</b><span>in parts for one robot, from the parts list</span></div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="#timeline">Walk the timeline</a>
+    <a class="btn ghost" href="#text-to-cad">See prompts and code</a>
+    <a class="btn ghost" href="simulation.html">The simulation</a>
+  </div>
+</header>
+
+<!-- ================= THE IDEA ================= -->
+<section class="wrap section" id="idea">
+  <div class="head">
+    <p class="eyebrow">The approach</p>
+    <h2>Three ideas carried the whole build</h2>
+    <p class="lede">They came out of the first session, and every later decision was checked against them.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card idea"><span class="n">01</span><h3>Keep Pollen's shells</h3><p>Pollen publishes simulation meshes, not editable CAD. So the parts you see (body, head, glasses) are printed exactly as Pollen drew them, and the robot still looks like a Reachy Mini.</p></div>
+    <div class="card idea"><span class="n">02</span><h3>Redesign what moves, in code</h3><p>Everything that holds a motor, a bearing or a board is new: a Python function per part, placed on Pollen's real joint axes read from Pollen's model files.</p></div>
+    <div class="card idea"><span class="n">03</span><h3>Check before you print</h3><p>Every change re-ran a fit check against Pollen's meshes, an arm sweep and a torque report, then a simulation. Printing and buying came after the checks passed.</p></div>
+  </div>
+</section>
+
+<!-- ================= GUIDELINES ================= -->
+<section class="wrap section" id="rules">
+  <div class="head">
+    <p class="eyebrow">How the guidelines were created</p>
+    <h2>Rules written down after something went wrong</h2>
+    <p class="lede">None of these were planned. Each one was added to the project notes, or to Claude's memory, when a mistake showed it was needed, and the build guide was rewritten around them.</p>
+  </div>
+  <ul class="rules">
+    <li><small>the camera</small><b>Leave Pollen's visible parts untouched</b><span>A camera hole cut between the eyes was rejected (<q>You can't edit the drawing</q>). New parts fit behind Pollen's, never through them.</span></li>
+    <li><small>the servos</small><b>Check Indian stock before designing around a part</b><span>The first servo, a 3-row header, one screw length and the first camera each cost a redesign because they weren't sold here or arrived too late.</span></li>
+    <li><small>the bearing</small><b>Tag the old design before a big change</b><span>Before the bearing swap, the working design was tagged in git so it could come back.</span></li>
+    <li><small>the carts</small><b>Count fasteners joint by joint</b><span><q>These are extremely critical screws. How did we miss them?</q> Every screw is now listed per joint, from our CAD and Pollen's guide.</span></li>
+    <li><small>head_back</small><b>Fix a mesh feature by feature, never globally</b><span>Smoothing every curve changed the shape. Only the broken features get rebuilt, and everything else stays as Pollen drew it.</span></li>
+    <li><small>deliveries</small><b>Datasheet sizes are guesses until measured</b><span>Each part that arrived was measured on a form, and the CAD was re-cut to the real part before the part that holds it was printed.</span></li>
+    <li><small>the foot</small><b>Explain before editing</b><span><q>Tell me what you are doing before you start editing stuff.</q> Claude proposes a change, with a section drawing if needed, and waits for a yes.</span></li>
+    <li><small>the bench</small><b>Rewire only with the power off, and add no second ground</b><span>A live rewire overheated the sound card, and an extra ground wire made a hum loop. Both rules went into the guide.</span></li>
+    <li><small>software</small><b>The servos can't report back, so be careful</b><span>Hobby servos give no feedback. Every pose goes through a collision check against Pollen's shells, with a margin measured on the robot.</span></li>
+  </ul>
+  <div class="card" style="gap:14px">
+    <h3>The loop every part went through</h3>
+    <div class="loop" aria-label="The design loop">
+      <span class="step">Ask in plain words</span><span class="arr">→</span>
+      <span class="step">Claude proposes a plan</span><span class="arr">→</span>
+      <span class="step">Yes / change it</span><span class="arr">→</span>
+      <span class="step">Python CAD</span><span class="arr">→</span>
+      <span class="step">Fit check + sweep</span><span class="arr">→</span>
+      <span class="step">Snapshot</span><span class="arr">→</span>
+      <span class="step">Plate + print</span><span class="arr">→</span>
+      <span class="step hot">Measure the real part</span><span class="arr">↺</span>
+    </div>
+    <p>The build guide grew the same way. It was first drawn from the CAD (a step per joint, with pictures from the model), then rewritten as the robot was built: six phases, bag codes from the shop invoice, labelled photos where a drawing wasn't enough, and a log of everything the guide got wrong.</p>
+  </div>
+</section>
+
+<!-- ================= TIMELINE ================= -->
+<section class="wrap section" id="timeline" aria-labelledby="tl-h">
+  <div class="head">
+    <p class="eyebrow">Every iteration, in order</p>
+    <h2 id="tl-h">The timeline</h2>
+    <p class="lede">Ten phases. Each says what changed and why. Open <b>Iterations</b> for every step, or switch on <b>Only what went wrong</b> to read the mistakes alone.</p>
+  </div>
+  <nav class="rail" aria-label="Timeline phases">
+    <ol>
+      <li><a href="#p1"><i>01</i>Kickoff</a></li>
+      <li><a href="#p2"><i>02</i>Design in code</a></li>
+      <li><a href="#p3"><i>03</i>Simulation &amp; fit</a></li>
+      <li><a href="#p4"><i>04</i>Ordering</a></li>
+      <li><a href="#p5"><i>05</i>Printing &amp; mesh fixes</a></li>
+      <li><a href="#p6"><i>06</i>Electronics</a></li>
+      <li><a href="#p7"><i>07</i>Assembly</a></li>
+      <li><a href="#p8"><i>08</i>Software</a></li>
+      <li><a href="#p9"><i>09</i>Calibration</a></li>
+      <li><a href="#p10"><i>10</i>V1 alive</a></li>
+    </ol>
+  </nav>
+  <div class="tl-tools">
+    <button class="chip" type="button" id="expandAll" aria-pressed="false">Open all iterations</button>
+    <button class="chip" type="button" id="onlyWrong" aria-pressed="false">Only what went wrong</button>
+  </div>
+
+  <div class="phases" id="phases">
+
+    <!-- 01 -->
+    <article class="phase" id="p1">
+      <div class="spine"><span class="dot">01</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">kickoff and research</p>
+            <h3>Pollen's CAD is meshes, so keep the shells and redesign what moves</h3>
+            <p>The brief was Pollen's Reachy Mini on affordable TowerPro servos, with parts from Indian shops. The first finding set the approach: Pollen publishes simulation meshes, not editable CAD, and the "print files" found online were the same bytes. So Pollen's shells are printed as they are, and only the parts that hold motors were redesigned.</p>
+            <p class="why">Two options were designed: <b>A</b>, Pollen's size with MG90S servos, and <b>B</b>, a bigger body with MG996Rs and a Pi inside. A won because its leg geometry is exactly Pollen's, so Pollen's kinematics run unchanged.</p>
+          </div>
+          <figure>
+            <div class="duo">
+              <div class="media"><img src="img/cad_robot_a.jpg" alt="Option A as first assembled in code, Pollen's shells see-through over the new parts" loading="lazy"></div>
+              <div class="media"><img src="img/cad_option_b.jpg" alt="Option B, the bigger body, designed alongside A and parked" loading="lazy"></div>
+            </div>
+            <figcaption>The first designs, as text-to-cad rendered them: option A (left) and option B (right). B was fit-checked and exported, then parked.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>7 steps</small></summary><div class="in">
+          <ol class="steps">
+            <li><span><b>Looked for better source files.</b> The downloadable print files were byte-for-byte Pollen's meshes, so there was nothing better to start from.</span></li>
+            <li><span><b>Servo, first try:</b> MG92B. Not sold in India. <b>Second try:</b> MG90S.</span></li>
+            <li><span><b>Compared torque the wrong way first.</b> As a percentage of Pollen's Dynamixels the MG90S looked far too weak. Working out what a head leg really needs from Pollen's own masses showed a small fraction of it: Pollen's motors have lots of headroom.</span></li>
+            <li><span><b>Both options built.</b> <q>Do A first, polish it. Then do B. Don't stop.</q> Both designed, fit-checked and exported with text-to-cad.</span></li>
+            <li><span><b>The crank arms looked oversized</b> next to a stock servo horn. A sweep in code showed a short crank reaches only about a third of the expressive poses, so the arms keep Pollen's length and the horn sits in a recess on the back.</span></li>
+            <li><span><b>The bearing.</b> Pollen's thin-section bearing costs ₹6,000–12,000 here. Deep-groove bearings were compared on Amazon.in through the browser, and a 6012ZZ at a few hundred rupees won. The old design was tagged in git first.</span></li>
+            <li><span><b>Architecture.</b> A Pi inside, or ESP32 with a battery over Wi-Fi? A sub-agent read Pollen's software: the daemon runs on a host computer and the Lite talks over USB. So: <q>USB and wired, but only one connector to the laptop.</q> No Pi; an RP2040-Zero turns targets into servo pulses.</span></li>
+          </ol>
+        </div></details>
+        <div class="wrong"><h4>What went wrong</h4><ul>
+          <li>The first servo wasn't sold in India.</li>
+          <li>The "percent of Pollen's motor" comparison was misleading. Real loads, from Pollen's masses, settled it.</li>
+          <li>An ESP32 can't read a USB webcam well, so the Wi-Fi idea died.</li>
+          <li>Claude claimed Pollen keeps its electronics under the speaker. It was read from connector meshes, it was wrong, and a commit corrected it.</li>
+        </ul></div>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="phase" id="p2">
+      <div class="spine"><span class="dot">02</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">design in code</p>
+            <h3>Every new part is a Python function</h3>
+            <p>Each part is a build123d model, placed where it sits in the robot, in Pollen's frame. The joint axes come from Pollen's MJCF read at the home pose, so a crank arm is drawn on the exact shaft Pollen's motor turned. Head drive, base, camera holder, electronics bay, head tray and antenna holders were all written this way.</p>
+            <p class="why">Being code, a part is a set of numbers: change one, rebuild, re-run the checks, re-export. That is what made a dozen redesigns possible.</p>
+          </div>
+          <figure>
+            <div class="media dark"><video class="loop" muted loop playsinline preload="none" poster="img/clip_c_head_drive.jpg"><source src="img/clip_c_head_drive.mp4" type="video/mp4"></video></div>
+            <figcaption>The head drive in the text-to-cad viewer: six MG90S on Pollen's joint axes, crank arms, rods and the Stewart plate.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>7 steps</small></summary><div class="in">
+          <ol class="steps">
+            <li><span><b>Head drive.</b> Six MG90S in cradle walls on one printed plate, every shaft on Pollen's axis and every crank ball where Pollen's was.</span></li>
+            <li><span><b>Base.</b> The yaw servo moved inside the bearing's bore as a small MG90S (the bearing carries the weight, the servo only turns), so the foot keeps Pollen's height.</span></li>
+            <li><span><b>Camera, take 1:</b> a whole webcam in the head. It would sit too far behind the face and see little. <b>Take 2:</b> a bare camera board between the eyes, with a hole in the face. Rejected: Pollen's face stays as drawn.</span></li>
+            <li><span><b>Camera, take 3:</b> into the big eye. Its M12 lens takes the place of Pollen's dummy lens in Pollen's own lens cap, so no Pollen part changes. Then the chosen board would arrive too late, so a sub-agent found one in stock (Waveshare OV4689) and the holder was redrawn.</span></li>
+            <li><span><b>The eye glass.</b> Pollen's moulded dome is sold nowhere and works as a strong lens. Flat discs stand in for it in the CAD. In the end the glass came from a watch repair shop.</span></li>
+            <li><span><b>Cables.</b> USB and power rise from the foot through the bearing's bore, around the yaw coupler, and up a slot in the deck.</span></li>
+            <li><span><b>Electronics.</b> A bay under the speaker; no capacitor (<q>I am not adding a capacitor and stuff</q>); an upright perfboard header card because 3-row right-angle headers aren't sold here; the hub's tray on the head's floor, found by a 1 mm free-space grid search of the head.</span></li>
+          </ol>
+          <figure><div class="media"><img src="img/still_0795.jpg" alt="Render of the head: the camera board behind the big eye, in Pollen's lens cap" loading="lazy"></div><figcaption>Take 3: the camera behind the big eye, inside Pollen's lens cap.</figcaption></figure>
+        </div></details>
+        <div class="wrong"><h4>What went wrong</h4><ul>
+          <li>The face hole: a design that changed Pollen's look, rejected.</li>
+          <li>A slow delivery forced a camera swap, and a new holder, just before ordering.</li>
+          <li>The fit check tested mesh points only, so visual snapshots became part of every check.</li>
+          <li>A scratch file named <code>socket.py</code> shadowed Python's own module and broke the CAD kernel. It was renamed.</li>
+        </ul></div>
+        <p class="deeper">Deeper: <a href="#text-to-cad">prompts and code below</a>, <a href="../../docs/TEXT_TO_CAD.md">TEXT_TO_CAD.md</a>, <a href="../../cad/">cad/src</a>.</p>
+      </div>
+    </article>
+
+    <!-- 03 -->
+    <article class="phase" id="p3">
+      <div class="spine"><span class="dot">03</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">simulation and fit checks</p>
+            <h3>Check it in the computer before buying or printing</h3>
+            <p>Three checks ran again and again. <code>check_fit.py</code> tests every new part against Pollen's shells and against each other, and swings each crank arm through its whole range. <code>torque_report.py</code> works out each servo's load per pose. And the robot runs in <b>MuJoCo</b> on Pollen's own model, with MG90S limits and the new parts' masses.</p>
+            <p class="why">A clean fit check prints nothing but "ok". Anything else is a collision with a place and a size, which goes back into the code.</p>
+          </div>
+          <figure>
+            <div class="media"><img src="img/sim_studio.jpg" alt="Option A standing in the MuJoCo simulator" loading="lazy"></div>
+            <figcaption>Option A in MuJoCo: Pollen's model with MG90S servos, our masses and our parts.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>6 steps</small></summary><div class="in">
+          <ol class="steps">
+            <li><span><b>Fit check v1:</b> points of Pollen's meshes inside our solids are collisions. Re-run after the bearing change, the camera, the eye windows and the bay.</span></li>
+            <li><span><b>Fit check v2:</b> added part-against-part overlaps and arm sweeps, plus snapshots with the shells hidden, because a points-only test can miss a thin overlap.</span></li>
+            <li><span><b>Torque.</b> Statics per pose for the head; the body's inertia from Pollen's model for the yaw. Result: the body turns no faster than 90° in 0.75 s, a limit the software enforces.</span></li>
+            <li><span><b>Why MuJoCo.</b> The head hangs on six rods, a closed loop. URDF only describes trees, so it can't hold the head up. Pollen's MJCF closes the loops, so the sim is Pollen's file with our changes.</span></li>
+            <li><span><b>The sim run.</b> Home pose, the corners of the everyday workspace, a 90° body turn: the head lands where asked, and the servo loads agree with the statics.</span></li>
+            <li><span><b>Firmware first, in a simulator.</b> The RP2040 firmware (nine targets at 50 Hz, hold on silence) ran in Wokwi before the board arrived.</span></li>
+          </ol>
+        </div></details>
+        <div class="wrong"><h4>What went wrong</h4><ul>
+          <li>Pollen's loop closures chatter at the default time step. The sim runs at half of it.</li>
+          <li>The sim can't show servo deadband, supply sag or cable drag, so those were left for the bench.</li>
+          <li>The real rods came out longer than Pollen's. How much that matters was answered later, in simulation: <a href="simulation.html">the rod-length study</a>.</li>
+        </ul></div>
+        <p class="deeper">Deeper: <a href="../../cad/SIM.md">cad/SIM.md</a>, <a href="../../docs/SIMULATION.md">docs/SIMULATION.md</a>.</p>
+      </div>
+    </article>
+
+    <!-- 04 -->
+    <article class="phase" id="p4">
+      <div class="spine"><span class="dot">04</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">ordering in India</p>
+            <h3>Two carts, and a redesign for every part out of stock</h3>
+            <p>Carts were filled on Robu and Amazon.in through the browser, add-to-cart only (the owner checked out). Each item came from whichever store was better, and the bill of materials was rebuilt from the final carts, not the other way round.</p>
+            <p class="why">Stock drove design: when a screw length was out of stock, the part that used it was redrawn for one that wasn't.</p>
+          </div>
+<figure>
+            <div class="duo real">
+              <div class="media"><img src="../../media/photos/1-parts/14_rp2040-zero-and-headers.jpg" alt="The RP2040-Zero board and header strips next to its shop bag" loading="lazy"></div>
+              <div class="media"><img src="../../media/photos/1-parts/12_threaded-rods.jpg" alt="Six threaded rods beside a tape measure" loading="lazy"></div>
+            </div>
+            <figcaption><span class="pill bench">From the bench</span> The RP2040-Zero as it arrived, and the six rods: uneven lengths, to be cut.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>6 steps</small></summary><div class="in">
+          <figure><div class="media"><img src="img/still_0945.jpg" alt="See-through render of the head with the USB hub, camera and sound card" loading="lazy"></div><figcaption>Off-the-shelf only: a USB hub, a USB sound card and an amp in the head; no custom PCB anywhere.</figcaption></figure>
+          <ol class="steps">
+            <li><span><b>Carts</b> on both stores; the BOM regenerated from them.</span></li>
+            <li><span><b>Screw audit:</b> <q>These are extremely critical screws. How did we miss them?</q> Every joint was walked through, in our CAD and in Pollen's assembly guide.</span></li>
+            <li><span><b>A screw out of stock</b> → the plate spacer redrawn with a deeper counterbore for a shorter one.</span></li>
+            <li><span><b>USB-C socket.</b> A laptop only powers a device that shows the right resistors on its CC pins; the basic breakout has none, so a board that has them was chosen.</span></li>
+            <li><span><b>Power.</b> The supply was sized from the servos' stall current and inrush, and a quality 5 V adapter recommended.</span></li>
+            <li><span><b>Deliveries</b> tracked on a parts map with arrived/due badges.</span></li>
+          </ol>
+        </div></details>
+        <div class="wrong"><h4>What went wrong</h4><ul>
+          <li>A 10 A adapter was ordered and a 5 A one arrived. The firmware now starts the servos one by one instead.</li>
+          <li>The hub's listing showed a small plug input; the board that arrived has USB-C. A cut USB data cable feeds it.</li>
+          <li>The rods arrived in uneven lengths, the horn screws didn't fit the horns, and the kit had no self-tapping screws.</li>
+        </ul></div>
+        <p class="deeper">Deeper: <a href="../../1-parts/BOM.md">1-parts/BOM.md</a>, <a href="../../1-parts/screws.md">screws, joint by joint</a>.</p>
+      </div>
+    </article>
+
+    <!-- 05 -->
+    <article class="phase" id="p5">
+      <div class="spine"><span class="dot">05</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">printing and mesh fixes</p>
+            <h3>Fourteen plates of grey PLA+, then colour</h3>
+            <p>Plates were laid out by script for a 220 mm printer. As parts arrived, each was measured on a shared form and the CAD was re-cut to the real part before printing what holds it. Pollen's head_back printed with visible facets, so its broken features were rebuilt one by one.</p>
+            <p class="why"><q>All pieces are printed now, not in PETG, but in grey PLA+</q>. A colour reprint and a spray-paint trial followed.</p>
+          </div>
+<figure>
+            <div class="duo real">
+              <div class="media"><video class="loop" muted loop playsinline preload="none" poster="../../media/video/posters/printing-grey-plate.jpg" aria-label="The printer laying down a plate of grey PLA+ parts"><source src="../../media/video/printing-grey-plate.mp4" type="video/mp4"></video></div>
+              <div class="media"><img src="../../media/photos/3-painting/07_all-parts-flatlay.jpg" alt="Every printed and painted part laid out on a table" loading="lazy"></div>
+            </div>
+            <figcaption><span class="pill bench">From the bench</span> A grey plate printing, and every part laid out before assembly.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>8 steps</small></summary><div class="in">
+          <ol class="steps">
+            <li><span><b>Plate 0, a test plate:</b> a stock servo horn must press into it. Then plates 1–13, with each part's orientation scored by bed contact against overhang.</span></li>
+            <li><span><b>Slicer settings</b> found by printing: normal supports everywhere (tree supports left overhangs hanging), a little elephant's-foot compensation, the seam at the back.</span></li>
+            <li><span><b>Faceted head_back.</b> Global smoothing was tried and rejected because it changed dimensions, then reverted. Instead the antenna fittings and four rim corners were rebuilt as true geometry (<a href="#mesh-fixes">before/after below</a>).</span></li>
+            <li><span><b>Measured, re-cut.</b> The foot's back panel was redrawn to the real USB-C board, switch and DC jack; the speaker tray went round for a round speaker; the camera holder moved to the measured board.</span></li>
+            <li><span><b>Two foot mistakes:</b> a chamfer drawn upside down started printing in mid-air, and the servo's wire slot was at the wrong end. Both fixed, and the rule <q>tell me what you are doing before you start editing</q> was saved.</span></li>
+            <li><span><b>Colour.</b> 21 filament colourways rendered on the model; "Mint Ranger" was reprinted. A spray-paint route ran in parallel.</span></li>
+            <li><span><b>Eye spacer rings</b> for the watch glass: five versions in thirty minutes, because the printed seat was deeper than Pollen's CAD said.</span></li>
+            <li><span><b>Late parts:</b> printed antenna whips <q>for now</q>, and body_down without Pollen's four unused cable clips.</span></li>
+          </ol>
+          <div class="grid g2">
+            <figure><div class="media"><img src="img/still_1095.jpg" alt="Exploded render of every part of the robot" loading="lazy"></div><figcaption>Every part, exploded, as the plates were planned.</figcaption></figure>
+            <figure><div class="media"><img src="../../media/photos/2-printing/02_head-back-grey.jpg" alt="The grey printed head_back held up to the light" loading="lazy" style="aspect-ratio:4/3;object-fit:cover"></div><figcaption>The grey head_back as printed, after the feature rebuild.</figcaption></figure>
+          </div>
+        </div></details>
+        <div class="wrong"><h4>What went wrong</h4><ul>
+          <li>Smoothing "fixed" the facets by changing the shape. Reverted.</li>
+          <li>The upside-down chamfer and the wrong-end wire slot.</li>
+          <li>The white top coat cracked: it went on an hour after primer, in cold night air.</li>
+          <li>Some scratch scripts (plate layouts, the head_back rebuild) were lost when a scratchpad was cleared. The printed files survive, and two scripts are in <code>cad/mesh_fixes/</code>.</li>
+        </ul></div>
+        <p class="deeper">Deeper: <a href="../../2-print/README.md">2-print/</a>, <a href="../../2-print/COLOUR.md">COLOUR.md</a>, <a href="#mesh-fixes">mesh fixes</a>.</p>
+      </div>
+    </article>
+
+    <!-- 06 -->
+    <article class="phase" id="p6">
+      <div class="spine"><span class="dot">06</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">electronics on the bench</p>
+            <h3>First solder joints, then nine servos, a camera and a voice on the desk</h3>
+            <p>Before anything went into the robot, everything was brought up on the desk: the header card soldered, MicroPython flashed onto the RP2040, one servo swept on video, then all nine centred. Then the hub, camera, sound card, amp, speaker and mic, until the robot's speaker said its first words.</p>
+            <p class="why">The software repo was started at the same time: firmware with a staggered servo start, and a bench tool to find the board and sweep one channel.</p>
+          </div>
+<figure>
+            <div class="duo real">
+              <div class="media"><video class="loop" muted loop playsinline preload="none" poster="../../media/video/posters/servo-sweep-bench-test.jpg" aria-label="The first MG90S servo sweeping on the bench"><source src="../../media/video/servo-sweep-bench-test.mp4" type="video/mp4"></video></div>
+              <div class="media"><img src="../../media/photos/4-electronics/01_header-card-on-rp2040.jpg" alt="The finished header card with the RP2040-Zero, held in hand" loading="lazy"></div>
+            </div>
+            <figcaption><span class="pill bench">From the bench</span> The first servo sweep, and the header card: first solder joints ever.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>6 steps</small></summary><div class="in">
+          <ol class="steps">
+            <li><span><b>The guide was rebuilt</b> into six phases (bench, base, drive, head, close up, power on) with the shop's bag codes per step.</span></li>
+            <li><span><b>First solder joints ever,</b> with an animated walkthrough made from the CAD. The card was trimmed to fit the bay.</span></li>
+            <li><span><b>Flash, then one servo:</b> a sweep filmed on a phone and checked frame by frame. Then all nine centred, one column at a time.</span></li>
+            <li><span><b>USB:</b> hub, camera and sound card enumerate through one cable; the first frame from the robot's camera.</span></li>
+            <li><span><b>Audio,</b> wire by wire, with a multimeter's beep mode as the referee.</span></li>
+            <li><span><b>The hub's lead:</b> a USB data cable cut and soldered to the foot's USB-C board.</span></li>
+          </ol>
+          <div class="grid g2">
+            <figure><div class="media"><img src="../../media/photos/4-electronics/07_usb-hub-wired.jpg" alt="The USB hub on the desk with the camera, sound card and laptop cables plugged in" loading="lazy" style="aspect-ratio:4/3;object-fit:cover"></div><figcaption>The bench test: hub, camera and sound card on one cable.</figcaption></figure>
+            <figure><div class="media dark"><video class="loop" muted loop playsinline preload="none" poster="img/clip_c_electronics.jpg"><source src="img/clip_c_electronics.mp4" type="video/mp4"></video></div><figcaption>Where it goes: the bay and header card in the CAD.</figcaption></figure>
+          </div>
+        </div></details>
+        <div class="wrong"><h4>What went wrong (a lot, in one bench test)</h4><ul>
+          <li>The audio cable's colours were non-standard, so the voice went to the wrong pins.</li>
+          <li>The sound card overheated and dropped off USB after wires were swapped with the power on.</li>
+          <li>macOS had the mic input at zero; the mic plug wasn't fully pushed in.</li>
+          <li>An extra ground wire between two USB-powered boards made a ground loop. Removing it fixed the noise.</li>
+          <li>The amp has no volume knob, so volume is capped in software.</li>
+        </ul></div>
+        <p class="deeper">Deeper: <a href="../../3-electronics/WIRING.md">WIRING.md</a>.</p>
+      </div>
+    </article>
+
+    <!-- 07 -->
+    <article class="phase" id="p7">
+      <div class="spine"><span class="dot">07</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">assembly</p>
+            <h3>Base, drive, head, close up</h3>
+            <p>The foot was wired, the bearing pressed in and the body set on it. Then the six arms and rods, the speaker tray, the head base on the rods, and the head itself: glasses frame, camera, eyes, the two halves. <b>Then it was fully assembled.</b></p>
+            <p class="why">The guide's order was changed on the way: the yaw coupler has to go in before the speaker tray, which would cover its screws.</p>
+          </div>
+<figure>
+            <div class="duo real">
+              <div class="media"><img src="../../media/photos/6-assembly-drive/12_stewart-platform.jpg" alt="The finished Stewart platform: six arms, rods and the head base, in the mint body" loading="lazy"></div>
+              <div class="media"><img src="../../media/photos/5-assembly-base/03_bearing-closeup.jpg" alt="The bearing with the yaw servo and the wires through its centre" loading="lazy"></div>
+            </div>
+            <figcaption><span class="pill bench">From the bench</span> The drive with the head base on its rods, and the bearing whose wires locked the turn.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>7 steps</small></summary><div class="in">
+          <ol class="steps">
+            <li><span><b>Foot:</b> DC jack → switch → a red/black pair up to the bay.</span></li>
+            <li><span><b>Wires locked the body's turn.</b> Stiff braided USB can't curl in the gap around the coupler. Re-routed through one slot and left untied at the joint.</span></li>
+            <li><span><b>Rods.</b> Threaded rod couldn't be cut at home, so a shop cut it, and the rods came out <span data-var="rod_mm_v1">105</span> mm against Pollen's <span data-var="rod_mm_pollen">85</span>. They couldn't be shortened, so the kinematics were re-run for the real length (it works; the head sits higher).</span></li>
+            <li><span><b>Arms</b> on the servo splines at the tooth nearest level, then levelled in software (see calibration).</span></li>
+            <li><span><b>Order changed:</b> coupler and wiring before the speaker tray.</span></li>
+            <li><span><b>Head base on the rods,</b> USB through the centre hole, thin wires through the back slot. A "just born" demo, talking and moving, with the body still open.</span></li>
+            <li><span><b>Close up:</b> body, glasses frame, camera holder, head halves.</span></li>
+          </ol>
+          <div class="grid g2">
+            <figure><div class="media"><img src="../../media/photos/7-assembly-head/05_head-open-with-cad.jpg" alt="The open head beside a laptop showing the same part in the CAD viewer" loading="lazy" style="aspect-ratio:4/3;object-fit:cover"></div><figcaption>The open head next to the same part in the CAD viewer.</figcaption></figure>
+            <figure><div class="media"><video class="loop" muted loop playsinline preload="none" poster="../../media/video/posters/drive-and-head-base-before-power-on.jpg" style="aspect-ratio:4/3;object-fit:cover"><source src="../../media/video/drive-and-head-base-before-power-on.mp4" type="video/mp4"></video></div><figcaption>The drive and head base, just before the first power-on.</figcaption></figure>
+          </div>
+        </div></details>
+        <div class="wrong"><h4>What went wrong</h4><ul>
+          <li>M2 screws don't pass the MG90S horn's holes; self-tappers from a servo kit did.</li>
+          <li>The guide named the wrong screw size for the camera holder, and missed screws in two steps.</li>
+          <li>One long screw hit the body and was cut down.</li>
+          <li>An RP2040 restart sends every servo to centre: calibration lived only on the laptop (fixed in firmware later).</li>
+        </ul></div>
+        <p class="deeper">Deeper: <a href="../../4-assembly/ASSEMBLY.md">4-assembly/ASSEMBLY.md</a>.</p>
+      </div>
+    </article>
+
+    <!-- 08 -->
+    <article class="phase" id="p8">
+      <div class="spine"><span class="dot">08</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">software</p>
+            <h3>Pollen's API, on hobby servos</h3>
+            <p>The <code>reachy</code> package gives the robot a Pollen-style API on top of Stewart inverse kinematics for the real rod length. It plays Pollen's 85 emotions and 19 dances, retargeted and collision-checked, follows faces, and has an app with a first-run setup and an AI mode that talks through Claude.</p>
+            <p class="why">Built in tagged phases, each run on the robot before the next: the test suite grew from 28 to 379.</p>
+          </div>
+<figure>
+            <div class="duo real">
+              <div class="media"><video class="loop" muted loop playsinline preload="none" poster="../../media/video/posters/moves-gallery-demo.jpg" aria-label="The robot playing moves picked in the app"><source src="../../media/video/moves-gallery-demo.mp4" type="video/mp4"></video></div>
+              <div class="media"><img src="../../media/photos/8-software/01_robot-with-app.jpg" alt="The finished robot beside a laptop running the app" loading="lazy"></div>
+            </div>
+            <figcaption><span class="pill bench">From the bench</span> Moves picked in the app, played on the robot.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>7 steps</small></summary><div class="in">
+          <ol class="steps">
+            <li><span><b>Phase 1:</b> the API, the IK, directions checked through a camera, the collision guard, behaviours, a CLI and a dashboard.</span></li>
+            <li><span><b>Phase 2:</b> Pollen's moves retargeted to the hobby workspace; face tracking.</span></li>
+            <li><span><b>Phase 2.1:</b> home pose set live, smoother motion, tracking without wind-up.</span></li>
+            <li><span><b>Firmware v2</b> (ramps, finer pulses): flashed, then parked. v1 stayed, and v1.1 boots straight into the sleep pose so a re-plug doesn't jerk the head.</span></li>
+            <li><span><b>App v2:</b> status, first-run setup, a moves gallery, camera, listen, talk, and a Dev mode.</span></li>
+            <li><span><b>AI mode:</b> local reflexes (look at faces, wake on its name) plus a Claude "brain" with tools.</span></li>
+            <li><span><b>A Mac app</b> in a disk image; a Windows installer written but never built.</span></li>
+          </ol>
+        </div></details>
+        <div class="wrong"><h4>What went wrong</h4><ul>
+          <li>Firmware v2 ignored the control loop's commands. Back to v1, cause still unknown.</li>
+          <li>Face tracking turned away from faces: the camera image is rotated <i>and</i> mirrored.</li>
+          <li>A power detector (a tone played and listened for) flapped and put the robot to sleep after every move. Now display-only.</li>
+          <li>macOS kept resetting the mic volume; speech-to-text invented phrases. Both guarded in code.</li>
+        </ul></div>
+        <p class="deeper">Deeper: <a href="../../5-software/README.md">5-software/</a>.</p>
+      </div>
+    </article>
+
+    <!-- 09 -->
+    <article class="phase" id="p9">
+      <div class="spine"><span class="dot">09</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">calibration</p>
+            <h3>No feedback, so calibrate by eye and by camera</h3>
+            <p>Hobby servos can't say where they are. So every number the software needs was found by moving one thing at a time and watching: which plug drives which arm, where each arm is level, which way is "up", how long the rods really are. Everything lands in one file, <code>calibration.json</code>.</p>
+            <p class="why">The rod length became a calibration parameter, <code>rod_mm</code>: every pose, the collision check and every move plan follow it, so another builder's rods can differ too.</p>
+          </div>
+<figure>
+            <div class="duo real">
+              <div class="media"><img src="../../media/photos/fixes/01_servo-numbering.jpg" alt="The drive deck with its six servos numbered by hand" loading="lazy"></div>
+              <div class="media"><img src="../../media/photos/6-assembly-drive/07_six-rods-upright.jpg" alt="All six rods with ball ends standing up from the arms" loading="lazy"></div>
+            </div>
+            <figcaption><span class="pill bench">From the bench</span> Servos numbered by hand for the pin check (they came out mirrored against the CAD), and the six rods that set <code>rod_mm</code>.</figcaption>
+          </figure>
+        </div>
+        <details class="it"><summary>Iterations <small>8 steps</small></summary><div class="in">
+          <ol class="steps">
+            <li><span><b>Pin check.</b> Wiggle each channel and watch which arm moves. The bench labels ran mirrored against the CAD, so a map in software fixes it with no rewiring.</span></li>
+            <li><span><b>Level the arms.</b> The spline only seats in steps, so each arm goes on at the nearest tooth and is levelled in software by eye, pulse by pulse, nudging past and back to take up gear play.</span></li>
+            <li><span><b>Measure the rods</b> and the ball pivot; set <code>rod_mm</code>; re-run the IK.</span></li>
+            <li><span><b>Directions by camera.</b> Pitch, roll, head yaw and lift checked through the laptop camera; the body's yaw was reversed, so one sign flipped.</span></li>
+            <li><span><b>The sleep pose touched the rim.</b> So a collision guard was built from Pollen's shell meshes: every pose is checked for a gap between head and body, with a margin.</span></li>
+            <li><span><b>Head trim from ruler heights</b> made it worse: the measurements were too coarse. Reverted.</span></li>
+            <li><span><b>Home set live,</b> with the owner watching: a few millimetres straight down and a small twist, saved as the new home pulses.</span></li>
+            <li><span><b>Antennas:</b> both servos were mounted the same way round (signs), then re-seated on their shafts so the sleep pose points them down like Pollen's.</span></li>
+          </ol>
+        </div></details>
+        <div class="wrong"><h4>What went wrong</h4><ul>
+          <li>The ruler-based trim, reverted.</li>
+          <li>With tighter safety margins one emotion touched the body although the model flagged nothing. The margins went back, with a note so they aren't tried again.</li>
+          <li>Twist isn't a fixed offset: it differs with height, from small arm-level errors and backlash.</li>
+        </ul></div>
+        <p class="deeper">Deeper: <a href="../../5-software/calibration.json">calibration.json</a>, <a href="../../5-software/docs/calibration-session.md">the calibration session</a>, <a href="simulation.html">rod length in simulation</a>.</p>
+      </div>
+    </article>
+
+    <!-- 10 -->
+    <article class="phase" id="p10">
+      <div class="spine"><span class="dot">10</span></div>
+      <div class="body">
+        <div class="top">
+          <div class="txt">
+            <p class="when">V1 alive</p>
+            <h3>It nods, looks around, follows your face and talks</h3>
+            <p>The first "just born" demo ran with the body still open: wake up, look around, nod, say thank you. Then came the first real conversations through Claude. Last, the parts were costed from the real orders: ~₹15,700 for V1 as built. Built the most affordable way, with the parts list cleaned up afterwards, the next one comes to <b data-var="cost_inr">~₹10,400</b>.</p>
+            <p class="why">Still open: a speaker buzz from the servos' shared 5 V rail, a sound card sometimes lost after start, and no robot voice of its own yet.</p>
+          </div>
+<figure>
+            <div class="duo real">
+              <div class="media"><video controls playsinline preload="none" poster="../../media/video/posters/just-born-first-words.jpg" aria-label="First power-on: the platform moves and speaks its first words"><source src="../../media/video/just-born-first-words.mp4" type="video/mp4"></video></div>
+              <div class="media"><img src="../../media/photos/9-finished/03_with-antennas.jpg" alt="The finished robot with its antennas, next to the laptop" loading="lazy"></div>
+            </div>
+            <figcaption><span class="pill bench">From the bench</span> First words, with sound, and the finished robot.</figcaption>
+          </figure>
+        </div>
+        <div class="grid g2" style="align-items:start">
+          <figure>
+            <div class="media"><img src="img/still_1228.jpg" alt="The finished robot rendered in mint green and white, with orange antennas" loading="lazy"></div>
+            <figcaption>V1 as designed: Pollen's shells, everything inside new.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ================= TEXT TO CAD ================= -->
+<section class="wrap section" id="text-to-cad">
+  <div class="head">
+    <p class="eyebrow">How text-to-cad was used</p>
+    <h2>A sentence in, a part out</h2>
+    <p class="lede">The owner described what was wanted in plain words. Claude read Pollen's model, proposed a plan, wrote the part as build123d code through <a href="https://github.com/earthtojake/text-to-cad">text-to-cad</a>, ran the fit checks, took a snapshot to look at it, and exported the print files. Real examples, prompts paraphrased from the sessions:</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Examples">
+    <button role="tab" id="t-arm" aria-controls="x-arm" aria-selected="true">Crank arm</button>
+    <button role="tab" id="t-base" aria-controls="x-base" aria-selected="false" tabindex="-1">The base</button>
+    <button role="tab" id="t-cam" aria-controls="x-cam" aria-selected="false" tabindex="-1">Camera in the eye</button>
+    <button role="tab" id="t-fit" aria-controls="x-fit" aria-selected="false" tabindex="-1">Fit check</button>
+    <button role="tab" id="t-clip" aria-controls="x-clip" aria-selected="false" tabindex="-1">Mesh edit</button>
+  </div>
+
+  <!-- example: crank arm -->
+  <div class="ex" role="tabpanel" id="x-arm" aria-labelledby="t-arm">
+    <div class="col">
+      <span class="lab">The ask</span>
+      <div class="prompt"><span class="who">Owner</span>
+        <p>The connectors joining the motors in option A are way too big compared with the horns that come with the motor.</p>
+        <p class="did">Claude swept crank lengths in code against Pollen's poses: a crank as short as the horn reaches only about a third of the expressive poses. So the arm stays at Pollen's length, and the stock horn is let into a recess on its back so it still drives it.</p>
+      </div>
+    </div>
+    <div class="col">
+      <span class="lab">The code</span>
+<pre><code><span class="tok-c"># cad/src/head_drive.py (excerpt)</span>
+<span class="tok-k">def</span> arm_body(hub_r, arm_back, arm_outer, stud_sink,
+             horn_cut, horn_screws, centre_hole_d):
+    <span class="tok-s">"""A crank arm in its frame: the stock horn let into
+    its back face, an M3 ball stud at the crank radius,
+    its collar sunk, a nut trapped under it."""</span>
+    arm = (
+        bd.Pos(<span class="tok-n">0</span>, <span class="tok-n">0</span>, arm_back) * bd.Cylinder(hub_r, arm_outer - arm_back, align=UP)
+        + prism([(<span class="tok-n">0</span>, hub_r), (CRANK, TIP_R), (CRANK, -TIP_R), (<span class="tok-n">0</span>, -hub_r)],
+                arm_back, arm_outer - arm_back)
+        + bd.Pos(CRANK, <span class="tok-n">0</span>, arm_back) * bd.Cylinder(TIP_R, arm_outer - arm_back, align=UP)
+    )
+    arm -= horn_cut                      <span class="tok-c"># the stock horn's recess</span>
+    arm -= bd.Cylinder(centre_hole_d / <span class="tok-n">2</span>, <span class="tok-n">40</span>)
+    <span class="tok-k">for</span> x, y <span class="tok-k">in</span> horn_screws:
+        arm -= bd.Pos(x, y, <span class="tok-n">0</span>) * bd.Cylinder(HORN_SCREW_D / <span class="tok-n">2</span>, <span class="tok-n">40</span>)
+    ...
+    <span class="tok-k">return</span> arm
+
+<span class="tok-k">@model</span>
+<span class="tok-k">def</span> crank_arm():
+    <span class="tok-k">return</span> crank_arm_body()</code></pre>
+    </div>
+    <div class="col">
+      <span class="lab">The part</span>
+      <figure><div class="media"><img src="img/cad_crank_arm.jpg" alt="The crank arm rendered by text-to-cad" loading="lazy"></div>
+      <figcaption>The arm as text-to-cad's snapshot drew it. Six were printed, and Pollen's inverse kinematics drive them unchanged.</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- example: base -->
+  <div class="ex" role="tabpanel" id="x-base" aria-labelledby="t-base" hidden>
+    <div class="col">
+      <span class="lab">The ask</span>
+      <div class="prompt"><span class="who">Owner</span>
+        <p>Bearings are cheap. Find a cheaper one first, make sure we can go back to the previous version, and give me a plan before you edit. We can't compromise on the bearing, but we can make the motor smaller.</p>
+        <p class="did">Claude compared bearings on Amazon.in in the browser, tagged the old design in git, then rebuilt the base around a 6012ZZ with the yaw servo standing inside its bore, so the foot keeps Pollen's height and the cables pass through the middle.</p>
+      </div>
+    </div>
+    <div class="col">
+      <span class="lab">The code</span>
+<pre><code><span class="tok-c"># cad/src/base_a.py (the module's own description)</span>
+<span class="tok-s">"""Option A's base: a short dark foot tucked under the
+body, as Pollen's, with an MG90S turning the body from
+inside the 6012ZZ's bore.
+
+Nothing else lives in the base. The electronics ride in
+the turning body, so the foot holds only the yaw servo,
+the bearing's static seat and the back panel: USB-C to
+the laptop, the 5 V DC jack and the power switch.
+
+The cables cross from the foot to the turning body inside
+the bearing's bore, in the ring between the coupler and
+the sleeve: so the bearing's cap screws into a ledge at
+the sleeve's top, over the servo, not into lugs across
+that ring, and the cables can wind round the coupler
+through the body's whole turn.
+"""</span>
+
+<span class="tok-k">@model</span>
+<span class="tok-k">def</span> foot(): ...
+<span class="tok-k">@model</span>
+<span class="tok-k">def</span> yaw_coupler_a(): ...
+<span class="tok-k">@model</span>
+<span class="tok-k">def</span> base_cap_a(): ...</code></pre>
+    </div>
+    <div class="col">
+      <span class="lab">The part</span>
+      <figure><div class="media dark"><video class="loop" muted loop playsinline preload="none" poster="img/clip_c_base.jpg"><source src="img/clip_c_base.mp4" type="video/mp4"></video></div>
+      <figcaption>The base in the viewer: foot, bearing, adapter, coupler and cap.</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- example: camera -->
+  <div class="ex" role="tabpanel" id="x-cam" aria-labelledby="t-cam" hidden>
+    <div class="col">
+      <span class="lab">The ask</span>
+      <div class="prompt"><span class="who">Owner</span>
+        <p>You can't make a circle in the middle of the face. You can't edit the drawing.</p>
+        <p class="did">Claude took Pollen's eye apart in the model (glass, glasses frame, lens cap, a dummy M12 lens, nothing behind it) and moved the camera into the big eye: its own M12 lens takes the dummy's place, and the holder screws into bosses Pollen's camera carrier used.</p>
+      </div>
+    </div>
+    <div class="col">
+      <span class="lab">The code</span>
+<pre><code><span class="tok-c"># cad/src/camera.py (excerpt)</span>
+<span class="tok-s">"""The camera ... in the big eye, looking out along +X
+through Pollen's d40 lens.
+
+Pollen's eyes each carry an M12 lens behind their glass,
+held in the lens cap's bore. The OV4689's lens is an M12
+too, so it takes the big eye's place: the ring sits in
+lens_cap_d40's bore just behind the glass, and none of
+Pollen's parts change."""</span>
+
+<span class="tok-k">def</span> holder_body():
+    x0, x1 = PLATE_X - PLATE_T, PLATE_X
+    body = _box_x(x0, x1, *PLATE_Y, *PLATE_Z)
+    ...
+    <span class="tok-k">for</span> y, z <span class="tok-k">in</span> _holes():   <span class="tok-c"># four standoffs to the board</span>
+        body += _disc_x(STANDOFF_R, x1 - <span class="tok-n">0.5</span>, BASE_X, y, z) &amp; outline
+        body -= _disc_x(SCREW_CLEAR / <span class="tok-n">2</span>, x0 - <span class="tok-n">1</span>, BASE_X + <span class="tok-n">1</span>, y, z)
+    ...
+    body.label = <span class="tok-s">"camera_holder"</span>
+    <span class="tok-k">return</span> body</code></pre>
+    </div>
+    <div class="col">
+      <span class="lab">The part</span>
+      <figure><div class="media dark"><video class="loop" muted loop playsinline preload="none" poster="img/clip_c_camera.jpg"><source src="img/clip_c_camera.mp4" type="video/mp4"></video></div>
+      <figcaption>The camera group in the head: holder, board, hub tray and sound card.</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- example: fit check -->
+  <div class="ex" role="tabpanel" id="x-fit" aria-labelledby="t-fit" hidden>
+    <div class="col">
+      <span class="lab">The ask</span>
+      <div class="prompt"><span class="who">Owner</span>
+        <p>Is everything ready for option A to be printed?</p>
+        <p class="did">"Ready" meant the fit check came back clean: no point of Pollen's kept shells inside a new part, no two new parts overlapping, and no arm touching anything over its whole swing. Then: measure the servos and test-print three parts first.</p>
+      </div>
+    </div>
+    <div class="col">
+      <span class="lab">The code</span>
+<pre><code><span class="tok-c"># cad/src/check_fit.py (excerpt)</span>
+<span class="tok-k">def</span> report(label, solid, refs=KEPT):
+    clean = <span class="tok-k">True</span>
+    <span class="tok-k">for</span> ref <span class="tok-k">in</span> refs:
+        hits = fit.inside(solid, fit.reference_points(ref))
+        <span class="tok-k">if</span> len(hits):
+            clean = <span class="tok-k">False</span>
+            print(f<span class="tok-s">"  COLLISION {label} x {ref}: {len(hits)} points"</span>)
+    <span class="tok-k">if</span> clean:
+        print(f<span class="tok-s">"  ok {label}"</span>)
+    <span class="tok-k">return</span> clean
+
+<span class="tok-c"># ... then every arm, swept through its range</span>
+<span class="tok-k">for</span> theta <span class="tok-k">in</span> np.linspace(lo, hi, <span class="tok-n">9</span>):
+    placed = H.arm_location(leg, theta) * arm
+    <span class="tok-k">for</span> label <span class="tok-k">in</span> neighbours:
+        v = (placed &amp; parts[label]).volume
+        <span class="tok-k">if</span> v &gt; <span class="tok-n">0.5</span>:
+            print(f<span class="tok-s">"  SWEEP arm {i} at {deg:.0f} deg x {label}"</span>)</code></pre>
+    </div>
+    <div class="col">
+      <span class="lab">What it checks</span>
+      <figure><div class="media dark"><video class="loop" muted loop playsinline preload="none" poster="img/clip_c8_xray.jpg"><source src="img/clip_c8_xray.mp4" type="video/mp4"></video></div>
+      <figcaption>Pollen's shells (see-through) around the new parts: the fit check's whole job is that these never meet.</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- example: mesh edit -->
+  <div class="ex" role="tabpanel" id="x-clip" aria-labelledby="t-clip" hidden>
+    <div class="col">
+      <span class="lab">The ask</span>
+      <div class="prompt"><span class="who">Owner</span>
+        <p>In C1's body_down there are four wire holders, and no wire comes up there. Can we remove them?</p>
+        <p class="did">Pollen's part is a mesh, not CAD, so this edit ran outside the CAD kernel with trimesh and manifold3d. Each clip was cut down to the floor following the wall's real curve, and the first result, which removed more than expected, was re-checked with sections before it went to the printer.</p>
+      </div>
+    </div>
+    <div class="col">
+      <span class="lab">The code</span>
+<pre><code><span class="tok-c"># cad/mesh_fixes/body_down_no_clips.py (excerpt)</span>
+<span class="tok-c"># body_down without Pollen's four cable clips: each clip
+# is cut down to the floor top between the wall and the
+# inner ring, and above the ring top out past its post;
+# the wall, floor and ring stay as Pollen drew them</span>
+cuts = []
+<span class="tok-k">for</span> o, u, w <span class="tok-k">in</span> [((<span class="tok-n">5</span>, <span class="tok-n">77.5</span>), (<span class="tok-n">1</span>, <span class="tok-n">0</span>), (<span class="tok-n">-3.0</span>, <span class="tok-n">3.0</span>)),
+                ((<span class="tok-n">17</span>, <span class="tok-n">128</span>), (<span class="tok-n">10.5</span>, <span class="tok-n">-9</span>), (<span class="tok-n">-3.5</span>, <span class="tok-n">3.5</span>))]:
+    <span class="tok-k">for</span> oo, uu <span class="tok-k">in</span> [(o, u), mirror(o, u)]:
+        cuts.append(cutter(oo, uu, *w, FLOOR, RING, ...))
+        cuts.append(cutter(oo, uu, *w, RING, TOP, ...))
+
+M = mf.Manifold(mf.Mesh(vert_properties=..., tri_verts=...))
+<span class="tok-k">for</span> c <span class="tok-k">in</span> cuts:
+    M = M - c
+print(<span class="tok-s">'removed mm3'</span>, ..., <span class="tok-s">'watertight'</span>, out.is_watertight)</code></pre>
+    </div>
+    <div class="col">
+      <span class="lab">More like it</span>
+      <div class="card"><h3>Pollen's meshes, edited</h3><p>head_back's antenna fittings and rim corners, the glasses frame's unused centre hole, and these clips. Each was a local edit, checked to leave everything else unchanged.</p><a class="go" href="#mesh-fixes">See the before/after →</a></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="align-items:start">
+    <div class="card">
+      <h3>The setup, in four commands</h3>
+<pre><code>python3 src/fetch_reference.py         <span class="tok-c"># Pollen's MJCF + meshes</span>
+cadgen +0.8.0 run src/robot_a.py       <span class="tok-c"># the assembly</span>
+cadgen +0.8.0 run src/check_fit.py     <span class="tok-c"># must print only "ok"</span>
+cadgen +0.8.0 run src/exports.py a     <span class="tok-c"># STL, 3MF, STEP, GLB</span></code></pre>
+      <p>Pollen's model is read as data, each part is a <code>@model</code> function, snapshots are the visual check, and exports go straight to the slicer. The full workflow, every script and how to rebuild are in <a href="../../docs/TEXT_TO_CAD.md">TEXT_TO_CAD.md</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KEPT VS NEW ================= -->
+<section class="wrap section" id="kept-vs-new">
+  <div class="head">
+    <p class="eyebrow">Kept vs new</p>
+    <h2>Pollen's outside, a new inside</h2>
+    <p class="lede">What you see is Pollen's. What moves it is new: drawn in code for hobby servos, an affordable bearing and boards from Indian shops.</p>
+  </div>
+  <div class="grid g2" style="align-items:start">
+    <figure>
+      <div class="media dark"><video class="loop" muted loop playsinline preload="none" poster="img/clip_c2_kept_vs_new.jpg"><source src="img/clip_c2_kept_vs_new.mp4" type="video/mp4"></video></div>
+      <figcaption>Pollen's shells against the new parts, in the text-to-cad viewer.</figcaption>
+    </figure>
+    <figure>
+      <div class="media"><img src="img/still_0300.jpg" alt="See-through render with every new part in orange" loading="lazy"></div>
+      <figcaption>Every new part in orange, inside Pollen's see-through shells.</figcaption>
+    </figure>
+  </div>
+  <div class="grid g3">
+    <div class="card kv"><h3><span class="sw" style="background:var(--mint);border:1px solid var(--accent)"></span>Pollen's, printed as drawn</h3>
+      <ul><li><b>body_top</b></li><li><b>head_front</b>, <b>head_mic</b></li><li><b>neck_reference</b> (the head base)</li><li><b>lens caps</b>, both eyes</li><li><b>antenna bodies</b></li></ul></div>
+    <div class="card kv"><h3><span class="sw" style="background:var(--warn-soft);border:1px solid var(--warn)"></span>Pollen's, locally fixed</h3>
+      <ul><li><b>head_back</b>: antenna fittings and rim corners rebuilt</li><li><b>glasses frame</b>: unused centre hole closed</li><li><b>body_down</b>: four unused cable clips removed</li></ul></div>
+    <div class="card kv"><h3><span class="sw" style="background:var(--hot)"></span>New, written in code</h3>
+      <ul><li><b>foot</b>, <b>bearing cap</b>, <b>bearing adapter</b>, <b>yaw coupler</b></li><li><b>Stewart plate</b>, <b>six crank arms</b>, <b>plate spacers</b></li><li><b>speaker tray</b>, <b>electronics bay</b></li><li><b>camera holder</b>, <b>head tray</b></li><li><b>antenna holders</b> and interfaces</li><li><b>eye spacer rings</b>, printed <b>antenna whips</b></li></ul></div>
+  </div>
+  <p class="deeper">The new parts as solids, for any CAD program: <a href="../../cad/STEP/robot_a_new_parts.step">cad/STEP/robot_a_new_parts.step</a>.</p>
+</section>
+
+<!-- ================= MESH FIXES ================= -->
+<section class="wrap section" id="mesh-fixes">
+  <div class="head">
+    <p class="eyebrow">Mesh fixes, before and after</p>
+    <h2>Fix the feature, not the whole part</h2>
+    <p class="lede">Pollen's head_back is a capped simulation mesh, and its antenna fittings printed with zig-zags. Smoothing everything was tried first and rejected because it changed dimensions. Then each broken feature was rebuilt as true geometry, leaving the rest exactly as Pollen drew it. Drag the slider.</p>
+  </div>
+  <div class="cmp-wrap">
+    <div class="tabs" role="group" aria-label="Choose a fix">
+      <button type="button" class="pair" aria-pressed="true" data-b="img/mf_back_before.jpg" data-a="img/mf_back_after.jpg" data-ar="4 / 3" data-cap="head_back from behind: the two antenna fittings rebuilt.">head_back, back</button>
+      <button type="button" class="pair" aria-pressed="false" data-b="img/mf_antenna_before.jpg" data-a="img/mf_antenna_after.jpg" data-ar="640 / 1430" data-cap="One antenna fitting, three views: Pollen's faceted mesh against the rebuilt one.">Antenna fitting</button>
+      <button type="button" class="pair" aria-pressed="false" data-b="img/mf_rib_before.jpg" data-a="img/mf_rib_after.jpg" data-ar="800 / 1188" data-cap="A rim-lip corner inside head_back, rebuilt; outside the four corners nothing moved.">Rim corner</button>
+      <button type="button" class="pair" aria-pressed="false" data-b="img/mf_iso_before.jpg" data-a="img/mf_iso_after.jpg" data-ar="4 / 3" data-cap="head_back from inside, before and after.">head_back, inside</button>
+      <button type="button" class="pair" aria-pressed="false" data-b="img/mf_glasses_before.jpg" data-a="img/mf_glasses_after.jpg" data-ar="800 / 1200" data-cap="The glasses frame: the centre hole for Pollen's camera is closed, since the camera now lives in the big eye.">Glasses frame</button>
+    </div>
+    <figure>
+      <div class="cmp" id="cmp" style="aspect-ratio:4 / 3">
+        <img class="after" src="img/mf_back_after.jpg" alt="After the fix">
+        <img class="before" src="img/mf_back_before.jpg" alt="Before the fix: Pollen's mesh">
+        <span class="tag b">Pollen's mesh</span><span class="tag a">Fixed</span>
+        <span class="bar"></span>
+        <input type="range" min="0" max="100" value="50" aria-label="Slide between before and after">
+        <span class="knob" aria-hidden="true">⇆</span>
+      </div>
+      <figcaption id="cmpCap">head_back from behind: the two antenna fittings rebuilt.</figcaption>
+    </figure>
+  </div>
+  <div class="three">
+    <figure><div class="media"><img src="img/mf_antenna_before.jpg" alt="Antenna fitting, Pollen's original mesh" loading="lazy"></div><figcaption><b>1 · Original.</b> Facets that print as zig-zags.</figcaption></figure>
+    <figure><div class="media"><img src="img/mf_antenna_smoothed.jpg" alt="Antenna fitting after global smoothing" loading="lazy"></div><figcaption><b>2 · Smoothed.</b> Rejected: it changed the shape.</figcaption></figure>
+    <figure><div class="media"><img src="img/mf_antenna_after.jpg" alt="Antenna fitting rebuilt as true geometry" loading="lazy"></div><figcaption><b>3 · Rebuilt.</b> True circles, same size.</figcaption></figure>
+  </div>
+  <p class="deeper">All the before/after pictures: <a href="../../docs/images/mesh_fixes/">docs/images/mesh_fixes/</a>. Scripts that survived: <a href="../../cad/mesh_fixes/">cad/mesh_fixes/</a>.</p>
+</section>
+
+<!-- ================= SIMULATION TEASER ================= -->
+<section class="wrap section" id="simulation">
+  <a class="card teaser" href="simulation.html">
+    <div class="t">
+      <p class="eyebrow">Simulation</p>
+      <h3 style="font-size:clamp(1.5rem,3.4vw,2.1rem)">The rods came out <span data-var="rod_mm_v1">105</span> mm, not <span data-var="rod_mm_pollen">85</span>. Does it matter?</h3>
+      <p>A shop cut the rods longer than Pollen's, and they couldn't be shortened. The simulation shows what that changes for the head's reach, the servo loads and the clearance, and why the rod length became a setting.</p>
+      <span class="go">Open the rod-length simulation →</span>
+    </div>
+    <img src="img/sim_studio.jpg" alt="Option A in the MuJoCo simulator" loading="lazy">
+  </a>
+</section>
+
+<!-- ================= GO DEEPER ================= -->
+<section class="wrap section" id="deeper">
+  <div class="head">
+    <p class="eyebrow">For people who dig</p>
+    <h2>The sources behind this page</h2>
+  </div>
+  <div class="links">
+    <a class="card" href="../../docs/HOW_IT_WAS_MADE.md"><b>How it was made</b><span>This story for GitHub readers <code>docs/HOW_IT_WAS_MADE.md</code></span></a>
+    <a class="card" href="../../docs/TEXT_TO_CAD.md"><b>Text-to-CAD</b><span>Setup, workflow, scripts, rebuild <code>docs/TEXT_TO_CAD.md</code></span></a>
+    <a class="card" href="../../cad/README.md"><b>The CAD</b><span>Scripts and how to rebuild <code>cad/</code></span></a>
+    <a class="card" href="../../docs/SIMULATION.md"><b>Simulation notes</b><span>The rod-length study <code>docs/SIMULATION.md</code></span></a>
+    <a class="card" href="../../5-software/README.md"><b>The software</b><span>Firmware, the reachy package, the app <code>5-software/</code></span></a>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot"><div class="wrap">Reachy Mini is Pollen Robotics' open-source robot; this is an independent hobby rebuild. CAD written with <a href="https://github.com/earthtojake/text-to-cad">text-to-cad</a> and Claude. Status <span data-var="version">V1</span>, <span data-var="status">built and working</span>.</div></footer>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // height of the shared top bar, so the phase rail sticks under it
+  function navh() { const n = document.querySelector(".site-nav"); root.style.setProperty("--navh", (n ? n.offsetHeight : 0) + "px"); }
+  addEventListener("load", navh); addEventListener("resize", navh); setTimeout(navh, 300);
+
+  // looping clips: play only while on screen; with reduced motion, give controls instead
+  const loops = document.querySelectorAll("video.loop");
+  if (reduce || !("IntersectionObserver" in window)) {
+    loops.forEach(v => { v.controls = true; v.removeAttribute("loop"); });
+  } else {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { v.preload = "auto"; const p = v.play(); if (p) p.catch(() => { v.controls = true; }); }
+      else v.pause();
+    }), { threshold: 0.35 });
+    loops.forEach(v => io.observe(v));
+  }
+
+  // timeline rail: highlight the phase on screen
+  const rail = [...document.querySelectorAll(".rail a")];
+  const byId = Object.fromEntries(rail.map(a => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    rail.forEach(a => a.removeAttribute("aria-current"));
+    const a = byId[e.target.id];
+    if (a) { a.setAttribute("aria-current", "true"); a.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" }); }
+  }), { rootMargin: "-35% 0px -55% 0px" });
+  document.querySelectorAll(".phase").forEach(p => spy.observe(p));
+
+  // open all iterations / only what went wrong
+  const all = document.getElementById("expandAll"), wrong = document.getElementById("onlyWrong"), phases = document.getElementById("phases");
+  all.addEventListener("click", () => {
+    const on = all.getAttribute("aria-pressed") !== "true";
+    all.setAttribute("aria-pressed", on); all.textContent = on ? "Close all iterations" : "Open all iterations";
+    phases.querySelectorAll("details.it").forEach(d => d.open = on);
+  });
+  wrong.addEventListener("click", () => {
+    const on = wrong.getAttribute("aria-pressed") !== "true";
+    wrong.setAttribute("aria-pressed", on); phases.classList.toggle("only-wrong", on);
+  });
+
+  // text-to-cad example tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function pick(t) {
+    tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => pick(t));
+    t.addEventListener("keydown", e => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus(); e.preventDefault(); }
+    });
+  });
+
+  // before/after slider
+  const cmp = document.getElementById("cmp"), range = cmp.querySelector("input"), cap = document.getElementById("cmpCap");
+  const set = v => cmp.style.setProperty("--x", v + "%");
+  range.addEventListener("input", () => set(range.value));
+  document.querySelectorAll("button.pair").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("button.pair").forEach(x => x.setAttribute("aria-pressed", x === b));
+    cmp.querySelector(".before").src = b.dataset.b;
+    cmp.querySelector(".after").src = b.dataset.a;
+    cmp.style.aspectRatio = b.dataset.ar;
+    const [w, h] = b.dataset.ar.split("/").map(Number);
+    cmp.classList.toggle("tall", h > w);
+    cap.textContent = b.dataset.cap;
+    range.value = 50; set(50);
+  }));
+})();
+</script>
+</body>
+</html>

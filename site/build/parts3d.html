@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where Parts Go</title>
+<meta name="description" content="Every printed part of the DIY Reachy Mini on the robot in 3D: click a part to see what it is, where it goes, which plate it is on, and download its STL.">
+<style>
+:root { --bg:#f4f3f0; --panel:#fff; --ink:#1f2221; --muted:#636866; --line:#dcdad4; --accent:#e0661f; --accent-bg:#fdeee4; --stage:#e9e8e3; color-scheme: light }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#161817; --panel:#1f2221; --ink:#e8eae9; --muted:#9da3a0; --line:#323634; --accent:#ff8a47; --accent-bg:#3a2518; --stage:#1b1d1c; color-scheme: dark } }
+:root[data-theme="dark"] { --bg:#161817; --panel:#1f2221; --ink:#e8eae9; --muted:#9da3a0; --line:#323634; --accent:#ff8a47; --accent-bg:#3a2518; --stage:#1b1d1c; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif }
+a { color:var(--accent) }
+.wrap { max-width:1240px; margin:0 auto; padding:24px 16px 48px }
+h1 { font-size:clamp(26px,4vw,36px); margin:0 0 6px; letter-spacing:-.01em }
+.lede { color:var(--muted); margin:0 0 18px; max-width:70ch }
+.grid { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; align-items:start }
+@media (max-width:860px) { .grid { grid-template-columns:1fr } .stage { aspect-ratio:3/4 } }
+.stage { position:relative; background:var(--stage); border:1px solid var(--line); border-radius:14px; overflow:hidden; aspect-ratio:1/1; max-height:78vh; width:100% }
+.stage canvas { display:block; width:100%; height:100%; cursor:grab; touch-action:none }
+.labels { position:absolute; inset:0; pointer-events:none }
+.labels span { position:absolute; transform:translate(-50%,-50%); min-width:22px; height:22px; padding:0 5px; border-radius:11px; background:var(--panel); color:var(--ink); border:1.5px solid var(--ink); font:700 12px/19px -apple-system, Helvetica, Arial, sans-serif; text-align:center }
+.labels span.on { background:var(--accent); border-color:var(--accent); color:#fff }
+.tip { position:absolute; pointer-events:none; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:3px 8px; font-size:13px; display:none; white-space:nowrap }
+.controls { position:absolute; left:10px; right:10px; bottom:10px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; background:color-mix(in srgb, var(--panel) 88%, transparent); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:14px }
+.controls label { display:flex; gap:6px; align-items:center; cursor:pointer }
+.controls input[type=range] { width:120px; accent-color:var(--accent) }
+.controls input[type=checkbox] { accent-color:var(--accent) }
+.loading { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted) }
+.side { display:grid; gap:12px }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px }
+.card.empty { color:var(--muted) }
+.card .top { display:flex; gap:12px; align-items:center }
+.card img { width:88px; height:88px; border-radius:10px; border:1px solid var(--line); background:#fff; flex:none }
+.card h2 { font-size:18px; margin:0 }
+.card .num { color:var(--accent); font-weight:700 }
+.card p { margin:8px 0 0 }
+.card .meta { color:var(--muted); font-size:14px }
+.dl { display:inline-block; margin-top:10px; padding:7px 12px; border-radius:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; font-size:14px }
+.list { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:6px; max-height:58vh; overflow:auto }
+.list h3 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:10px 8px 4px }
+.list button { display:flex; width:100%; gap:8px; align-items:baseline; text-align:left; background:none; border:0; border-radius:8px; padding:5px 8px; font:inherit; color:inherit; cursor:pointer }
+.list button:hover { background:var(--stage) }
+.list button.on { background:var(--accent-bg) }
+.list b { min-width:22px; color:var(--muted); font-variant-numeric:tabular-nums }
+.list small { color:var(--muted); margin-left:auto; white-space:nowrap }
+.foot { color:var(--muted); font-size:13px; margin-top:16px }
+body.shot .wrap { padding:0; max-width:none } body.shot h1, body.shot .lede, body.shot .side, body.shot .controls, body.shot .foot { display:none }
+body.shot .grid { display:block } body.shot .stage { border:0; border-radius:0; max-height:none; height:100vh; aspect-ratio:auto; background:#fff }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Where every part goes</h1>
+<p class="lede">Every printed part, on the robot. Click a part (or pick it from the list) to see what it is, where it goes and which plate it's on, and to download its STL. Drag to turn, scroll or pinch to zoom. Grey parts are bought: servos, rods, boards, the bearing.</p>
+<div class="grid">
+  <div class="stage" id="stage">
+    <div class="loading" id="loading">Loading the robot…</div>
+    <div class="labels" id="labels"></div>
+    <div class="tip" id="tip"></div>
+    <div class="controls">
+      <label>Pull apart <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
+      <label><input type="checkbox" id="shells" checked> Shells</label>
+      <label><input type="checkbox" id="nums"> Numbers</label>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card empty" id="card">Click a part on the robot.</div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<p class="foot">The model is this build's CAD. The foot pads (28, optional) are not in it. Back to the <a href="../../2-print/README.md">print guide</a>.</p>
+</div>
+<script>window.PARTS = [{"n": 1, "area": "Head", "file": "head_front_3dprint", "dir": "pollen_original", "name": "Head, front shell", "qty": 1, "where": "the face, with both eye openings", "plate": "04"}, {"n": 2, "area": "Head", "file": "head_back_rebuilt", "dir": "pollen_modified", "name": "Head, back shell", "qty": 1, "where": "back of the head; the antennas come out of its top", "plate": "03"}, {"n": 3, "area": "Head", "file": "head_mic_3dprint", "dir": "pollen_original", "name": "Head top (mic plate)", "qty": 1, "where": "the plate in the top of the head", "plate": "06"}, {"n": 4, "area": "Head", "file": "glasses_dolder_no_centre_hole", "dir": "pollen_modified", "name": "Glasses frame", "qty": 1, "where": "the frame round both eyes", "plate": "07"}, {"n": 5, "area": "Head", "file": "lens_cap_d40_3dprint", "dir": "pollen_original", "name": "Big eye lens cap", "qty": 1, "where": "behind the big eye's glass; the camera lens sits in it", "plate": "08"}, {"n": 6, "area": "Head", "file": "lens_cap_d30_3dprint", "dir": "pollen_original", "name": "Small eye lens cap", "qty": 1, "where": "behind the small eye's glass", "plate": "08"}, {"n": 7, "area": "Head", "file": "eye_spacer_d40", "dir": "ours", "name": "Eye spacer, big eye", "qty": 1, "where": "black ring behind the big eye's glass", "plate": "08"}, {"n": 8, "area": "Head", "file": "eye_spacer_d30", "dir": "ours", "name": "Eye spacer, small eye", "qty": 1, "where": "black ring behind the small eye's glass", "plate": "08"}, {"n": 9, "area": "Head", "file": "camera_holder", "dir": "ours", "name": "Camera holder", "qty": 1, "where": "holds the camera behind the big eye", "plate": "10"}, {"n": 10, "area": "Head", "file": "hub_shelf", "dir": "ours", "name": "Head tray (hub shelf)", "qty": 1, "where": "tray in the head for the USB hub and sound card. Not final yet", "plate": "10"}, {"n": 11, "area": "Head", "file": "antenna_holder_left", "dir": "ours", "name": "Antenna holder, left", "qty": 1, "where": "holds the left antenna servo in the head", "plate": "09"}, {"n": 12, "area": "Head", "file": "antenna_holder_right", "dir": "ours", "name": "Antenna holder, right", "qty": 1, "where": "holds the right antenna servo in the head", "plate": "09"}, {"n": 13, "area": "Head", "file": "antenna_interface_x2", "dir": "ours", "name": "Antenna interface", "qty": 2, "where": "on each antenna servo's horn; carries the antenna", "plate": "06 (and 00)"}, {"n": 14, "area": "Head", "file": "antenna_body_3dprint_x2", "dir": "pollen_original", "name": "Antenna base", "qty": 2, "where": "at the foot of each antenna, on top of the head", "plate": "06"}, {"n": 15, "area": "Head", "file": "antenna_whip_print", "dir": "ours", "name": "Antenna", "qty": 2, "where": "the antenna itself, glued into the antenna base", "plate": "06"}, {"n": 16, "area": "Head", "file": "neck_reference_3dprint", "dir": "pollen_original", "name": "Head base (neck)", "qty": 1, "where": "the head's underside: the six rods end here", "plate": "05"}, {"n": 17, "area": "Body", "file": "crank_arm_x6", "dir": "ours", "name": "Crank arm", "qty": 6, "where": "one on each head servo; pushes a rod up to the head. Not final yet", "plate": "11"}, {"n": 18, "area": "Body", "file": "stewart_plate", "dir": "ours", "name": "Stewart plate (servo deck)", "qty": 1, "where": "the six head servos stand in it", "plate": "08"}, {"n": 19, "area": "Body", "file": "speaker_tray", "dir": "ours", "name": "Speaker tray", "qty": 1, "where": "holds the speaker on top of the electronics bay", "plate": "10"}, {"n": 20, "area": "Body", "file": "electronics_bay", "dir": "ours", "name": "Electronics bay", "qty": 1, "where": "box on the servo deck for the header card, RP2040 and amp", "plate": "09"}, {"n": 21, "area": "Body", "file": "plate_spacer_x3", "dir": "ours", "name": "Plate spacer", "qty": 3, "where": "lift the servo deck onto body_down's bosses", "plate": "10"}, {"n": 22, "area": "Body", "file": "body_top_3dprint", "dir": "pollen_original", "name": "Body, upper shell", "qty": 1, "where": "the tall upper body the head pokes out of", "plate": "02"}, {"n": 23, "area": "Body", "file": "body_down_no_clips", "dir": "pollen_modified", "name": "Body, lower shell", "qty": 1, "where": "the body's bottom bowl: holds the bearing and the servo deck", "plate": "01"}, {"n": 24, "area": "Body", "file": "bearing_adapter", "dir": "ours", "name": "Bearing adapter", "qty": 1, "where": "the bearing presses into it; it sits in body_down", "plate": "09"}, {"n": 25, "area": "Body", "file": "yaw_coupler_a", "dir": "ours", "name": "Yaw coupler", "qty": 1, "where": "in the bearing's centre: the body servo turns it, and it turns the body", "plate": "08 (and 00)"}, {"n": 26, "area": "Foot", "file": "base_cap_a", "dir": "ours", "name": "Base cap", "qty": 1, "where": "clamps the bearing's inner ring onto the foot", "plate": "10"}, {"n": 27, "area": "Foot", "file": "foot", "dir": "ours", "name": "Foot", "qty": 1, "where": "the base: USB-C socket, DC jack, switch and the body servo", "plate": "07"}, {"n": 28, "area": "Foot", "file": "foot_pad_x4", "dir": "ours", "name": "Foot pad", "qty": 4, "where": "TPU pads in the foot's four pockets (optional)", "plate": "12"}];</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const params = new URLSearchParams(location.search);
+const SHOT = params.has('shot');
+// assembly pictures: ?shot&new=a,b&show=c,d[&lift=40][&view=x,y,z] draws only those parts:
+// new ones orange (lifted by lift mm, to show where they go on), the rest light grey, bought parts dark
+const STEP = params.has('new');
+const NEW = new Set((params.get('new') || '').split(',').filter(Boolean));
+const SHOW = new Set((params.get('show') || '').split(',').filter(Boolean));
+if (SHOT) document.body.classList.add('shot');
+const PARTS = window.PARTS, byFile = Object.fromEntries(PARTS.map(p => [p.file, p]));
+const SHELLS = new Set(['body_top_3dprint', 'body_down_no_clips', 'head_front_3dprint', 'head_back_rebuilt', 'head_mic_3dprint', 'glasses_dolder_no_centre_hole']);
+const stage = document.getElementById('stage'), labelsEl = document.getElementById('labels'), tip = document.getElementById('tip');
+const card = document.getElementById('card'), list = document.getElementById('list');
+const dark = () => getComputedStyle(document.documentElement).colorScheme === 'dark';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: SHOT });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(300, 500, 250); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 0.6); rim.position.set(-300, 200, -300); scene.add(rim);
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const target = new THREE.Vector3(0, 190, 0);
+camera.position.set(720, 470, 600); controls.target.copy(target);
+
+// list
+let lastArea;
+for (const p of PARTS) {
+  if (p.area !== lastArea) { list.insertAdjacentHTML('beforeend', `<h3>${p.area}</h3>`); lastArea = p.area; }
+  const b = document.createElement('button');
+  b.dataset.file = p.file;
+  b.innerHTML = `<b>${p.n}</b><span>${p.name}${p.qty > 1 ? ` ×${p.qty}` : ''}</span><small>plate ${p.plate.slice(0, 2)}</small>`;
+  b.onclick = () => select(p.file, true);
+  list.append(b);
+}
+
+const meshes = {};   // file -> mesh
+const bought = [];  // the x_ groups: servos, bearing, rods, boards
+let selected = null, hovered = null;
+const base = file => {  // a calm per-part tint so neighbouring parts read apart
+  const p = byFile[file]; const h = (p.n * 47) % 360;
+  return new THREE.Color().setHSL(h / 360, SHELLS.has(file) ? 0.05 : 0.18, SHELLS.has(file) ? 0.86 : 0.74);
+};
+const ACCENT = new THREE.Color(0xe0661f);
+
+new GLTFLoader().load('../../media/print/robot_parts.glb', gltf => {
+  document.getElementById('loading').remove();
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const file = o.name in byFile ? o.name : (o.parent && o.parent.name in byFile ? o.parent.name : o.name);
+    o.geometry.computeVertexNormals();
+    o.geometry.computeBoundingBox();
+    if (file.startsWith('x_')) {
+      o.material = new THREE.MeshStandardMaterial({ color: 0x5f6466, roughness: 0.6, metalness: 0.1, transparent: true });
+      o.userData.file = file;
+      bought.push(o); return;
+    }
+    if (!byFile[file]) return;
+    o.material = new THREE.MeshStandardMaterial({ color: base(file), roughness: 0.7, metalness: 0, transparent: true });
+    o.userData.file = file;
+    o.userData.centre = o.geometry.boundingBox.getCenter(new THREE.Vector3());
+    meshes[file] = o;
+    const s = document.createElement('span'); s.textContent = byFile[file].n; s.dataset.file = file;
+    labelsEl.append(s); o.userData.label = s;
+  });
+  scene.add(gltf.scene);
+  if (params.get('explode')) document.getElementById('explode').value = params.get('explode');
+  if (params.get('shells') === '0') document.getElementById('shells').checked = false;
+  if (params.has('nums') || (SHOT && !params.has('sel') && !STEP)) document.getElementById('nums').checked = true;
+  if (params.get('view')) { const [x, y, z] = params.get('view').split(',').map(Number); camera.position.set(x, y, z); }
+  if (params.get('ty')) controls.target.y = +params.get('ty');
+  apply();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (byFile[h]) select(h, false);
+  if (byFile[params.get('sel')]) { selected = params.get('sel'); paint(); }
+  window.ready = true;
+});
+
+// pull apart: each part moves out from the robot's axis and away from the middle height
+function apply() {
+  const t = +document.getElementById('explode').value;
+  const showShells = document.getElementById('shells').checked;
+  for (const [file, m] of Object.entries(meshes)) {
+    const c = m.userData.centre;
+    m.position.set(c.x * 1.3 * t, (c.y - 120) * 0.9 * t, c.z * 1.3 * t);
+    m.visible = showShells || !SHELLS.has(file);
+  }
+  for (const b of bought) { b.material.opacity = 1 - t; b.visible = t < 0.98; }
+  paint();
+}
+document.getElementById('explode').oninput = apply;
+document.getElementById('shells').onchange = apply;
+document.getElementById('nums').onchange = paint;
+
+function paint() {
+  for (const [file, m] of Object.entries(meshes)) {
+    const on = file === selected, hov = file === hovered;
+    m.material.color.copy(on ? ACCENT : base(file));
+    if (hov && !on) m.material.color.lerp(ACCENT, 0.35);
+    m.material.opacity = selected && !on ? 0.35 : 1;
+    m.material.depthWrite = !(selected && !on);
+    m.userData.label.classList.toggle('on', on);
+  }
+  const t = +document.getElementById('explode').value;
+  for (const b of bought) { b.material.opacity = (1 - t) * (selected ? 0.25 : 1); b.material.depthWrite = !selected; }
+  if (STEP) step();
+  for (const b of list.children) if (b.dataset.file) b.classList.toggle('on', b.dataset.file === selected);
+}
+
+function step() {
+  const lift = +(params.get('lift') || 0);
+  const all = [...Object.values(meshes), ...bought];
+  const box = new THREE.Box3();
+  for (const m of all) {
+    const f = m.userData.file, isNew = NEW.has(f);
+    m.visible = isNew || SHOW.has(f);
+    if (!m.visible) continue;
+    m.position.set(0, isNew ? lift : 0, 0);
+    m.material.opacity = 1; m.material.depthWrite = true;
+    m.material.color.set(f.startsWith('x_') ? (isNew ? 0xa8521f : 0x5f6466) : (isNew ? 0xe0661f : 0xdcdedd));
+    m.updateMatrixWorld();
+    box.expandByObject(m);
+  }
+  // frame what's drawn, from the view direction
+  const c = box.getCenter(new THREE.Vector3()), r = box.getBoundingSphere(new THREE.Sphere()).radius;
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(c);
+  camera.position.copy(c).addScaledVector(dir, r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.0);
+  camera.lookAt(c);
+}
+
+function select(file, fromList) {
+  selected = selected === file && !fromList ? null : file;
+  paint();
+  if (!selected) { card.className = 'card empty'; card.textContent = 'Click a part on the robot.'; history.replaceState(null, '', location.pathname + location.search); return; }
+  const p = byFile[selected];
+  const m = meshes[selected];
+  if (m && !m.visible) { document.getElementById('shells').checked = true; apply(); }
+  const stl = `../../2-print/parts/${p.dir}/${p.file}.stl`;
+  const plates = p.plate.replace(/\d\d/g, n => `<a href="../../2-print/README.md#2-the-plates">${n}</a>`);
+  card.className = 'card';
+  card.innerHTML = `<div class="top"><img src="../../media/print/parts/${p.file}.jpg" alt=""><div><div class="num">#${p.n} · ${p.area}</div><h2>${p.name}${p.qty > 1 ? ` ×${p.qty}` : ''}</h2></div></div>
+    <p>${p.where[0].toUpperCase() + p.where.slice(1)}.</p>
+    <p class="meta">Plate ${plates} · <code>${p.file}.stl</code>${m ? '' : ' · not in the 3D model'}</p>
+    <a class="dl" href="${stl}" download>Download STL</a>`;
+  history.replaceState(null, '', '#' + selected);
+  const row = list.querySelector(`[data-file="${selected}"]`);  // scroll only the list, never the page
+  if (row && (row.offsetTop < list.scrollTop || row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = row.offsetTop - list.clientHeight / 2;
+}
+
+// picking
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+function pick(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const vis = Object.values(meshes).filter(m => m.visible);
+  const hit = ray.intersectObjects(vis, false);
+  // a dimmed part is see-through: prefer the selected one if it's under the pointer
+  const sel = hit.find(h => h.object.userData.file === selected);
+  return (sel || hit[0])?.object.userData.file || null;
+}
+let down;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const f = pick(e); if (f) select(f, false);
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const f = pick(e);
+  if (f !== hovered) { hovered = f; paint(); }
+  const r = stage.getBoundingClientRect();
+  tip.style.display = f ? 'block' : 'none';
+  if (f) { tip.textContent = `${byFile[f].n}. ${byFile[f].name}`; tip.style.left = e.clientX - r.left + 14 + 'px'; tip.style.top = e.clientY - r.top + 10 + 'px'; }
+});
+renderer.domElement.addEventListener('pointerleave', () => { hovered = null; tip.style.display = 'none'; paint(); });
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+const v = new THREE.Vector3();
+function frame() {
+  controls.update();
+  scene.background = SHOT ? new THREE.Color(0xffffff) : new THREE.Color(dark() ? 0x1b1d1c : 0xe9e8e3);
+  renderer.render(scene, camera);
+  const nums = document.getElementById('nums').checked;
+  labelsEl.style.display = nums ? 'block' : 'none';
+  if (nums) {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const m of Object.values(meshes)) {
+      const s = m.userData.label;
+      if (!m.visible) { s.style.display = 'none'; continue; }
+      v.copy(m.userData.centre).add(m.position).project(camera);
+      s.style.display = 'block';
+      s.style.left = (v.x + 1) / 2 * w + 'px'; s.style.top = (1 - v.y) / 2 * h + 'px';
+    }
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

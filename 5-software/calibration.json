@@ -1,0 +1,57 @@
+{
+  "_note": "Pin map from the wiggle test, confirmed through the robot's own camera (head yaw +20 pans the view to the robot's left). Bench labels 1-6 = GP0-GP5, mirrored against the CAD: GP n drives CAD stewart_(6-n).",
+  "channel_of": {
+    "stewart_1": 5,
+    "stewart_2": 4,
+    "stewart_3": 3,
+    "stewart_4": 2,
+    "stewart_5": 1,
+    "stewart_6": 0,
+    "yaw": 6,
+    "antenna_right": 7,
+    "antenna_left": 8
+  },
+  "rod_mm": 105.0,
+  "_rod_note": "Set: all six rods 105 mm hole centre to hole centre (rod 2 a hair under). CAD 85 mm; rods could not be shortened.",
+  "home_us_by_gp": {
+    "GP0": 1499,
+    "GP1": 1509,
+    "GP2": 1424,
+    "GP3": 1584,
+    "GP4": 1461,
+    "GP5": 1551
+  },
+  "lower_tip_sign_by_gp": {
+    "GP0": 1,
+    "GP1": -1,
+    "GP2": 1,
+    "GP3": -1,
+    "GP4": 1,
+    "GP5": -1
+  },
+  "_home_note": "Set live with the user watching: neutral = old homes + CAD z +5 mm (all arms down equally from the old +10 awake) + head yaw 6 deg to the robot's right. The collision model treats it as CAD neutral, really ~5 mm higher, so clearance_offset 17 -> 12 keeps the same real margin. Old homes in _home_before.",
+  "ball_centre_above_arm_front_mm": 2.0,
+  "_ball_note": "Measured: hollow spool pivot ball, S=7 mm flange to flange, its flange sinks 1.5 mm into the arm tip counterbore -> pivot ~2.0 mm above the arm front face (CAD 2.5): within 0.5 mm, no CAD change.",
+  "yaw_sign": -1,
+  "_yaw_note": "Set from camera: +body_yaw (turn left) needs FEWER us on GP6.",
+  "clearance_offset_mm": 12.0,
+  "_trim_tried": "Tried head_trim z -7.6 / yaw -5 (from ruler heights + photo) with clearance_offset 9.4: the user said it looked clearly worse. Reverted to no trim, offset 17.",
+  "_home_before": {
+    "GP0": 1598,
+    "GP1": 1450,
+    "GP2": 1523,
+    "GP3": 1525,
+    "GP4": 1560,
+    "GP5": 1492
+  },
+  "_margin_note": "Tried offset 10 / min gap 2: the head touched the body briefly during anxiety1. Back to 12 / 3.",
+  "antenna_sign": [
+    -1,
+    -1
+  ],
+  "_antenna_note": "Antennas re-seated by the owner: they point DOWN at the old sleep pulses (2388 right, 612 left) and stand vertical at the other end of travel, 612 / 2388 = the new 'up' (0 deg). Signs -1,-1 keep Pollen's convention (sleep = right -160, left +160). They cannot lean outward past vertical (servo end).",
+  "antenna_home_us": [
+    612,
+    2388
+  ]
+}

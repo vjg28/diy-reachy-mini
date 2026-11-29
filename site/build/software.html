@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reachy Mini Software</title>
+<meta name="description" content="Flash the RP2040, calibrate nine feedback-less servos, run the reachy package and the app, then play: emotions, dances, face tracking, talking with Claude, the dashboard and MCP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<style>
+  /* page-only pieces, on the shared tokens of site.css */
+  .hero { padding: 56px 0 40px; display: grid; gap: 28px; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; }
+  .hero .media { max-width: 420px; justify-self: end; }
+  @media (max-width: 820px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero .media { justify-self: start; max-width: 100%; } }
+
+  .stages { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); counter-reset: st; }
+  @media (max-width: 820px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stages a { counter-increment: st; display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--sheet); border: 1px solid var(--rule); color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+  .stages a:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stages a::before { content: counter(st, decimal-leading-zero); font: 600 12px/1 var(--mono); color: var(--accent); }
+  .stages b { font: 800 1.35rem/1.1 var(--display); font-stretch: 85%; }
+  .stages span { color: var(--muted); font-size: .9rem; line-height: 1.35; }
+
+  .stage-tag { display: inline-flex; align-items: center; gap: 10px; }
+  .stage-tag .n { font: 800 2.6rem/1 var(--display); font-stretch: 75%; color: var(--accent); }
+
+  /* steps with code */
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: s; align-content: start; }
+  ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; align-content: start; }
+  ol.steps > li::before { content: counter(s); grid-row: 1 / span 9; align-self: start; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px/1 var(--mono); background: var(--accent-soft); color: var(--accent); }
+  ol.steps > li > * { grid-column: 2; }
+  ol.steps h3 { font-size: 1.15rem; font-weight: 750; }
+  ol.steps p { color: var(--muted); }
+  ol.steps p + .code, ol.steps .code + p { margin-top: 8px; }
+  .see { font-size: .92rem; }
+  .see b { color: var(--ink); font-weight: 600; }
+
+  .code { position: relative; min-width: 0; }
+  body.site .code pre { padding-top: 40px; }
+  .copy { position: absolute; top: 6px; right: 6px; font: 600 12px/1 var(--body); padding: 6px 10px; border-radius: 7px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+  .copy:hover { border-color: var(--accent); color: var(--accent); }
+  .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .copy[data-done] { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+  pre .c { color: var(--muted); }
+
+  /* architecture diagram */
+  .arch { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; }
+  .arch svg { display: block; width: 100%; height: auto; }
+  .arch .tall { display: none; max-width: 420px; margin: 0 auto; }
+  @media (max-width: 700px) { .arch .wide { display: none; } .arch .tall { display: block; } }
+  .arch .box { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.5; }
+  .arch .zone { fill: var(--bg); stroke: var(--rule); stroke-width: 1.5; }
+  .arch .hot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .arch .ttl { font: 800 17px var(--display); fill: var(--ink); }
+  .arch .lbl { font: 600 13.5px var(--body); fill: var(--ink); }
+  .arch .sub { font: 400 12px var(--body); fill: var(--muted); }
+  .arch .mono { font: 600 11px var(--mono); fill: var(--muted); letter-spacing: .04em; }
+  .arch .usb { stroke: var(--accent); stroke-width: 3; fill: none; }
+  .arch .pwm { stroke: var(--warn); stroke-width: 3; fill: none; stroke-dasharray: 7 5; }
+  .arch .pwr { stroke: var(--hot); stroke-width: 3; fill: none; }
+  .arch .aud { stroke: var(--muted); stroke-width: 2.5; fill: none; stroke-dasharray: 2 5; stroke-linecap: round; }
+  .arch .tag-usb { fill: var(--accent); } .arch .tag-pwm { fill: var(--warn); } .arch .tag-pwr { fill: var(--hot); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .88rem; color: var(--muted); margin-top: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 28px; height: 0; border-top: 3px solid; display: inline-block; }
+
+  /* checklist */
+  .check { display: grid; gap: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+  .check-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
+  .check-head b { font: 800 1.15rem/1.1 var(--display); font-stretch: 85%; }
+  .bar { flex: 1 1 160px; max-width: 260px; height: 8px; border-radius: 99px; background: var(--code-bg); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .check-head small { font: 600 12px/1 var(--mono); color: var(--muted); }
+  .check label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--rule); cursor: pointer; align-items: start; }
+  .check label:last-of-type { border-bottom: 0; }
+  .check label:hover { background: var(--bg); }
+  .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+  .check label span { display: grid; gap: 2px; }
+  .check label strong { font-weight: 600; }
+  .check label em { font-style: normal; color: var(--muted); font-size: .9rem; }
+  .check label em code { font-size: .82em; }
+  .check input:checked + span strong { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted); }
+  .check-foot { display: flex; justify-content: flex-end; padding: 10px 18px; border-top: 1px solid var(--rule); }
+  .linkbtn { background: none; border: 0; padding: 4px 0; color: var(--accent); font: 600 14px var(--body); cursor: pointer; }
+
+  /* photo and screenshot slots */
+  .slot { margin: 0; align-self: start; padding: 10px 14px; border-radius: 10px; border: 1.5px dashed var(--rule); color: var(--muted); font-size: .88rem; line-height: 1.45; }
+  .slot b { font: 600 11px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 4px; }
+  .media video { display: block; width: 100%; height: auto; max-height: 520px; background: #000; }
+  .side .media img { max-height: 520px; object-fit: cover; }
+  .shot { border-radius: 12px; overflow: hidden; border: 1px solid var(--rule); background: var(--sheet); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .phone { max-width: 300px; }
+
+  /* calibration keys */
+  dl.keys { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 8px 18px; margin: 0; }
+  dl.keys dt { font: 600 13px/1.5 var(--mono); color: var(--ink); }
+  dl.keys dd { margin: 0; color: var(--muted); font-size: .95rem; }
+  @media (max-width: 600px) { dl.keys { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.keys dd { margin-bottom: 10px; } }
+
+  /* timeline */
+  ol.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; position: relative; }
+  ol.tl::before { content: ""; position: absolute; left: 104px; top: 6px; bottom: 6px; width: 2px; background: var(--rule); }
+  ol.tl li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 40px; padding: 10px 0; position: relative; }
+  ol.tl li::before { content: ""; position: absolute; left: 99px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--sheet); border: 2px solid var(--accent); }
+  ol.tl li.big::before { background: var(--accent); }
+  ol.tl li.bad::before { border-color: var(--hot); background: var(--hot-soft); }
+  ol.tl .when { font: 600 12.5px/1.5 var(--mono); color: var(--muted); text-align: right; padding-top: 3px; }
+  ol.tl b { font-weight: 700; }
+  ol.tl p { color: var(--muted); font-size: .95rem; }
+  ol.tl p b { color: var(--ink); }
+  @media (max-width: 600px) {
+    ol.tl::before { left: 6px; }
+    ol.tl li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-left: 26px; }
+    ol.tl li::before { left: 1px; }
+    ol.tl .when { text-align: left; }
+  }
+  .section > .grid, .section > .grid > .grid { align-items: start; }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body class="site">
+
+<main>
+<div class="wrap">
+  <header class="hero">
+    <div class="head">
+      <p class="eyebrow">Build · 5 · Software</p>
+      <h1>Flash, calibrate, run, play</h1>
+      <p class="lede">Nine MG90S servos with no feedback, an RP2040-Zero that turns targets into pulses,
+        and a laptop that does all the thinking over one USB-C cable. This page takes a new robot from a
+        bare board to a robot that dances, follows faces and talks.</p>
+      <div class="row">
+        <span class="pill">MicroPython v1.29 on the RP2040</span>
+        <span class="pill">Python package <code>reachy</code></span>
+        <span class="pill">Mac app</span>
+        <span class="pill warn">Windows app not built yet</span>
+      </div>
+    </div>
+    <figure class="media">
+      <img src="../../media/photos/8-software/01_robot-with-app.jpg" alt="The finished robot beside a laptop showing the app's moves gallery" loading="eager" width="1200" height="1600">
+    </figure>
+  </header>
+
+  <nav class="stages" aria-label="The four stages">
+    <a href="#flash"><b>Flash</b><span>MicroPython and the firmware onto the RP2040</span></a>
+    <a href="#calibrate"><b>Calibrate</b><span>pins, level arms, rod length, home pose</span></a>
+    <a href="#run"><b>Run</b><span>the <code>reachy</code> commands and the app</span></a>
+    <a href="#play"><b>Play</b><span>emotions, dances, tracking, Claude, MCP</span></a>
+  </nav>
+
+  <!-- ============================================================ architecture -->
+  <section class="section" id="architecture">
+    <div class="head">
+      <p class="eyebrow">How it fits together</p>
+      <h2>The laptop thinks, the RP2040 only makes pulses</h2>
+      <p class="lede">Pollen's robot runs its own computer. This one doesn't: the laptop computes every
+        pose, checks it against the shell meshes and streams nine pulse widths 50 times a second. The board
+        holds the last pulses if the laptop goes quiet.</p>
+    </div>
+
+    <figure class="arch" aria-labelledby="arch-cap">
+      <svg class="wide" viewBox="0 0 1000 470" role="img" aria-labelledby="arch-t arch-d">
+        <title id="arch-t">Architecture</title>
+        <desc id="arch-d">The laptop runs the app, the reachy package and the AI. One USB-C cable goes to a USB hub in the robot's head. On the hub: the RP2040-Zero (USB serial), the camera (USB video) and the sound card (USB audio). The RP2040 sends 50 Hz PWM to nine servos: six Stewart arms on GP0 to GP5, the body yaw on GP6 and the antennas on GP7 and GP8. A 5 volt 5 amp supply powers the servos and the speaker amplifier.</desc>
+        <!-- laptop -->
+        <rect class="zone" x="10" y="10" width="300" height="450" rx="16"/>
+        <text class="mono" x="30" y="40">LAPTOP · macOS</text>
+        <rect class="box" x="30" y="56" width="260" height="92" rx="10"/>
+        <text class="lbl" x="46" y="82">Reachy app · dashboard</text>
+        <text class="sub" x="46" y="102">Mac app or browser (phone on Wi-Fi)</text>
+        <text class="sub" x="46" y="120">moves gallery, AI mode, camera,</text>
+        <text class="sub" x="46" y="137">talk, say, Dev mode</text>
+        <rect class="hot" x="30" y="160" width="260" height="128" rx="10"/>
+        <text class="lbl" x="46" y="186">reachy package (Python)</text>
+        <text class="sub" x="46" y="206">Stewart IK from rod_mm</text>
+        <text class="sub" x="46" y="224">mesh collision guard on every pose</text>
+        <text class="sub" x="46" y="242">104 Pollen moves, retargeted</text>
+        <text class="sub" x="46" y="260">50 Hz loop, slew and jerk limits</text>
+        <text class="sub" x="46" y="278">calibration.json → pulses</text>
+        <rect class="box" x="30" y="300" width="260" height="114" rx="10"/>
+        <text class="lbl" x="46" y="326">AI</text>
+        <text class="sub" x="46" y="346">Claude brain with tools (API key)</text>
+        <text class="sub" x="46" y="364">whisper speech-to-text, YuNet faces</text>
+        <text class="sub" x="46" y="382">MCP server for Claude Desktop/Code</text>
+        <text class="sub" x="46" y="398">macOS voices for speech</text>
+        <text class="mono" x="30" y="440">uv · Python 3.10+</text>
+
+        <!-- cable -->
+        <path class="usb" d="M310 235 H400"/>
+        <text class="mono" x="318" y="222">ONE USB-C</text>
+        <text class="sub" x="318" y="258">foot → bearing</text>
+        <text class="sub" x="318" y="274">bore → head</text>
+
+        <!-- robot -->
+        <rect class="zone" x="400" y="10" width="590" height="450" rx="16"/>
+        <text class="mono" x="420" y="40">ROBOT</text>
+        <rect class="box" x="420" y="190" width="150" height="90" rx="10"/>
+        <text class="lbl" x="436" y="218">USB hub</text>
+        <text class="sub" x="436" y="238">in the head,</text>
+        <text class="sub" x="436" y="255">USB-C input</text>
+
+        <!-- devices -->
+        <rect class="box" x="640" y="56" width="160" height="62" rx="10"/>
+        <text class="lbl" x="656" y="82">Camera</text>
+        <text class="sub" x="656" y="102">USB video, right eye</text>
+        <rect class="box" x="640" y="130" width="160" height="80" rx="10"/>
+        <text class="lbl" x="656" y="156">Sound card</text>
+        <text class="sub" x="656" y="176">USB audio: lapel</text>
+        <text class="sub" x="656" y="194">mic in, AUX out</text>
+        <rect class="box" x="830" y="130" width="140" height="80" rx="10"/>
+        <text class="lbl" x="846" y="156">PAM8403</text>
+        <text class="sub" x="846" y="176">amp → 2″ 4 Ω</text>
+        <text class="sub" x="846" y="194">speaker</text>
+        <rect class="hot" x="640" y="250" width="160" height="80" rx="10"/>
+        <text class="lbl" x="656" y="276">RP2040-Zero</text>
+        <text class="sub" x="656" y="296">USB serial: T us0…us8</text>
+        <text class="sub" x="656" y="314">50 lines a second</text>
+        <rect class="box" x="830" y="232" width="140" height="190" rx="10"/>
+        <text class="lbl" x="846" y="258">9 × MG90S</text>
+        <text class="sub" x="846" y="282">GP0-5 head arms</text>
+        <text class="sub" x="846" y="300">GP6 body yaw</text>
+        <text class="sub" x="846" y="318">GP7 antenna R</text>
+        <text class="sub" x="846" y="336">GP8 antenna L</text>
+        <text class="sub" x="846" y="360">no feedback:</text>
+        <text class="sub" x="846" y="378">the laptop never</text>
+        <text class="sub" x="846" y="396">knows where they are</text>
+        <rect class="box" x="420" y="372" width="150" height="66" rx="10"/>
+        <text class="lbl" x="436" y="398">5 V 5 A supply</text>
+        <text class="sub" x="436" y="418">switch in the foot</text>
+
+        <!-- links -->
+        <path class="usb" d="M570 215 H605 V87 H640"/>
+        <path class="usb" d="M570 235 H620 V170 H640"/>
+        <path class="usb" d="M570 255 H605 V290 H640"/>
+        <path class="aud" d="M800 170 H830"/>
+        <path class="pwm" d="M800 290 H830"/>
+        <text class="mono" x="803" y="282" style="fill:var(--warn)">PWM</text>
+        <path class="pwr" d="M570 405 H830"/>
+        <path class="pwr" d="M570 425 H600 V448 H982 V170 H970"/>
+        <text class="mono" x="610" y="398" style="fill:var(--hot)">5 V → SERVOS</text>
+        <text class="mono" x="610" y="440" style="fill:var(--hot)">5 V → AMP</text>
+      </svg>
+
+      <svg class="tall" viewBox="0 0 360 700" role="img" aria-labelledby="arch-t2 arch-d">
+        <title id="arch-t2">Architecture</title>
+        <rect class="zone" x="6" y="6" width="348" height="214" rx="14"/>
+        <text class="mono" x="22" y="32">LAPTOP</text>
+        <rect class="box" x="22" y="44" width="316" height="44" rx="9"/>
+        <text class="lbl" x="36" y="64">Reachy app · dashboard</text>
+        <text class="sub" x="36" y="80">Mac app, browser or phone</text>
+        <rect class="hot" x="22" y="96" width="316" height="60" rx="9"/>
+        <text class="lbl" x="36" y="116">reachy package</text>
+        <text class="sub" x="36" y="133">IK from rod_mm · collision guard</text>
+        <text class="sub" x="36" y="149">50 Hz loop · calibration → pulses</text>
+        <rect class="box" x="22" y="164" width="316" height="44" rx="9"/>
+        <text class="lbl" x="36" y="184">AI: Claude brain, whisper, faces</text>
+        <text class="sub" x="36" y="200">MCP server for Claude Desktop/Code</text>
+        <path class="usb" d="M180 220 V262"/>
+        <text class="mono" x="190" y="246">ONE USB-C</text>
+        <rect class="zone" x="6" y="262" width="348" height="430" rx="14"/>
+        <text class="mono" x="22" y="288">ROBOT</text>
+        <rect class="box" x="110" y="298" width="140" height="40" rx="9"/>
+        <text class="lbl" x="150" y="323">USB hub</text>
+        <path class="usb" d="M140 338 V372 H70 V386"/>
+        <path class="usb" d="M180 338 V386"/>
+        <path class="usb" d="M220 338 V372 H290 V386"/>
+        <rect class="box" x="16" y="386" width="108" height="56" rx="9"/>
+        <text class="lbl" x="28" y="408">Camera</text>
+        <text class="sub" x="28" y="426">USB video</text>
+        <rect class="hot" x="130" y="386" width="100" height="56" rx="9"/>
+        <text class="lbl" x="142" y="408">RP2040</text>
+        <text class="sub" x="142" y="426">USB serial</text>
+        <rect class="box" x="236" y="386" width="108" height="56" rx="9"/>
+        <text class="lbl" x="248" y="408">Sound card</text>
+        <text class="sub" x="248" y="426">mic · AUX</text>
+        <path class="pwm" d="M180 442 V488"/>
+        <text class="mono" x="190" y="470" style="fill:var(--warn)">PWM 50 Hz</text>
+        <path class="aud" d="M290 442 V488"/>
+        <rect class="box" x="16" y="488" width="232" height="120" rx="9"/>
+        <text class="lbl" x="28" y="510">9 × MG90S, no feedback</text>
+        <text class="sub" x="28" y="532">GP0-5 head arms</text>
+        <text class="sub" x="28" y="550">GP6 body yaw</text>
+        <text class="sub" x="28" y="568">GP7 antenna R · GP8 antenna L</text>
+        <rect class="box" x="254" y="488" width="90" height="120" rx="9"/>
+        <text class="lbl" x="264" y="510">Amp +</text>
+        <text class="lbl" x="264" y="528">speaker</text>
+        <rect class="box" x="16" y="626" width="328" height="52" rx="9"/>
+        <text class="lbl" x="28" y="648">5 V 5 A supply</text>
+        <text class="sub" x="28" y="666">powers the servos and the amp</text>
+        <path class="pwr" d="M130 626 V608"/>
+        <path class="pwr" d="M300 626 V608"/>
+      </svg>
+      <div class="legend" id="arch-cap">
+        <span><i style="border-color:var(--accent)"></i>USB (data)</span>
+        <span><i style="border-color:var(--warn);border-top-style:dashed"></i>servo PWM</span>
+        <span><i style="border-color:var(--muted);border-top-style:dotted"></i>analog audio</span>
+        <span><i style="border-color:var(--hot)"></i>5 V power</span>
+      </div>
+    </figure>
+
+    <div class="grid g3">
+      <div class="card"><h3>On the wire</h3><p>One text line per tick: <code>T 1499 1509 … 2388</code>, nine pulse widths in µs. <code>?</code> asks for the pulses now. Silent for 0.5 s, the board says <code>HOLD</code> and keeps the pose.</p></div>
+      <div class="card"><h3>Calibration lives on the laptop</h3><p><code>calibration.json</code> turns angles into pulses. The board only knows one pose of its own: the sleep pose saved as <code>/boot.json</code>, so a replug doesn't jerk the head.</p></div>
+      <div class="card"><h3>Safety in software</h3><p>No servo can say "I'm blocked", so every pose is checked against Pollen's shell meshes first and lifted or refused if the head would come within 3 mm of the body.</p></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 1 flash -->
+  <section class="section" id="flash">
+    <div class="head">
+      <p class="stage-tag"><span class="n">01</span><span class="eyebrow">Flash</span></p>
+      <h2>MicroPython and the firmware onto the RP2040</h2>
+      <p class="lede">About ten minutes, with only the board on the cable. All commands run in
+        <code>5-software/</code> of the repo.</p>
+    </div>
+    <div class="grid g2">
+      <ol class="steps">
+        <li>
+          <h3>Install uv and the software</h3>
+          <p>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, then:</p>
+          <div class="code"><pre><code>cd 5-software
+uv sync --all-extras
+uv run reachy --sim status</code></pre></div>
+          <p class="see"><b>You should see</b> <code>board: sim (simulated)</code> and nine pulses. Nothing needs a robot yet.</p>
+        </li>
+        <li>
+          <h3>MicroPython</h3>
+          <p>Download <code>WAVESHARE_RP2040_ZERO-20260824-v1.29.0.uf2</code> from
+            <a href="https://micropython.org/download/WAVESHARE_RP2040_ZERO/">micropython.org</a>. Hold <b>BOOT</b>,
+            plug the board in, copy the file onto the <code>RPI-RP2</code> drive. The drive vanishes when it's done.</p>
+        </li>
+        <li>
+          <h3>The firmware</h3>
+          <p>Copy <code>main_v1.py</code>: it is v1.1, the firmware V1 runs. (<code>main.py</code> is v2, parked.)</p>
+          <div class="code"><pre><code>uv run mpremote cp firmware/main_v1.py :main.py
+uv run mpremote reset</code></pre></div>
+        </li>
+        <li>
+          <h3>Find the board</h3>
+          <div class="code"><pre><code>uv run tools/bench.py --find
+uv run tools/drive_test.py ping</code></pre></div>
+          <p class="see"><b>You should see</b> a port like <code>/dev/cu.usbmodem1101</code>, nine pulses of 1500 and <code>link OK</code>. The RP2040-Zero has no power LED: no light means nothing.</p>
+        </li>
+        <li>
+          <h3>Centre every servo, then fit the horns</h3>
+          <p>Plug the servos on (brown G, red V, orange S; column 1, farthest from the power terminal, is GP0), switch the 5 V on, then:</p>
+          <div class="code"><pre><code>uv run tools/bench.py --sweep 0   <span class="c"># GP0 swings about ±27°</span>
+uv run tools/bench.py --home      <span class="c"># all nine to 1500 µs; Ctrl-C and it holds</span></code></pre></div>
+          <p>With them held at centre, fit each arm at the tooth nearest horizontal, pointing away from its partner. The spline only allows 18° steps; software does the rest.</p>
+        </li>
+      </ol>
+      <div class="grid side" style="align-content:start">
+        <figure>
+          <div class="media"><video controls preload="metadata" playsinline src="../../media/video/servo-sweep-bench-test.mp4"></video></div>
+          <figcaption>The first servo sweeping on the bench, <code>bench.py --sweep 0</code>.</figcaption>
+        </figure>
+        <figure>
+          <div class="media"><img src="../../media/photos/4-electronics/01_header-card-on-rp2040.jpg" alt="The RP2040-Zero with the soldered servo header card" loading="lazy"></div>
+          <figcaption>The RP2040-Zero on its header card: nine signal pins, GP0 to GP8.</figcaption>
+        </figure>
+        <p class="slot" data-photo-slot="screenshot: the RPI-RP2 drive in Finder with the .uf2 being copied"><b>Screenshot coming:</b> the <code>RPI-RP2</code> drive in Finder with the <code>.uf2</code> being copied.</p>
+      </div>
+    </div>
+    <p class="note"><b>Updating the firmware later:</b> unplug and replug the RP2040 first. Once the laptop has sent it a
+      command its watchdog is armed, and stopping the loop to copy a file resets the board 2 s later.</p>
+  </section>
+
+  <!-- ============================================================ 2 calibrate -->
+  <section class="section" id="calibrate">
+    <div class="head">
+      <p class="stage-tag"><span class="n">02</span><span class="eyebrow">Calibrate</span></p>
+      <h2>Teach the laptop this robot's body</h2>
+      <p class="lede">The servos report nothing back, so everything the software knows about the body is one
+        file, <code>calibration.json</code>. Start from the blank template; V1's own file stays as the worked example.
+        Full guide, with every command and what to expect: <a href="../../5-software/SETUP.md">SETUP.md</a>.</p>
+    </div>
+
+    <div class="code"><pre><code>cp calibration.json calibration.v1.json        <span class="c"># keep V1's for reference</span>
+cp calibration.example.json calibration.json</code></pre></div>
+
+    <div class="grid g2">
+      <div class="check" id="checklist">
+        <div class="check-head">
+          <b>Calibration checklist</b>
+          <div class="bar" aria-hidden="true"><i id="check-bar"></i></div>
+          <small id="check-count">0 / 12</small>
+        </div>
+        <label><input type="checkbox" data-k="install"><span><strong>Software installed</strong><em><code>uv sync --all-extras</code>, <code>reachy --sim status</code> works</em></span></label>
+        <label><input type="checkbox" data-k="flash"><span><strong>RP2040 flashed</strong><em>MicroPython v1.29 + <code>main_v1.py</code> as <code>main.py</code></em></span></label>
+        <label><input type="checkbox" data-k="find"><span><strong>Board found</strong><em><code>bench.py --find</code>, <code>drive_test.py ping</code> says link OK</em></span></label>
+        <label><input type="checkbox" data-k="centre"><span><strong>Servos centred before the horns</strong><em><code>bench.py --home</code>, arms at the tooth nearest level</em></span></label>
+        <label><input type="checkbox" data-k="pins"><span><strong>Pins mapped</strong><em><code>drive_test.py wiggle N</code> → <code>channel_of</code></em></span></label>
+        <label><input type="checkbox" data-k="signs"><span><strong>Arm directions</strong><em><code>drive_test.py set N 1600</code>: tip down = +1 → <code>lower_tip_sign_by_gp</code></em></span></label>
+        <label><input type="checkbox" data-k="level"><span><strong>Arms level, no rods</strong><em><code>drive_test.py set</code> / <code>save</code>, then <code>level</code>, <code>sweep</code>, <code>load</code></em></span></label>
+        <label><input type="checkbox" data-k="rods"><span><strong>Rods measured, <code>rod_mm</code> set</strong><em>six equal, ball centre to ball centre</em></span></label>
+        <label><input type="checkbox" data-k="yaw"><span><strong>Body yaw and antennas</strong><em><code>yaw_sign</code>; antennas re-seated straight up at 612 / 2388 µs</em></span></label>
+        <label><input type="checkbox" data-k="dirs"><span><strong>Directions checked</strong><em>pitch nose down, yaw left, roll left up, z up</em></span></label>
+        <label><input type="checkbox" data-k="home"><span><strong>Home pose set</strong><em>the pose that looks level → new <code>home_us_by_gp</code></em></span></label>
+        <label><input type="checkbox" data-k="save"><span><strong>Checked and saved</strong><em><code>watchdog</code>, <code>anxiety1</code> clear, copied to <code>~/.reachy/</code>, boot pose written</em></span></label>
+        <div class="check-foot"><button type="button" class="linkbtn" id="check-reset">Clear the ticks</button></div>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <h3>Map pins to arms</h3>
+          <div class="code"><pre><code>uv run tools/drive_test.py wiggle 0    <span class="c"># which arm nods? up to 5</span>
+uv run tools/drive_test.py set 0 1600  <span class="c"># tip down: sign +1</span></code></pre></div>
+          <p>V1's labels ran opposite to the CAD (GP n drives <code>stewart_(6-n)</code>). Fixed in the file, no rewiring.</p>
+        </li>
+        <li>
+          <h3>Level the arms, before the rods</h3>
+          <div class="code"><pre><code>uv run tools/drive_test.py set 3 1525
+uv run tools/drive_test.py save 3 1525
+uv run tools/drive_test.py level</code></pre></div>
+          <p>11.1 µs ≈ 1°. Gear play: go past and come back from the same side.</p>
+        </li>
+        <li>
+          <h3>Measure the rods, set <code>rod_mm</code></h3>
+          <div class="code"><pre><code>uv run python -c "from reachy import kinematics as K; print(K.ROD_MM, round(K.NEUTRAL_Z, 1))"</code></pre></div>
+          <p>Pollen's rods are 85 mm; V1's came out 105 mm and the head sits 22.6 mm higher. Every pose, the
+            collision check and the move plans follow <code>rod_mm</code>. What it does to reach:
+            <a href="../story/simulation.html">Simulation</a>.</p>
+        </li>
+        <li>
+          <h3>Directions and the home pose</h3>
+          <div class="code"><pre><code>uv run reachy pose --pitch 8     <span class="c"># nose down</span>
+uv run reachy pose --yaw 15      <span class="c"># turns to the robot's left</span>
+uv run reachy pose --z 5 --yaw -6  <span class="c"># find what looks level</span></code></pre></div>
+          <p>Then bake that pose into the home pulses (snippet in <a href="../../5-software/SETUP.md#9-check-directions-set-the-home-pose">step 9</a>).</p>
+        </li>
+        <li>
+          <h3>Check and save</h3>
+          <div class="code"><pre><code>uv run tools/drive_test.py watchdog
+uv run --extra moves reachy play anxiety1
+cp calibration.json ~/.reachy/calibration.json
+uv run python -c "from reachy.firmware_tools import write_boot_pose; print(write_boot_pose())"</code></pre></div>
+          <p>The last line needs servo power off and a fresh USB replug. The Mac app reads <code>~/.reachy/</code>, the checkout reads its own file.</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="grid g3">
+      <figure>
+        <div class="media"><img src="../../media/photos/6-assembly-drive/05_arm-closeup.jpg" alt="A crank arm on its MG90S servo horn" loading="lazy"></div>
+        <figcaption>Arms go on with the servo held at 1500 µs, at the tooth nearest level.</figcaption>
+      </figure>
+      <figure>
+        <div class="media"><img src="../../media/photos/6-assembly-drive/12_stewart-platform.jpg" alt="Six rods holding the head base above the body" loading="lazy"></div>
+        <figcaption>The six rods at 105 mm: <code>rod_mm: 105.0</code> in V1's file.</figcaption>
+      </figure>
+      <p class="slot" data-photo-slot="photo: calipers measuring one rod ball centre to ball centre"><b>Photo coming:</b> calipers on one rod, ball centre to ball centre.</p>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>What the file holds</h3>
+        <dl class="keys">
+          <dt>channel_of</dt><dd>which GP pin drives each CAD arm <code>stewart_1</code>…<code>6</code></dd>
+          <dt>rod_mm</dt><dd>rod length, ball centre to ball centre (60-160 mm)</dd>
+          <dt>home_us_by_gp</dt><dd>the pulse that holds each arm level</dd>
+          <dt>lower_tip_sign_by_gp</dt><dd>+1 when more µs lowers that arm's tip</dd>
+          <dt>yaw_home_us, yaw_sign</dt><dd>body straight; +1 when more µs turns it left</dd>
+          <dt>antenna_home_us, antenna_sign</dt><dd>antennas up; Pollen's sleep is right −160°, left +160°</dd>
+          <dt>us_per_deg</dt><dd>11.1 for an MG90S</dd>
+          <dt>head_trim</dt><dd>measured head offset; leave at zeros</dd>
+          <dt>clearance_offset_mm</dt><dd>taken off every modelled gap: 17 to start, V1 12</dd>
+        </dl>
+      </div>
+      <figure>
+        <div class="shot"><img src="img/software/app-dev-mode.png" alt="The app's Dev mode: nine pulses, pose sliders and the loaded calibration" loading="lazy" width="1400" height="1000"></div>
+        <figcaption>Dev mode shows the nine pulses, the head-to-body clearance and the calibration that was loaded, with pose sliders to try a pose. (Screenshot from simulation.)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3 run -->
+  <section class="section" id="run">
+    <div class="head">
+      <p class="stage-tag"><span class="n">03</span><span class="eyebrow">Run</span></p>
+      <h2>Commands, then the app</h2>
+      <p class="lede">Power-up order, every time: servo switch off, USB into the foot, then the 5 V on. Power down the other way round.</p>
+    </div>
+    <div class="grid g2">
+      <ol class="steps">
+        <li>
+          <h3>From the terminal</h3>
+          <div class="code"><pre><code>uv run reachy status
+uv run reachy do wake_up nod look_around goto_sleep
+uv run reachy pose --pitch 10 --yaw 20
+uv run reachy --sim do dance           <span class="c"># anything, without hardware</span></code></pre></div>
+          <p><code>reachy list</code> shows the behaviours. Every target is clamped, eased, slew-limited and checked for collision before it is sent.</p>
+        </li>
+        <li>
+          <h3>The dashboard</h3>
+          <div class="code"><pre><code>uv run --extra dashboard reachy dashboard</code></pre></div>
+          <p class="see"><b>You should see</b> <code>Reachy dashboard (/dev/cu.usbmodem…): http://localhost:8000</code> and a second address for a phone on the same Wi-Fi. It starts and ends with the robot asleep.</p>
+        </li>
+        <li>
+          <h3>Or the Mac app</h3>
+          <p><code>Reachy.app</code> in a <code>.dmg</code> installs Python and everything else on first launch, runs the dashboard and opens it. Unsigned: right-click, Open. Build it with <code>packaging/macos/build.sh</code> (<a href="../../5-software/packaging/README.md">packaging</a>). The Windows installer is written but has never been built.</p>
+        </li>
+        <li>
+          <h3>Python, like Pollen's SDK</h3>
+          <div class="code"><pre><code>import numpy as np
+from reachy import ReachyMini, create_head_pose
+
+with ReachyMini() as mini:          # ReachyMini(sim=True) without hardware
+    mini.wake_up()
+    mini.goto_target(head=create_head_pose(pitch=-10, yaw=20),
+                     antennas=np.radians([20, -20]), duration=1.0)
+    mini.goto_sleep()</code></pre></div>
+        </li>
+      </ol>
+      <div class="grid" style="align-content:start">
+        <figure>
+          <div class="shot"><picture>
+            <source srcset="img/software/app-manual-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="img/software/app-manual.png" alt="The app in Manual mode: status bar, Quick moves, camera, Say and Talk panels" loading="lazy" width="1400" height="1000">
+          </picture></div>
+          <figcaption>Manual mode: connection and power in the status bar, Sleep / Wake, a red Stop that holds the pose. (Simulation.)</figcaption>
+        </figure>
+        <figure>
+          <div class="shot"><img src="img/software/app-first-run.png" alt="The first-run setup asking for the robot's name" loading="lazy" width="1400" height="1000"></div>
+          <figcaption>First run: name, home, personality, voice. The robot wakes when you say its name.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 4 play -->
+  <section class="section" id="play">
+    <div class="head">
+      <p class="stage-tag"><span class="n">04</span><span class="eyebrow">Play</span></p>
+      <h2>Emotions, dances, faces, conversation</h2>
+      <p class="lede">Pollen's recorded moves, retargeted for this smaller head; face tracking from the camera in the
+        right eye; and Claude as the brain, either inside the app or from Claude Desktop over MCP.</p>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <p class="eyebrow">Emotions and dances</p>
+        <h3>85 emotions, 19 dances</h3>
+        <p>Downloaded from Hugging Face the first time. Each is retargeted once (the body does the turning, the head stays
+          within 6° of it), checked frame by frame against the shells, and cached per rod length.</p>
+        <div class="code"><pre><code>uv run --extra moves reachy moves
+uv run --extra moves reachy play cheerful1
+uv run --extra moves reachy play --random dances</code></pre></div>
+      </div>
+      <figure>
+        <div class="media"><video controls preload="metadata" playsinline src="../../media/video/moves-from-app.mp4"></video></div>
+        <figcaption>Moves played from the app's gallery.</figcaption>
+      </figure>
+    </div>
+
+    <div class="grid g2">
+      <figure>
+        <div class="shot"><img src="img/software/app-emotions.png" alt="The Emotions tab of the moves gallery" loading="lazy" width="1400" height="1000"></div>
+        <figcaption>The gallery: Quick moves, Emotions and Dances, with what each one is for. (Simulation.)</figcaption>
+      </figure>
+      <div class="card">
+        <p class="eyebrow">Face tracking</p>
+        <h3>Follow a face with the robot's eye</h3>
+        <p>The camera sits in the right eye, turned 90° and mirrored; the software turns the picture upright. The body
+          leads, the head follows, so it never winds up against the rim.</p>
+        <div class="code"><pre><code>uv run --extra vision reachy track --show
+uv run --extra vision reachy snapshot view.jpg</code></pre></div>
+        <p class="slot" data-photo-slot="screen recording: reachy track --show with the face box, robot turning to follow"><b>Screen recording coming:</b> <code>reachy track --show</code> with the face box, the robot turning to follow.</p>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <p class="eyebrow">Talking, with a Claude key</p>
+        <h3>AI mode</h3>
+        <p>Put an Anthropic API key in Settings and press Start. Local reflexes see, follow and wake on the robot's name; one
+          Claude "brain" (Haiku by default) decides what to say and which emotion or dance to play, may stay silent, and looks
+          through the camera only when it asks. A daily budget caps the cost. "Reflexes only" needs no key.</p>
+        <div class="code"><pre><code>export ANTHROPIC_API_KEY=sk-ant-...      <span class="c"># or Settings in the app</span>
+uv run --extra voice reachy talk         <span class="c"># talk from the terminal (--keyboard to type)</span></code></pre></div>
+      </div>
+      <figure>
+        <div class="shot"><img src="img/software/app-ai-mode.png" alt="AI mode: Start, Reflexes only, and the prompt to add an Anthropic key" loading="lazy" width="1400" height="1000"></div>
+        <figcaption>AI mode before a key is added. (Simulation.)</figcaption>
+      </figure>
+    </div>
+
+    <div class="grid g3">
+      <div class="card">
+        <p class="eyebrow">The dashboard on a phone</p>
+        <h3>Any browser on the Wi-Fi</h3>
+        <p>The dashboard prints a LAN address at start. Same page, phone-sized.</p>
+        <figure class="phone"><div class="shot"><img src="img/software/app-phone.png" alt="The app on a phone-sized screen" loading="lazy" width="780" height="1688"></div></figure>
+      </div>
+      <div class="card">
+        <p class="eyebrow">MCP</p>
+        <h3>Claude Desktop or Claude Code drives it</h3>
+        <p>The robot as an MCP server: look, act, say, listen, see. Paste the printed block into Claude Desktop's config, or:</p>
+        <div class="code"><pre><code>uv run --extra mcp reachy mcp-config &gt; ~/reachy-mcp.json
+claude --mcp-config ~/reachy-mcp.json</code></pre></div>
+        <p>Set aside for the shop: through MCP the robot can't start a conversation itself. Details in
+          <a href="../../5-software/docs/claude-brain.md">claude-brain.md</a>.</p>
+      </div>
+      <div class="grid" style="align-content:start">
+        <p class="slot" data-photo-slot="screenshot: Claude Desktop with the reachy MCP tools, robot answering"><b>Screenshot coming:</b> Claude Desktop driving the robot over MCP.</p>
+        <p class="slot" data-photo-slot="photo or screenshot: AI mode during a real conversation (Conversation panel filled)"><b>Screenshot coming:</b> AI mode in a real conversation, the Conversation panel filled.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ history -->
+  <section class="section" id="history">
+    <div class="head">
+      <p class="eyebrow">How we got here</p>
+      <h2>From a sweeping servo to a robot that talks</h2>
+      <p class="lede">The software for V1 was written after the bench work, once the robot was assembled. In order,
+        this is what changed.</p>
+    </div>
+    <ol class="tl">
+      <li><span class="when">Before parts</span><div><b>Firmware in a simulator.</b><p>Nine targets at 50 Hz with a 0.5 s hold, tested in Wokwi before any part arrived.</p></div></li>
+      <li class="big"><span class="when">Bench</span><div><b>Flashed, first servo sweeps.</b><p>MicroPython v1.29, <code>main.py</code> copied, <code>?</code> answers nine 1500s. One servo on video, then all nine centred. The software repo starts (<code>19b3c55</code>).</p></div></li>
+      <li><span class="when">Calibration</span><div><b>Pins, arms, rods.</b><p>Labels mirrored against the CAD: mapped in software. Arms levelled by eye (1598/1450/1523/1525/1560/1492 µs). Rods cut by a shop at <b>105 mm</b>, not 85: the IK is re-run for it.</p></div></li>
+      <li class="bad"><span class="when">Calibration</span><div><b>The yaw sticks.</b><p>Stiff USB cable out of the bearing bore, not the motor. A board restart sends every servo to 1500 µs: calibration lives only on the laptop.</p></div></li>
+      <li class="big"><span class="when">Software</span><div><b>Phase 1.</b><p>Pollen-style API, Stewart IK, directions checked through a camera (body yaw was reversed). The sleep pose touched the rim, so every pose now goes through a <b>mesh collision guard</b>.</p></div></li>
+      <li class="big"><span class="when">Software</span><div><b>Phase 2.</b><p>Pollen's 104 moves retargeted and collision-checked; face tracking with the camera in the right eye.</p></div></li>
+      <li class="bad"><span class="when">Software</span><div><b>The ruler trim fails.</b><p>Head heights measured with a ruler gave a trim; the owner: "it's bad". Reverted.</p></div></li>
+      <li><span class="when">Software</span><div><b>Home pose set live.</b><p>Straight down to +5 mm with a 6° twist: new homes 1499/1509/1424/1584/1461/1551, allowance 17 → 12 mm. <code>anxiety1</code> touched at 10 mm: back to 12.</p></div></li>
+      <li class="bad"><span class="when">Software</span><div><b>Firmware v2 parked.</b><p>Smoother ramps on the board, but the robot loop's commands didn't arrive. Laptop-side smoothing instead: 2.5-16× less jerk in simulation.</p></div></li>
+      <li><span class="when">Software</span><div><b>MCP server.</b><p>Claude Desktop and Claude Code can drive the robot.</p></div></li>
+      <li><span class="when">Antennas</span><div><b>Antennas re-seated.</b><p>An MG90S can't reach Pollen's ±175°, so the antennas were re-seated: up = 612 / 2388 µs, sleep points them down.</p></div></li>
+      <li class="big"><span class="when">App</span><div><b>App v2 and the boot pose.</b><p>Status bar, first-run setup, moves gallery, camera, talk, Dev mode. Firmware v1.1 boots into the sleep pose: no jerk on a replug.</p></div></li>
+      <li class="big"><span class="when">AI</span><div><b>AI mode.</b><p>Presence reflexes and a Claude brain with tools. Then the fixes: camera mirrored as well as rotated, macOS resetting the mic to 33 %, wake on the name. Then the first real conversation.</p></div></li>
+      <li><span class="when">App</span><div><b>Mac app.</b><p><code>Reachy.app</code> in a <code>.dmg</code>, tested in simulation. Windows installer written, not built.</p></div></li>
+      <li><span class="when">Settings</span><div><b>Rod length becomes a setting.</b><p>Other builders' rods won't be 105 mm either: <code>rod_mm</code> in the calibration drives every pose.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="section" id="sources">
+    <div class="grid g3">
+      <a class="card" href="../../5-software/SETUP.md"><h3>SETUP.md</h3><p>Every step, command and expected output, common mistakes, and V1's calibration iteration by iteration.</p></a>
+      <a class="card" href="../../5-software/README.md"><h3>Software README</h3><p>The <code>reachy</code> commands, the firmware protocol and the moves.</p></a>
+      <a class="card" href="../../5-software/ROADMAP.md"><h3>Roadmap</h3><p>What is done, what is parked, what is open.</p></a>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="site-foot"><div class="wrap">Software: the <code>reachy</code> package and RP2040 firmware in <code>5-software/</code>. Pollen's moves are Apache-2.0; the hardware design is Pollen Robotics' CC BY-NC-SA 4.0, and this build is non-commercial.</div></footer>
+
+<script>
+(function () {
+  // copy buttons on every code block
+  document.querySelectorAll(".code").forEach(function (box) {
+    var pre = box.querySelector("pre");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+    b.setAttribute("aria-label", "Copy this code");
+    b.addEventListener("click", function () {
+      var text = pre.innerText.replace(/\s+$/, "") + "\n";
+      var done = function () {
+        b.textContent = "Copied"; b.setAttribute("data-done", "");
+        setTimeout(function () { b.textContent = "Copy"; b.removeAttribute("data-done"); }, 1400);
+      };
+      var fallback = function () {
+        var t = document.createElement("textarea");
+        t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select();
+        try { document.execCommand("copy"); done(); } catch (e) { b.textContent = "Select and copy"; }
+        document.body.removeChild(t);
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+    box.appendChild(b);
+  });
+
+  // calibration checklist, remembered in this browser
+  var KEY = "reachy-mini.software.checklist";
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("#checklist input[type=checkbox]"));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  function render() {
+    var n = boxes.filter(function (x) { return x.checked; }).length;
+    document.getElementById("check-count").textContent = n + " / " + boxes.length;
+    document.getElementById("check-bar").style.width = (100 * n / boxes.length) + "%";
+  }
+  function store() {
+    var s = {};
+    boxes.forEach(function (x) { if (x.checked) s[x.dataset.k] = 1; });
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* not remembered; still works */ }
+  }
+  boxes.forEach(function (x) {
+    x.checked = !!saved[x.dataset.k];
+    x.addEventListener("change", function () { store(); render(); });
+  });
+  document.getElementById("check-reset").addEventListener("click", function () {
+    boxes.forEach(function (x) { x.checked = false; });
+    store(); render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

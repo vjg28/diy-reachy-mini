@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+firmware/micropython/*.uf2
+.pytest_cache/
+data/
+# desktop app builds (packaging/): outputs and the downloaded uv
+packaging/build/
+packaging/dist/
+packaging/.cache/
+*.dmg

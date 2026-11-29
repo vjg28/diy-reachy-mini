@@ -1,0 +1,39 @@
+# Builds the desktop apps: Reachy-<version>.dmg (macOS) and Reachy-Setup-<version>.exe (Windows).
+# Lives in packaging/github/ until the repository has a remote: copy it to
+# .github/workflows/build-apps.yml to turn it on.
+name: Build apps
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build Reachy.app and the dmg
+        run: packaging/macos/build.sh --no-seed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reachy-macos
+          path: packaging/dist/*.dmg
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build the installer
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reachy-windows
+          path: packaging/dist/*.exe
+          if-no-files-found: error

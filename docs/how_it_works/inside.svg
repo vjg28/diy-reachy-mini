@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>What sits where: head, neck, body and foot</title>
+  <rect width="900" height="650" fill="#ffffff"/>
+
+  <!-- the robot -->
+  <g stroke="#7a3b2e" stroke-width="5" stroke-linecap="round">
+    <line x1="402" y1="128" x2="372" y2="28"/>
+    <line x1="498" y1="128" x2="528" y2="28"/>
+  </g>
+  <rect x="386" y="112" width="26" height="22" rx="3" fill="#4a6fa5"/>
+  <rect x="488" y="112" width="26" height="22" rx="3" fill="#4a6fa5"/>
+  <rect x="340" y="124" width="220" height="132" rx="44" fill="#f3f1ec" stroke="#9a978f" stroke-width="2"/>
+  <!-- glasses: the camera eye (robot's right, on your left) is the big one -->
+  <circle cx="408" cy="190" r="31" fill="#1f1f1f"/>
+  <circle cx="496" cy="194" r="21" fill="#1f1f1f"/>
+  <rect x="436" y="189" width="42" height="7" fill="#1f1f1f"/>
+  <circle cx="408" cy="190" r="13" fill="#3a4b63"/>
+  <circle cx="408" cy="190" r="6" fill="#151b24"/>
+  <circle cx="403" cy="185" r="3" fill="#9fb3cc"/>
+  <rect x="372" y="254" width="156" height="10" rx="3" fill="#d9d6cf"/>
+  <path d="M385 334 H515 C566 334 578 380 578 440 L578 512 Q578 560 532 560 H368 Q322 560 322 512 L322 440 C322 380 334 334 385 334 Z" fill="#cfe0d3" stroke="#8fae98" stroke-width="2"/>
+  <!-- the deck with six servos; each servo's arm pushes a rod up to the head -->
+  <rect x="340" y="392" width="220" height="7" rx="2" fill="#9fb8a5"/>
+  <g fill="#4a6fa5">
+    <rect x="354" y="370" width="24" height="22" rx="2"/><rect x="388" y="370" width="24" height="22" rx="2"/><rect x="422" y="370" width="24" height="22" rx="2"/>
+    <rect x="454" y="370" width="24" height="22" rx="2"/><rect x="488" y="370" width="24" height="22" rx="2"/><rect x="522" y="370" width="24" height="22" rx="2"/>
+  </g>
+  <g stroke="#2c3e5c" stroke-width="3.5" stroke-linecap="round">
+    <line x1="366" y1="378" x2="358" y2="356"/><line x1="400" y1="378" x2="408" y2="356"/><line x1="434" y1="378" x2="440" y2="356"/>
+    <line x1="466" y1="378" x2="460" y2="356"/><line x1="500" y1="378" x2="492" y2="356"/><line x1="534" y1="378" x2="542" y2="356"/>
+  </g>
+  <g stroke="#8c8c8c" stroke-width="4" stroke-linecap="round">
+    <line x1="388" y1="264" x2="358" y2="356"/><line x1="408" y1="264" x2="408" y2="356"/><line x1="440" y1="264" x2="440" y2="356"/>
+    <line x1="460" y1="264" x2="460" y2="356"/><line x1="492" y1="264" x2="492" y2="356"/><line x1="512" y1="264" x2="542" y2="356"/>
+  </g>
+  <g fill="#ffffff" stroke="#6f6f6f" stroke-width="1.5">
+    <circle cx="388" cy="264" r="4"/><circle cx="408" cy="264" r="4"/><circle cx="440" cy="264" r="4"/><circle cx="460" cy="264" r="4"/><circle cx="492" cy="264" r="4"/><circle cx="512" cy="264" r="4"/>
+    <circle cx="358" cy="356" r="4"/><circle cx="408" cy="356" r="4"/><circle cx="440" cy="356" r="4"/><circle cx="460" cy="356" r="4"/><circle cx="492" cy="356" r="4"/><circle cx="542" cy="356" r="4"/>
+  </g>
+  <!-- under the deck: the speaker, then the RP2040 and the amp side by side -->
+  <rect x="404" y="420" width="10" height="22" rx="1" fill="#55575c"/>
+  <path d="M414 420 L432 408 V454 L414 442 Z" fill="#55575c"/>
+  <g stroke="#55575c" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M440 422 Q446 431 440 440"/><path d="M448 416 Q458 431 448 446"/>
+  </g>
+  <text x="462" y="436" font-size="13" font-weight="600" fill="#3d5a45">speaker</text>
+  <rect x="380" y="470" width="86" height="52" rx="4" fill="#3f8f5a"/>
+  <text x="423" y="501" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">RP2040</text>
+  <rect x="476" y="478" width="46" height="36" rx="3" fill="#7a5aa6"/>
+  <text x="499" y="501" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">amp</text>
+  <rect x="350" y="560" width="200" height="40" rx="10" fill="#e4e2dd" stroke="#a8a59d" stroke-width="2"/>
+  <rect x="400" y="552" width="100" height="10" rx="3" fill="#b9b6ae"/>
+  <rect x="432" y="572" width="36" height="20" rx="2" fill="#4a6fa5"/>
+
+  <!-- leader lines -->
+  <g stroke="#b5b2aa" stroke-width="1.5" fill="none">
+    <path d="M300 170 H340"/>
+    <path d="M300 300 H385"/>
+    <path d="M300 420 H335"/>
+    <path d="M300 580 H350"/>
+    <path d="M600 170 H560"/>
+    <path d="M600 300 H515"/>
+    <path d="M600 420 H565"/>
+    <path d="M600 580 H550"/>
+  </g>
+
+  <!-- left: what is in each part -->
+  <g font-size="15" fill="#444" text-anchor="end">
+    <text x="290" y="132" font-size="19" font-weight="700" fill="#1f1f1f">Head</text>
+    <text x="290" y="156">camera (in the right eye)</text>
+    <text x="290" y="176">USB hub and sound card</text>
+    <text x="290" y="196">mic</text>
+    <text x="290" y="216">2 antenna servos</text>
+
+    <text x="290" y="284" font-size="19" font-weight="700" fill="#1f1f1f">Neck</text>
+    <text x="290" y="308">6 rods with ball joints</text>
+
+    <text x="290" y="384" font-size="19" font-weight="700" fill="#1f1f1f">Body</text>
+    <text x="290" y="408">6 head servos with arms</text>
+    <text x="290" y="428">speaker</text>
+    <text x="290" y="448">RP2040 and header card</text>
+    <text x="290" y="468">amplifier</text>
+
+    <text x="290" y="552" font-size="19" font-weight="700" fill="#1f1f1f">Foot</text>
+    <text x="290" y="576">body servo and bearing</text>
+    <text x="290" y="596">USB-C socket, DC jack, switch</text>
+  </g>
+
+  <!-- right: what each part does -->
+  <g font-size="15" fill="#444">
+    <text x="610" y="156">Sees and hears you.</text>
+    <text x="610" y="176">Wiggles its antennas.</text>
+    <text x="610" y="292">Holds the head up.</text>
+    <text x="610" y="312">Together the six rods tilt,</text>
+    <text x="610" y="332">turn and lift it.</text>
+    <text x="610" y="408">The servos push the rods.</text>
+    <text x="610" y="428">Plays sound.</text>
+    <text x="610" y="448">Turns USB commands into</text>
+    <text x="610" y="468">servo moves.</text>
+    <text x="610" y="576">Turns the whole robot.</text>
+    <text x="610" y="596">Takes in USB and 5 V power.</text>
+  </g>
+
+  <g font-size="13" fill="#666">
+    <rect x="300" y="623" width="12" height="12" rx="2" fill="#4a6fa5"/><text x="318" y="634">servo (9 in all)</text>
+    <rect x="440" y="623" width="12" height="12" rx="2" fill="#3f8f5a"/><text x="458" y="634">RP2040 and header card</text>
+    <rect x="630" y="623" width="12" height="12" rx="2" fill="#7a5aa6"/><text x="648" y="634">amplifier</text>
+  </g>
+</svg>

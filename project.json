@@ -1,0 +1,23 @@
+{
+  "name": "Reachy Mini: Off-the-Shelf Build",
+  "short_name": "Reachy Mini · Off-the-Shelf Build",
+  "slug": "diy-reachy-mini",
+  "cost_inr": 8780,
+  "cost_note": "parts for one robot, ordered in India",
+  "version": "V1",
+  "status": "built and working",
+  "rod_mm_pollen": 85,
+  "rod_mm_v1": 105,
+  "repo_url": "https://github.com/vjg28/diy-reachy-mini",
+  "site_url": "https://vjg28.github.io/diy-reachy-mini/",
+  "tagline": "Pollen's Reachy Mini rebuilt in India from off-the-shelf parts: no custom PCB, no Dynamixels, no Raspberry Pi",
+  "cost_inr_electronics": 4228,
+  "cost_inr_sound": 874,
+  "usd_inr": 95,
+  "usd_inr_note": "approximate rate used for the ~$ figure; change it here",
+  "cost_usd": null,
+  "cost_inr_power": 1021,
+  "cost_inr_cables": 333,
+  "cost_inr_body": 1059,
+  "cost_inr_hardware": 1264
+}

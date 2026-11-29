@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+tmp/
+# slicer/CAD outputs you make yourself
+*.gcode
+*.3mf.bak
+
+# film-making workspace (renders, node_modules, venv): finished videos are copied to media/video
+media/film/
+media/_review/

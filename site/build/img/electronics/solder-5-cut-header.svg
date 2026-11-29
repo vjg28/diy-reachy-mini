@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Cut the 1 x 40 header into three 9-pin strips">
+<style>
+:root{
+  --bg: #f1f4f3; --sheet: #ffffff; --ink: #172126; --muted: #5b6970; --rule: #d6dedd;
+  --accent: #c8541b; --accent-soft: #fbe6da;
+  --mat: #d9e4e2; --mat-line: #c6d4d1;
+  --board: #c8853f; --board-edge: #a36728; --hole: #3b2a1a; --cu: #df9e57; --cu-edge: #b9773a;
+  --sn: #c3c9ce; --sn-hi: #f4f6f8; --sn-lo: #8e979e; --sn-dull: #9aa0a3;
+  --au: #d4ab45; --plastic: #262a2e; --heat: #ff7a2f;
+  --w-red: #d23a2e; --w-black: #1e242b; --w-orange: #e8861a; --w-brown: #7b4a24;
+  --steel: #9aa3aa; --handle: #2f3a40; --sponge: #e7c54a; --spool: #5a7d9a; --term: #2f74c0; --pcb: #1d2226;
+  --ok: #1f7a4a; --stop: #b0302a;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) {
+    --bg: #101618; --sheet: #182024; --ink: #e3eaec; --muted: #97a6ac; --rule: #2a3539;
+    --accent: #ff8a4c; --accent-soft: #3a2216;
+    --mat: #1c2a2b; --mat-line: #253738;
+    --hole: #1a120b; --sn-dull: #7d8386; --plastic: #0d0f11; --pcb: #0b0d0f;
+    --handle: #3d4a51; --ok: #6fd19b; --stop: #f08a82;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg: #101618; --sheet: #182024; --ink: #e3eaec; --muted: #97a6ac; --rule: #2a3539;
+  --accent: #ff8a4c; --accent-soft: #3a2216;
+  --mat: #1c2a2b; --mat-line: #253738;
+  --hole: #1a120b; --sn-dull: #7d8386; --plastic: #0d0f11; --pcb: #0b0d0f;
+  --handle: #3d4a51; --ok: #6fd19b; --stop: #f08a82;
+  color-scheme: dark;
+}
+.bd{ fill: var(--board); stroke: var(--board-edge); stroke-width: 1.5; }
+.hl{ fill: var(--hole); }
+.cu{ fill: var(--cu); stroke: var(--cu-edge); stroke-width: 0.8; }
+.au{ fill: var(--au); }
+.pl{ fill: var(--plastic); }
+.sn{ fill: url(#gSn); stroke: var(--sn-lo); stroke-width: 0.8; }
+.sndull{ fill: var(--sn-dull); stroke: var(--sn-lo); stroke-width: 0.8; }
+.wire-sn{ stroke: var(--sn); fill: none; stroke-linecap: round; }
+.t{ fill: var(--ink); font: 600 14px var(--body); }
+.tm{ fill: var(--muted); font: 400 12.5px var(--body); }
+.tc{ fill: var(--accent); font: 500 12px var(--mono); }
+.tb{ fill: var(--ink); font: 800 18px var(--display); }
+.tmono{ fill: var(--ink); font: 500 12px var(--mono); }
+.lead{ stroke: var(--muted); stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+</style>
+<defs>
+    <radialGradient id="gSn" cx="38%" cy="32%" r="70%">
+      <stop offset="0" style="stop-color:var(--sn-hi)"/>
+      <stop offset="0.55" style="stop-color:var(--sn)"/>
+      <stop offset="1" style="stop-color:var(--sn-lo)"/>
+    </radialGradient>
+    <linearGradient id="gSnL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" style="stop-color:var(--sn-lo)"/>
+      <stop offset="0.45" style="stop-color:var(--sn-hi)"/>
+      <stop offset="1" style="stop-color:var(--sn)"/>
+    </linearGradient>
+  </defs>
+<rect width="100%" height="100%" style="fill:var(--mat)"/>
+<rect x="505" y="144" width="206" height="12" rx="1" class="pl"></rect><rect x="509.5" y="128" width="5" height="44" class="au"></rect><rect x="525.5" y="128" width="5" height="44" class="au"></rect><rect x="541.5" y="128" width="5" height="44" class="au"></rect><rect x="557.5" y="128" width="5" height="44" class="au"></rect><rect x="573.5" y="128" width="5" height="44" class="au"></rect><rect x="589.5" y="128" width="5" height="44" class="au"></rect><rect x="605.5" y="128" width="5" height="44" class="au"></rect><rect x="621.5" y="128" width="5" height="44" class="au"></rect><rect x="637.5" y="128" width="5" height="44" class="au"></rect><rect x="653.5" y="128" width="5" height="44" class="au"></rect><rect x="669.5" y="128" width="5" height="44" class="au"></rect><rect x="685.5" y="128" width="5" height="44" class="au"></rect><rect x="701.5" y="128" width="5" height="44" class="au"></rect><g transform="translate(250 280) rotate(0)"><rect x="-7" y="-6" width="142" height="12" rx="1" class="pl"></rect><rect x="-2.5" y="-22" width="5" height="44" class="au"></rect><rect x="13.5" y="-22" width="5" height="44" class="au"></rect><rect x="29.5" y="-22" width="5" height="44" class="au"></rect><rect x="45.5" y="-22" width="5" height="44" class="au"></rect><rect x="61.5" y="-22" width="5" height="44" class="au"></rect><rect x="77.5" y="-22" width="5" height="44" class="au"></rect><rect x="93.5" y="-22" width="5" height="44" class="au"></rect><rect x="109.5" y="-22" width="5" height="44" class="au"></rect><rect x="125.5" y="-22" width="5" height="44" class="au"></rect></g><text x="408" y="285" class="t">S strip</text><g transform="translate(250 340) rotate(0)"><rect x="-7" y="-6" width="142" height="12" rx="1" class="pl"></rect><rect x="-2.5" y="-22" width="5" height="44" class="au"></rect><rect x="13.5" y="-22" width="5" height="44" class="au"></rect><rect x="29.5" y="-22" width="5" height="44" class="au"></rect><rect x="45.5" y="-22" width="5" height="44" class="au"></rect><rect x="61.5" y="-22" width="5" height="44" class="au"></rect><rect x="77.5" y="-22" width="5" height="44" class="au"></rect><rect x="93.5" y="-22" width="5" height="44" class="au"></rect><rect x="109.5" y="-22" width="5" height="44" class="au"></rect><rect x="125.5" y="-22" width="5" height="44" class="au"></rect></g><text x="408" y="345" class="t">V strip</text><g transform="translate(251.4 397) rotate(-1.9)"><rect x="-7" y="-6" width="142" height="12" rx="1" class="pl"></rect><rect x="-2.5" y="-22" width="5" height="44" class="au"></rect><rect x="13.5" y="-22" width="5" height="44" class="au"></rect><rect x="29.5" y="-22" width="5" height="44" class="au"></rect><rect x="45.5" y="-22" width="5" height="44" class="au"></rect><rect x="61.5" y="-22" width="5" height="44" class="au"></rect><rect x="77.5" y="-22" width="5" height="44" class="au"></rect><rect x="93.5" y="-22" width="5" height="44" class="au"></rect><rect x="109.5" y="-22" width="5" height="44" class="au"></rect><rect x="125.5" y="-22" width="5" height="44" class="au"></rect></g><text x="704" y="190" class="tm" text-anchor="middle">40</text>
+</svg>

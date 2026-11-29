@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141715" media="(prefers-color-scheme: dark)">
+<title>Reachy Mini</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='40' width='36' height='22' rx='11' fill='%238fae88'/%3E%3Crect x='6' y='14' width='52' height='36' rx='18' fill='%23fff' stroke='%23d9dcd6' stroke-width='2'/%3E%3Ccircle cx='23' cy='32' r='7' fill='%23161816'/%3E%3Ccircle cx='41' cy='32' r='7' fill='%23161816'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to controls</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true" id="brand-mark"></span>
+      <div class="brand-text">
+        <span class="brand-name" id="robot-name">Reachy</span>
+        <span class="brand-sub" id="brand-sub">Reachy Mini</span>
+      </div>
+    </div>
+
+    <div class="status-row" aria-label="Robot status">
+      <span class="pill" id="pill-conn" role="status"><span class="dot"></span><span class="pill-text">Connecting…</span></span>
+      <button class="pill pill-btn" id="pill-power" type="button" title="Check the power now"><span class="dot"></span><span class="pill-text">Checking…</span></button>
+      <span class="chip" id="state-chip" hidden><span class="chip-icon" aria-hidden="true"></span><span class="chip-text"></span></span>
+      <div class="seg seg-sleep" id="sleep-toggle" role="group" aria-label="Sleep or wake">
+        <button type="button" data-v="asleep" aria-pressed="false"><span class="ico" data-icon="moon"></span><span>Sleep</span></button>
+        <button type="button" data-v="awake" aria-pressed="false"><span class="ico" data-icon="sun"></span><span>Wake</span></button>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="open-settings" type="button" aria-label="Settings" title="Settings"><span class="ico" data-icon="gear"></span></button>
+      <button class="stop-btn" id="stop" type="button" aria-label="Stop the robot and hold still"><span class="stop-square" aria-hidden="true"></span><span>Stop</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <section class="banner" id="banner" hidden aria-live="polite">
+    <div class="banner-art" id="banner-art" aria-hidden="true"></div>
+    <div class="banner-body">
+      <h2 id="banner-title">Let's connect your robot</h2>
+      <p id="banner-lead"></p>
+      <ol class="steps" id="banner-steps"></ol>
+      <p class="banner-foot" id="banner-foot"></p>
+    </div>
+  </section>
+
+  <nav class="modes" id="modes" aria-label="Mode">
+    <button class="mode active" type="button" data-mode="manual" aria-current="true"><span class="ico" data-icon="hand"></span><span>Manual</span></button>
+    <button class="mode" type="button" data-mode="ai"><span class="ico" data-icon="spark"></span><span>AI mode</span><i class="mode-live" id="mode-live" hidden title="AI mode is running"></i></button>
+  </nav>
+
+  <div class="layout" id="manual-view">
+    <section class="panel moves-panel" id="moves-panel" aria-labelledby="moves-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="moves-title">Moves</h2>
+          <p class="sub" id="moves-sub">Tap a card to play it. One move runs at a time.</p>
+        </div>
+      </div>
+      <div class="moves-tools">
+        <div class="tabs" role="tablist" id="move-tabs" aria-label="Move groups">
+          <button role="tab" type="button" data-tab="quick" aria-selected="true">Quick moves <span class="count" id="n-quick"></span></button>
+          <button role="tab" type="button" data-tab="emotions" aria-selected="false">Emotions <span class="count" id="n-emotions"></span></button>
+          <button role="tab" type="button" data-tab="dances" aria-selected="false">Dances <span class="count" id="n-dances"></span></button>
+        </div>
+        <label class="search">
+          <span class="ico" data-icon="search" aria-hidden="true"></span>
+          <span class="sr">Search moves</span>
+          <input id="move-search" type="search" placeholder="Search: happy, curious, dance…" autocomplete="off" enterkeyhint="search">
+        </label>
+      </div>
+      <div class="cards" id="cards" role="tabpanel" aria-labelledby="moves-title"></div>
+      <div class="cards-foot">
+        <p class="empty" id="cards-empty" hidden></p>
+        <button class="btn ghost" id="show-all" type="button" hidden>Show all</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" id="camera-panel" aria-labelledby="camera-title">
+        <div class="panel-head">
+          <h2 id="camera-title"><span class="ico" data-icon="camera"></span>Camera</h2>
+          <label class="switch"><input type="checkbox" id="camera-toggle"><span class="track" aria-hidden="true"></span><span class="sr">Show the camera</span></label>
+        </div>
+        <div class="camera" id="camera">
+          <div class="camera-ph" id="camera-ph">
+            <span class="ico big" data-icon="camera"></span>
+            <p id="camera-msg">The camera is off. Turn it on to see through your robot's eyes.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="say-panel" aria-labelledby="say-title">
+        <div class="panel-head"><h2 id="say-title"><span class="ico" data-icon="speak"></span>Say something</h2></div>
+        <form class="say" id="say-form">
+          <label class="sr" for="say-text">What should your robot say?</label>
+          <input id="say-text" type="text" placeholder="Hello! Welcome in." maxlength="500" autocomplete="off" enterkeyhint="send">
+          <button class="btn primary" type="submit" id="say-btn">Speak</button>
+        </form>
+      </section>
+
+      <section class="panel" id="talk-panel" aria-labelledby="talk-title">
+        <div class="panel-head">
+          <h2 id="talk-title"><span class="ico" data-icon="chat"></span>Talk</h2>
+          <button class="btn small primary" id="talk-btn" type="button">Start talking</button>
+        </div>
+        <div class="nokey" id="talk-nokey" hidden>
+          <p><strong>Conversation needs an Anthropic key.</strong> Add one in Settings and your robot can chat with visitors.</p>
+          <button class="btn ghost small" type="button" id="nokey-open">Add an Anthropic key in Settings</button>
+        </div>
+        <p class="talk-state" id="talk-state" aria-live="polite">Press Start, then speak near the robot.</p>
+        <div class="chat" id="chat" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" id="listen-panel" aria-labelledby="listen-title">
+        <div class="panel-head">
+          <h2 id="listen-title"><span class="ico" data-icon="ear"></span>Listen</h2>
+          <div class="head-actions">
+            <button class="icon-btn small" id="listen-mute" type="button" aria-label="Mute" title="Mute" hidden><span class="ico" data-icon="volume"></span></button>
+            <label class="switch"><input type="checkbox" id="listen-toggle"><span class="track" aria-hidden="true"></span><span class="sr">Listen through the robot's microphone</span></label>
+          </div>
+        </div>
+        <div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>
+        <p class="sub" id="listen-msg">Hear the room through your robot's microphone, with a running transcript.</p>
+        <ol class="transcript" id="transcript" aria-live="polite"></ol>
+      </section>
+
+    </aside>
+  </div>
+
+  <div class="ai-view" id="ai-view" hidden>
+    <div class="ai-main">
+      <section class="panel ai-hero" id="ai-hero" aria-labelledby="ai-title">
+        <div class="ai-face" id="ai-face" aria-hidden="true"></div>
+        <div class="ai-body">
+          <p class="ai-eyebrow" id="ai-eyebrow"><span class="live-dot" aria-hidden="true"></span><span id="ai-eyebrow-text">AI mode is off</span></p>
+          <h2 class="ai-title" id="ai-title" aria-live="polite"><span class="ico" id="ai-state-ico" aria-hidden="true"></span><span id="ai-state-text">Ready when you are</span></h2>
+          <p class="ai-lead" id="ai-lead"></p>
+          <p class="ai-heard" id="ai-heard" hidden title=""><span class="ico" data-icon="ear"></span><span id="ai-heard-text"></span></p>
+          <p class="ai-hint" id="ai-hint" hidden><span class="ico" data-icon="chat"></span><span id="ai-hint-text"></span></p>
+          <div class="ai-controls">
+            <button class="btn primary big" id="ai-start" type="button"><span class="ico" data-icon="play"></span><span>Start</span></button>
+            <label class="ai-reflex">
+              <span class="switch"><input type="checkbox" id="ai-reflex"><span class="track" aria-hidden="true"></span></span>
+              <span class="ai-reflex-text"><b>Reflexes only (no AI)</b><small>Wakes, looks around and follows people, but doesn't talk. Free.</small></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel ai-nokey" id="ai-nokey" hidden aria-labelledby="ai-nokey-title">
+        <span class="ai-nokey-ico" aria-hidden="true"><span class="ico" data-icon="key"></span></span>
+        <div>
+          <h2 id="ai-nokey-title">Add an Anthropic key in Settings</h2>
+          <p id="ai-nokey-text">With a key, your robot can chat with the people it meets. Without one it can still wake up, look around and follow people.</p>
+          <div class="ai-nokey-actions">
+            <button class="btn primary small" type="button" id="ai-nokey-open">Open Settings</button>
+            <button class="btn ghost small" type="button" id="ai-nokey-reflex">Start with reflexes only</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel ai-convo" id="ai-convo" aria-labelledby="ai-convo-title">
+        <div class="panel-head">
+          <h2 id="ai-convo-title"><span class="ico" data-icon="chat"></span>Conversation</h2>
+          <button class="btn ghost small" type="button" id="ai-clear" hidden>Clear</button>
+        </div>
+        <div class="ai-chat" id="ai-chat" aria-live="polite"></div>
+        <p class="ai-empty" id="ai-empty">What people say and how your robot answers shows up here, with the moves it makes.</p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel" id="ai-cam-panel" aria-labelledby="ai-cam-title">
+        <div class="panel-head">
+          <h2 id="ai-cam-title"><span class="ico" data-icon="eye"></span><span id="ai-cam-title-text">What I see</span></h2>
+          <label class="switch"><input type="checkbox" id="ai-cam-toggle" checked><span class="track" aria-hidden="true"></span><span class="sr">Show the camera</span></label>
+        </div>
+        <div class="camera ai-cam" id="ai-cam">
+          <div class="camera-ph" id="ai-cam-ph">
+            <span class="ico big" data-icon="eye"></span>
+            <p id="ai-cam-msg">The view turns on with AI mode.</p>
+          </div>
+          <div class="ai-boxes" id="ai-boxes" aria-hidden="true"></div>
+          <span class="ai-count" id="ai-count" hidden></span>
+        </div>
+      </section>
+
+      <section class="panel ai-today" id="ai-today" aria-labelledby="ai-today-title">
+        <div class="panel-head"><h2 id="ai-today-title"><span class="ico" data-icon="sun"></span>Today</h2></div>
+        <div class="stats">
+          <div class="stat"><b id="ai-turns">0</b><small>replies</small></div>
+          <div class="stat"><b id="ai-cost">$0.00</b><small id="ai-budget-of">spent</small></div>
+        </div>
+        <div class="meter budget" aria-hidden="true"><span id="ai-budget-bar"></span></div>
+        <p class="sub" id="ai-today-note">The AI only costs money while it's chatting. Reflexes are free.</p>
+      </section>
+    </aside>
+  </div>
+  <section class="panel dev" id="dev-panel" hidden aria-labelledby="dev-title">
+    <div class="panel-head">
+      <div>
+        <h2 id="dev-title"><span class="ico" data-icon="code"></span>Developer</h2>
+        <p class="sub">Live robot internals. Turn Dev mode off in the footer or in Settings.</p>
+      </div>
+    </div>
+    <div class="dev-grid">
+      <div class="dev-col">
+        <h3 class="dev-h">Status</h3>
+        <dl class="kv">
+          <dt>Board</dt><dd id="s-port">–</dd>
+          <dt>Link</dt><dd id="s-conn">–</dd>
+          <dt>Doing</dt><dd id="s-busy">–</dd>
+          <dt>Board restarts</dt><dd id="s-resets">–</dd>
+        </dl>
+        <div class="pulses" id="pulses"></div>
+        <p class="note">Pulses are the servo signals in microseconds (about 500–2500).</p>
+      </div>
+      <div class="dev-col">
+        <div class="dev-h-row">
+          <h3 class="dev-h">Pose</h3>
+          <button class="btn ghost small" id="neutral" type="button">Centre</button>
+        </div>
+        <div id="sliders"></div>
+      </div>
+      <div class="dev-col" id="dev-info-col" hidden>
+        <h3 class="dev-h">Robot info</h3>
+        <dl class="kv" id="dev-info"></dl>
+        <h3 class="dev-h">Recent log</h3>
+        <pre class="log" id="dev-log"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Reachy Mini</span>
+  <label class="dev-switch">
+    <input type="checkbox" id="dev-toggle">
+    <span class="track small" aria-hidden="true"></span>
+    <span>Dev</span>
+  </label>
+</footer>
+
+<dialog class="wizard" id="wizard" aria-labelledby="wz-title">
+  <form method="dialog" class="wz" id="wz-form" novalidate>
+    <div class="wz-top">
+      <div class="wz-steps" id="wz-steps" role="tablist" aria-label="Setup steps">
+        <button type="button" role="tab" data-step="0">Name</button>
+        <button type="button" role="tab" data-step="1">Home</button>
+        <button type="button" role="tab" data-step="2">Personality</button>
+        <button type="button" role="tab" data-step="3">Voice</button>
+        <button type="button" role="tab" data-step="4" id="wz-tab-ai">AI mode</button>
+      </div>
+      <button class="icon-btn small" type="button" id="wz-close" aria-label="Close"><span class="ico" data-icon="close"></span></button>
+    </div>
+
+    <div class="wz-page" data-page="0">
+      <div class="wz-art" id="wz-art" aria-hidden="true"></div>
+      <h2 id="wz-title">Hello! What's my name?</h2>
+      <p class="sub">This is what your robot will call itself.</p>
+      <label class="field">
+        <span>Name</span>
+        <input id="wz-name" type="text" maxlength="40" autocomplete="off" placeholder="Reachy">
+      </label>
+      <p class="hint" id="wz-name-hint">Pick a distinctive name: I wake up when you say “Hey Reachy”.</p>
+      <div id="teach-slot-name">
+        <div class="teach" id="teach">
+          <div class="teach-head">
+            <span class="teach-light" id="teach-light" aria-hidden="true"></span>
+            <div class="teach-text">
+              <b id="teach-title">Teach me my name <em class="muted" id="teach-optional">(optional)</em></b>
+              <small id="teach-msg" aria-live="polite">Say my name 3 times so I learn how it sounds in your voice.</small>
+            </div>
+            <button class="btn ghost small" type="button" id="teach-btn">Teach me my name</button>
+          </div>
+          <ol class="teach-heard" id="teach-heard" hidden></ol>
+          <p class="hint teach-aliases" id="teach-aliases" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wz-page" data-page="1" hidden>
+      <h2>Where do I live?</h2>
+      <p class="sub">A sentence or two helps your robot chat naturally with the people it meets.</p>
+      <label class="field">
+        <span>Where it lives</span>
+        <textarea id="wz-location" rows="3" maxlength="400" placeholder="My shop, a small bakery in Bangalore. Customers come in for bread and coffee."></textarea>
+      </label>
+    </div>
+
+    <div class="wz-page" data-page="2" hidden>
+      <h2>What am I like?</h2>
+      <p class="sub">Pick a personality, or describe your own. Tell me if I should be quiet and reserved, or friendly and chatty: it decides how outgoing I am.</p>
+      <div class="presets" id="wz-presets" role="radiogroup" aria-label="Personality"></div>
+      <label class="field" id="wz-custom-wrap" hidden>
+        <span>In your own words</span>
+        <textarea id="wz-personality" rows="4" maxlength="2000" placeholder="Warm and a little funny. Greets every customer, keeps answers short, and loves talking about our fresh bread."></textarea>
+      </label>
+    </div>
+
+    <div class="wz-page" data-page="3" hidden>
+      <h2>How do I sound?</h2>
+      <p class="sub">Choose a voice. Press Try to hear it on the robot.</p>
+      <div class="voices" id="wz-voices" role="radiogroup" aria-label="Voice"></div>
+      <div class="key-block" id="wz-key-block">
+      <label class="field">
+        <span>Anthropic API key <em>(optional)</em></span>
+        <input id="wz-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      </label>
+      <p class="hint" id="wz-key-hint">Lets your robot hold a conversation. Get one at <a href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer">console.anthropic.com</a>.</p>
+      </div>
+      <div id="wz-extra" hidden>
+        <label class="check">
+          <input type="checkbox" id="wz-autowake">
+          <span>Wake up by itself when the power is switched on</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="wz-dev">
+          <span>Developer mode <em class="muted">(status, pose sliders, logs)</em></span>
+        </label>
+      </div>
+    </div>
+
+
+    <div class="wz-page" data-page="4" hidden>
+      <h2>AI mode</h2>
+      <p class="sub">How I think, when I talk, and when I rest.</p>
+
+      <div class="wz-group">
+        <h3>When should I talk?</h3>
+        <div class="presets stack" id="wz-reply" role="radiogroup" aria-label="When to talk">
+          <button type="button" class="preset" role="radio" data-v="smart" aria-checked="true"><b>Smart <em class="rec">Recommended</em></b><small>I decide when to join in, based on my personality. I answer when you say my name or talk to me face to face, and stay quiet otherwise.</small></button>
+          <button type="button" class="preset" role="radio" data-v="name_only" aria-checked="false"><b>Only when called by name</b><small>I stay quiet until someone says my name.</small></button>
+          <button type="button" class="preset" role="radio" data-v="chatty" aria-checked="false"><b>Chatty</b><small>I join in whenever someone talks near me.</small></button>
+        </div>
+      </div>
+
+      <div class="wz-group">
+        <h3>Wake up when…</h3>
+        <label class="check"><input type="checkbox" id="wz-wake-name"><span>Someone says my name</span></label>
+        <label class="check"><input type="checkbox" id="wz-wake-face"><span>I see someone</span></label>
+        <label class="check"><input type="checkbox" id="wz-wake-motion"><span>I hear voices and see movement</span></label>
+        <div id="teach-slot-ai"></div>
+      </div>
+
+      <div class="wz-group">
+        <h3>Resting</h3>
+        <label class="inline-field">Go back to sleep after
+          <select id="wz-sleep-after" aria-label="Minutes before going back to sleep">
+            <option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option>
+            <option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option>
+          </select>
+          with nobody talking to me.</label>
+      </div>
+
+      <div class="wz-group">
+        <h3>Daily AI budget</h3>
+        <div class="chips-pick" id="wz-budget" role="radiogroup" aria-label="Daily AI budget: quick picks"></div>
+        <label class="inline-field">Or any amount
+          <span class="money-field"><span class="money-prefix" aria-hidden="true">$</span><input id="wz-budget-amount" type="number" inputmode="decimal" min="0" max="100" step="0.10" aria-label="Daily AI budget in dollars" aria-describedby="wz-budget-err"></span>
+          a day</label>
+        <p class="hint budget-err" id="wz-budget-err" hidden>Enter an amount from $0 to $100.</p>
+        <p class="hint">The most I spend on AI in one day. When it runs out I stop chatting until tomorrow; my reflexes keep going.</p>
+      </div>
+
+      <div class="wz-group">
+        <h3>AI provider</h3>
+        <div class="presets" id="wz-provider" role="radiogroup" aria-label="AI provider">
+          <button type="button" class="preset" role="radio" data-v="anthropic" aria-checked="true"><b>Anthropic</b><small>Claude. Paste your key below.</small></button>
+          <button type="button" class="preset" role="radio" data-v="openai" aria-checked="false" disabled><b>OpenAI <em class="soon">Soon</em></b><small>Coming in a later update.</small></button>
+        </div>
+        <div id="wz-ai-key-slot"></div>
+      </div>
+
+      <details class="advanced">
+        <summary>Advanced</summary>
+        <label class="field">
+          <span>Model</span>
+          <select id="wz-model">
+            <option value="claude-haiku-5-5">Claude Haiku 5.5: quick and cheapest (recommended)</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5: balanced</option>
+            <option value="claude-opus-5-5">Claude Opus 5.5: smartest, costs more</option>
+          </select>
+        </label>
+        <p class="hint">The quick one is plenty for short chats and costs the least. Smarter models cost more per reply.</p>
+        <label class="field">
+          <span>Speech recognition</span>
+          <select id="wz-stt-model">
+            <option value="accurate">Accurate: understands people better (recommended)</option>
+            <option value="fast">Fast: lighter, for slow or older computers</option>
+          </select>
+        </label>
+        <p class="hint">How the robot turns what people say into words, on this computer. Listening for its name always uses the light one.</p>
+      </details>
+    </div>
+
+    <div class="wz-foot">
+      <button class="btn ghost" type="button" id="wz-back">Back</button>
+      <span class="wz-dots" id="wz-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <button class="btn primary" type="button" id="wz-next">Next</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

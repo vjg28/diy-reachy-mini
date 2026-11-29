@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How the electronics connect</title>
+  <rect width="900" height="600" fill="#ffffff"/>
+
+  <!-- regions -->
+  <g fill="#f5f4f1" stroke="#dedbd4">
+    <rect x="250" y="20" width="630" height="170" rx="14"/>
+    <rect x="250" y="210" width="630" height="190" rx="14"/>
+    <rect x="250" y="430" width="630" height="100" rx="14"/>
+  </g>
+  <g font-size="17" font-weight="700" fill="#8a877f">
+    <text x="850" y="46" text-anchor="end">Head</text>
+    <text x="850" y="236" text-anchor="end">Body</text>
+    <text x="850" y="456" text-anchor="end">Foot</text>
+  </g>
+
+  <!-- wires (drawn under the boxes) -->
+  <g fill="none" stroke-width="4" stroke-linejoin="round">
+    <!-- USB: laptop to the foot, up to the hub, to camera, sound card, RP2040 -->
+    <path d="M200 120 H225 V487 H270" stroke="#2f6fc0"/>
+    <path d="M300 465 V110" stroke="#2f6fc0"/>
+    <path d="M430 72 H455 V60 H480" stroke="#2f6fc0"/>
+    <path d="M430 98 H455 V138 H480" stroke="#2f6fc0"/>
+    <path d="M400 110 V280" stroke="#2f6fc0"/>
+    <!-- 5 V: adapter to the jack, up to the header card, to the amp -->
+    <path d="M200 545 H245 V520 H530 V505" stroke="#d23b2e"/>
+    <path d="M490 465 V340" stroke="#d23b2e"/>
+    <path d="M500 295 H530 V282 H550" stroke="#d23b2e"/>
+    <!-- audio: sound card down the neck to the amp, amp to the speaker -->
+    <path d="M600 162 V260" stroke="#8a4fc0" stroke-dasharray="2 0"/>
+    <path d="M680 282 H720" stroke="#8a4fc0"/>
+    <!-- servo leads from the header card -->
+    <path d="M500 332 H720" stroke="#e08a1e"/>
+    <path d="M450 340 V412 H750 V465" stroke="#e08a1e"/>
+    <path d="M470 280 V200 H765 V110" stroke="#e08a1e"/>
+  </g>
+
+  <!-- boxes -->
+  <g fill="#ffffff" stroke="#3a3a3a" stroke-width="1.6">
+    <rect x="30" y="90" width="170" height="60" rx="8"/>
+    <rect x="30" y="515" width="170" height="60" rx="8"/>
+    <rect x="270" y="50" width="160" height="60" rx="8"/>
+    <rect x="480" y="40" width="160" height="42" rx="8"/>
+    <rect x="480" y="112" width="160" height="50" rx="8"/>
+    <rect x="680" y="60" width="175" height="50" rx="8"/>
+    <rect x="330" y="280" width="170" height="60" rx="8"/>
+    <rect x="550" y="260" width="130" height="45" rx="8"/>
+    <rect x="720" y="260" width="130" height="45" rx="8"/>
+    <rect x="720" y="310" width="130" height="45" rx="8"/>
+    <rect x="270" y="465" width="160" height="40" rx="8"/>
+    <rect x="460" y="465" width="140" height="40" rx="8"/>
+    <rect x="690" y="465" width="150" height="40" rx="8"/>
+  </g>
+  <g font-size="15" font-weight="700" fill="#1f1f1f">
+    <text x="46" y="116">Laptop</text>
+    <text x="46" y="541">5 V adapter</text>
+    <text x="286" y="76">USB hub</text>
+    <text x="496" y="66">Camera</text>
+    <text x="496" y="134">Sound card</text>
+    <text x="696" y="90">2 antenna servos</text>
+    <text x="346" y="306">RP2040 +</text>
+    <text x="346" y="326">header card</text>
+    <text x="566" y="288">Amplifier</text>
+    <text x="736" y="288">Speaker</text>
+    <text x="736" y="338">6 head servos</text>
+    <text x="286" y="490">USB-C socket</text>
+    <text x="476" y="490">DC jack, switch</text>
+    <text x="706" y="490">Body servo</text>
+  </g>
+  <g font-size="12.5" fill="#666">
+    <text x="46" y="136">the brain: runs the app</text>
+    <text x="46" y="561">powers servos and amp</text>
+    <text x="286" y="96">4 ports</text>
+    <text x="496" y="152">mic plugs in here</text>
+  </g>
+
+  <!-- wire labels -->
+  <g font-size="12.5" font-weight="600">
+    <text x="212" y="300" fill="#2f6fc0" transform="rotate(-90 212 300)" text-anchor="middle">one USB-C cable</text>
+    <text x="306" y="210" fill="#2f6fc0">up the middle</text>
+    <text x="406" y="226" fill="#2f6fc0">USB down the neck</text>
+    <text x="606" y="226" fill="#8a4fc0">AUX cable down the neck</text>
+    <text x="496" y="380" fill="#d23b2e">5 V up the middle</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="13" fill="#555">
+    <rect x="270" y="562" width="26" height="4" fill="#2f6fc0"/><text x="302" y="568">USB: data and logic power</text>
+    <rect x="490" y="562" width="26" height="4" fill="#d23b2e"/><text x="522" y="568">5 V power</text>
+    <rect x="610" y="562" width="26" height="4" fill="#e08a1e"/><text x="642" y="568">servo leads</text>
+    <rect x="740" y="562" width="26" height="4" fill="#8a4fc0"/><text x="772" y="568">sound</text>
+  </g>
+  <text x="270" y="594" font-size="12.5" fill="#777">The two sides share only one wire: a ground between the RP2040 and the servos.</text>
+</svg>

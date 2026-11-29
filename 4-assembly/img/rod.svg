@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 640 120" role="img" aria-label="Tie rod: a ball link on each end of an M3 rod, the same length on all six, measured socket centre to socket centre"><style>svg{--sheet:#ffffff;--ink:#17202a;--muted:#5a6573;--accent:#1f62a8;--code-bg:#edf0f3;--pcb:#dcefe1;--pcb-edge:#3d8a56;--pin:#b8862a;--w-red:#d23a2e;--w-black:#1e242b;--w-orange:#e8861a;--w-brown:#7b4a24;--w-green:#2a9a4c;--w-white:#ffffff;--wedge:#8995a2;background:#fff}
+svg.dg { display: block; width: 100%; height: auto; max-width: 100%; color: var(--ink); font: 11px ui-monospace,Menlo,monospace; }
+.dg text { fill: currentColor; }
+.dg .lbl { font: 600 12px -apple-system,Segoe UI,Helvetica,Arial,sans-serif; }
+.dg .sm { font-size: 10.5px; }
+.dg .big { font: 700 20px ui-monospace,Menlo,monospace; }
+.dg .mut { fill: var(--muted); }
+.dg .acc { fill: var(--accent); }
+.dg .tr { fill: var(--w-red); font-weight: 600; }
+.dg .box { fill: var(--sheet); stroke: currentColor; stroke-width: 1.5; }
+.dg .pcb { fill: var(--pcb); stroke: var(--pcb-edge); stroke-width: 1.5; }
+.dg .pin { fill: var(--pin); }
+.dg .part { fill: var(--code-bg); stroke: currentColor; stroke-width: 1.2; }
+.dg .ln { fill: none; stroke: currentColor; stroke-width: 1; }
+.dg .ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.dg .cut { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.dg .dim { fill: none; stroke: var(--accent); stroke-width: 1; }
+.dg .dimh { fill: var(--accent); }
+.dg .dot { fill: currentColor; }
+.dg .we { fill: none; stroke: var(--wedge); stroke-linecap: round; stroke-linejoin: round; }
+.dg .w { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dg .wr { stroke: var(--w-red); } .dg .wk { stroke: var(--w-black); } .dg .wo { stroke: var(--w-orange); }
+.dg .wb { stroke: var(--w-brown); } .dg .wg { stroke: var(--w-green); } .dg .ww { stroke: var(--w-white); }
+.dg .wi { stroke: currentColor; }
+.dg .jg { fill: var(--w-green); }</style><rect width="100%" height="100%" fill="#fff"/><path d="M90 66 V104" class="ghost"/><path d="M550 66 V104" class="ghost"/><rect x="164" y="46" width="312" height="8" rx="2" class="part"/><text x="320" y="36" class="sm" text-anchor="middle">M3 threaded rod</text><rect x="104" y="42" width="60" height="16" rx="4" class="box"/><circle cx="90" cy="50" r="16" class="box"/><circle cx="90" cy="50" r="7" class="part"/><rect x="476" y="42" width="60" height="16" rx="4" class="box"/><circle cx="550" cy="50" r="16" class="box"/><circle cx="550" cy="50" r="7" class="part"/><path d="M90 98 H550" class="dim"/><path d="M90 98 l7 -3.5 v7 z" class="dimh"/><path d="M550 98 l-7 -3.5 v7 z" class="dimh"/><text x="320" y="92" class="acc sm" text-anchor="middle">socket centre to socket centre: equal on all six (V1: 105 mm)</text></svg>

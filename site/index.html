@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reachy Mini · Off-the-Shelf Build</title>
+<meta name="description" content="A desktop robot you can build in India from hobby parts: Pollen Robotics' Reachy Mini, rebuilt with MG90S servos, an RP2040 and printed shells. Print files, BOM, wiring, assembly, software.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  .hero { padding: 56px 0 40px; display: grid; gap: 36px; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; }
+  @media (max-width: 880px) { .hero { grid-template-columns: minmax(0, 1fr); padding-top: 32px; } }
+  .hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 800; font-stretch: 78%; letter-spacing: -.01em; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .copy { display: grid; gap: 20px; align-content: center; }
+  .hero .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .stats { display: grid; grid-template-columns: repeat(3, auto); gap: 28px; justify-content: start; padding-top: 6px; }
+  @media (max-width: 480px) { .hero .stats { grid-template-columns: repeat(2, auto); } }
+  .hero-media { position: relative; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 20%, #ffffff 0%, #e4ece8 70%); border: 1px solid var(--rule); }
+  .hero-media video, .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-media .tag { position: absolute; left: 14px; bottom: 14px; background: rgba(255,255,255,.88); color: #16201c; font: 600 12px/1 var(--mono); padding: 7px 10px; border-radius: 8px; }
+  .status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .95rem; color: var(--muted); }
+  .status .dot { width: 9px; height: 9px; border-radius: 50%; background: #2fbf71; box-shadow: 0 0 0 4px #2fbf7133; }
+
+  .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
+  @media (max-width: 980px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+  .steps .card { padding: 0; overflow: hidden; gap: 0; }
+  .steps .card .pic { aspect-ratio: 4 / 3; background: var(--mint); overflow: hidden; }
+  .steps .card .pic img, .steps .card .pic video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .steps .card .txt { padding: 16px; display: grid; gap: 6px; }
+  .steps .card .k { font: 600 12px/1 var(--mono); color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
+  .steps .card h3 { font-size: 1.25rem; }
+  .steps .card .t { font: 600 12px/1 var(--mono); color: var(--muted); }
+
+  model-viewer { width: 100%; height: min(78vh, 640px); background: radial-gradient(100% 80% at 50% 30%, var(--sheet), var(--bg)); border-radius: 18px; border: 1px solid var(--rule); --poster-color: transparent; }
+  .mv-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mv-bar button { font: 600 14px/1 var(--body); padding: 9px 13px; border-radius: 9px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+  .mv-bar button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .feat { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+  .feat div { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
+  .feat b { font: 700 1.05rem var(--display); font-stretch: 85%; }
+  .feat span { color: var(--muted); font-size: .93rem; }
+
+  .film { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+  @media (max-width: 880px) { .film { grid-template-columns: minmax(0, 1fr); } }
+  .india { background: linear-gradient(135deg, var(--accent-soft), var(--hot-soft)); border-radius: 22px; padding: clamp(24px, 5vw, 48px); display: grid; gap: 18px; }
+  .india h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; }
+</style>
+</head>
+<body class="site">
+
+<header class="wrap hero">
+  <div class="copy">
+    <span class="eyebrow">Reachy Mini · Off-the-Shelf Build</span>
+    <h1>Reachy Mini from <em>off&#8209;the&#8209;shelf parts</em>.</h1>
+    <p class="lede">No custom PCB, no Dynamixels, no Raspberry Pi. Pollen Robotics' open-source
+      <a href="https://github.com/pollen-robotics/reachy_mini">Reachy Mini</a> desktop robot, rebuilt in India from hobby servos, an RP2040 and printed shells, with parts you can order from Robu, Amazon.in and
+      friends, printed on an ordinary 220 mm printer and driven from your laptop over one USB-C cable.
+      Build it, then build on it: it's a small, friendly robot platform for your own ideas, apps and AI.</p>
+    <div class="cta">
+      <a class="btn" href="#build">Build one</a>
+      <a class="btn ghost" href="#model">Spin the 3D model</a>
+      <a class="btn ghost" href="story/index.html">How it was made</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-var="cost_inr">~₹10,400</b><span>in parts</span></div>
+      <div class="stat"><b>9</b><span>MG90S servos</span></div>
+      <div class="stat"><b>1</b><span>USB-C cable</span></div>
+    </div>
+    <div class="status"><span class="dot"></span><span><b data-var="version">V1</b> is <span data-var="status">built and working</span>. The guide is being polished in the open.</span></div>
+  </div>
+  <div class="hero-media" id="hero">
+    <video autoplay muted loop playsinline poster="../media/hero/01_finished-with-antennas.jpg" src="../media/video/emotions-with-antennas.mp4"></video>
+    <span class="tag">V1, the real robot</span>
+  </div>
+</header>
+
+<main>
+<section class="wrap section" id="does">
+  <div class="head">
+    <span class="eyebrow">What it does</span>
+    <h2>It looks at you, nods, and talks back.</h2>
+  </div>
+  <div class="feat">
+    <div><b>Expressive head</b><span>Six arms move the head in pitch, roll, yaw and height (a Stewart platform).</span></div>
+    <div><b>Turns its body</b><span>A yaw servo on an affordable 6012 bearing.</span></div>
+    <div><b>Antennas</b><span>Two servos for wiggles and moods.</span></div>
+    <div><b>Sees you</b><span>A USB camera in the right eye; follows your face.</span></div>
+    <div><b>Hears and speaks</b><span>Lapel mic, speaker, and a voice mode (with a Claude API key).</span></div>
+    <div><b>85 emotions, 19 dances</b><span>Pollen's moves, played on hobby servos.</span></div>
+  </div>
+</section>
+
+<section class="wrap section" id="build">
+  <div class="head">
+    <span class="eyebrow">How to build it</span>
+    <h2>Five steps, from parcel to “hello”.</h2>
+    <p class="lede">Each step has its own page with pictures, videos and the reasons behind every choice.
+      Tools you need: a 220 × 220 mm FDM printer, a soldering iron, a multimeter, small screwdrivers, a drill with 1.6–2.7 mm bits and a laptop.</p>
+  </div>
+  <div class="steps">
+    <a class="card" href="build/parts.html">
+      <div class="pic"><img src="../media/photos/3-painting/thumbs/07_all-parts-flatlay.jpg" alt="Every printed part laid out" loading="lazy"></div>
+      <div class="txt"><span class="k">Step 1</span><h3>Get the parts</h3><p>Servos, RP2040, camera, audio, screws: the full bill of materials with Indian shops.</p><span class="t">2–7 days of delivery</span></div>
+    </a>
+    <a class="card" href="build/print.html">
+      <div class="pic"><img src="../media/photos/3-painting/thumbs/01_primer-shells.jpg" alt="Printed shells in primer" loading="lazy"></div>
+      <div class="txt"><span class="k">Step 2</span><h3>Print</h3><p>A test plate first, then 13 plates. One colour plus spray paint is the most affordable.</p><span class="t">~4 days of printer time</span></div>
+    </a>
+    <a class="card" href="build/electronics.html">
+      <div class="pic"><img src="../media/photos/4-electronics/thumbs/01_header-card-on-rp2040.jpg" alt="The header card on the RP2040" loading="lazy"></div>
+      <div class="txt"><span class="k">Step 3</span><h3>Solder</h3><p>One small header card. Laptop USB powers the logic, a 5 V adapter the servos.</p><span class="t">an evening</span></div>
+    </a>
+    <a class="card" href="build/assembly.html">
+      <div class="pic"><img src="../media/photos/6-assembly-drive/thumbs/12_stewart-platform.jpg" alt="The Stewart platform assembled" loading="lazy"></div>
+      <div class="txt"><span class="k">Step 4</span><h3>Test &amp; assemble</h3><p>Bench-test, then base, drive, head and close-up, step by step.</p><span class="t">2–3 evenings</span></div>
+    </a>
+    <a class="card" href="build/software.html">
+      <div class="pic"><img src="../media/photos/8-software/thumbs/01_robot-with-app.jpg" alt="The robot with its app" loading="lazy"></div>
+      <div class="txt"><span class="k">Step 5</span><h3>Calibrate &amp; run</h3><p>Measure your rods, level the arms, set home, and play.</p><span class="t">an evening</span></div>
+    </a>
+  </div>
+  <div class="note"><b>Your rods won't be 85 mm, and that's fine.</b> Pollen's design uses 85 mm rods; ours came out at 105.
+    Measure yours, put the number in <code>calibration.json</code>, and every pose follows it.
+    <a href="story/simulation.html">See what the simulation says →</a></div>
+</section>
+
+<section class="wrap section" id="model">
+  <div class="head">
+    <span class="eyebrow">The 3D model</span>
+    <h2>Every part, in your browser.</h2>
+    <p class="lede">Pollen's shells with our new parts inside: drag to turn it, scroll to zoom. The source of every new part is Python code in <code>cad/</code>.</p>
+  </div>
+  <model-viewer id="mv" src="../media/robot_a.glb" alt="3D model of the Reachy Mini off-the-shelf build" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" shadow-intensity="0.6" exposure="1.05" camera-orbit="35deg 75deg auto" touch-action="pan-y" interaction-prompt="none" loading="lazy"></model-viewer>
+  <div class="mv-bar">
+    <button type="button" data-orbit="35deg 75deg auto" aria-pressed="true">Front</button>
+    <button type="button" data-orbit="180deg 80deg auto">Back</button>
+    <button type="button" data-orbit="35deg 15deg auto">Top</button>
+    <button type="button" id="spin" aria-pressed="true">Auto-rotate</button>
+  </div>
+</section>
+
+<section class="wrap section" id="made">
+  <div class="film">
+    <div class="media"><video controls playsinline preload="none" poster="../media/video/posters/film_how_it_was_designed.jpg" src="../media/video/film_how_it_was_designed.mp4"></video></div>
+    <div class="head">
+      <span class="eyebrow">How it was made</span>
+      <h2>Designed in code, tested in simulation, then printed.</h2>
+      <p class="lede">The whole robot was designed with Claude and
+        <a href="https://github.com/earthtojake/text-to-cad">text-to-cad</a>. Every new part is Python CAD code, placed on Pollen's
+        real joint axes and checked against Pollen's shells in simulation before a single gram of filament was used.</p>
+      <div class="cta" style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" href="story/index.html">The story, step by step</a>
+        <a class="btn ghost" href="story/simulation.html">The simulation</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="diff">
+  <div class="head">
+    <span class="eyebrow">What's different from Pollen's Reachy Mini</span>
+    <h2>Same robot outside, hobby parts inside.</h2>
+  </div>
+  <div class="scroll-x">
+  <table class="t">
+    <thead><tr><th></th><th>Pollen's Reachy Mini</th><th>This build</th></tr></thead>
+    <tbody>
+      <tr><td><b>Motors</b></td><td>9 Dynamixel XL330/XC330 (with feedback)</td><td>9 TowerPro MG90S hobby servos (no feedback)</td></tr>
+      <tr><td><b>Brain</b></td><td>Raspberry Pi CM4 / Lite board</td><td>your laptop over USB-C; an RP2040-Zero turns targets into servo pulses</td></tr>
+      <tr><td><b>Camera</b></td><td>Pi Camera 3 Wide, centre of the face</td><td>USB camera (OV4689) in the right eye</td></tr>
+      <tr><td><b>Audio</b></td><td>reSpeaker mic array, 5 W speaker</td><td>lapel mic, USB sound card, PAM8403 amp, 2" speaker</td></tr>
+      <tr><td><b>Body bearing</b></td><td>6817 thin-section</td><td>6012ZZ (a few hundred rupees)</td></tr>
+      <tr><td><b>Power</b></td><td>battery / board</td><td>5 V wall adapter</td></tr>
+      <tr><td><b>Shells</b></td><td>Pollen's</td><td>Pollen's, printed as they are (three lightly repaired)</td></tr>
+      <tr><td><b>Software</b></td><td>Pollen's SDK</td><td><code>reachy</code>: the same API, plus a Mac app and voice mode</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="wrap section" id="community">
+  <div class="india">
+    <span class="eyebrow">Community</span>
+    <h2>Built one? Building one? Tell us.</h2>
+    <p class="lede">Builders in India and anywhere else, making their own: different rods,
+      different colours, different ideas. Share your build, your rod length and what you made it do,
+      and help the next person get there faster.</p>
+    <div class="cta" style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" href="story/gallery.html">See the gallery</a>
+      <a class="btn ghost" href="../README.md" data-href="repo_url">Read the guide on GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap site-foot">
+  Based on Pollen Robotics' Reachy Mini. Hardware CC BY-NC-SA 4.0 (share, change, not for commercial use); software Apache-2.0.
+  Not affiliated with Pollen Robotics or Hugging Face.
+</footer>
+
+<script>
+  const mv = document.getElementById("mv");
+  document.querySelectorAll(".mv-bar [data-orbit]").forEach((b) => b.addEventListener("click", () => {
+    mv.cameraOrbit = b.dataset.orbit;
+    document.querySelectorAll(".mv-bar [data-orbit]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  document.getElementById("spin").addEventListener("click", (e) => {
+    const on = !mv.autoRotate; mv.autoRotate = on; e.currentTarget.setAttribute("aria-pressed", String(on));
+  });
+</script>
+</body>
+</html>

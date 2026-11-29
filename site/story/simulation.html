@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation and Rod Length · Reachy Mini Off-the-Shelf Build</title>
+<meta name="description" content="The head's Stewart platform, how its kinematics were ported to hobby servos, and what the rod length changes: Pollen's 85 mm against our 105 mm, with a slider for yours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<style>
+  body.site { overflow-x: hidden; }
+  .section > * { min-width: 0; }
+  .hero { padding: 48px 16px 8px; display: grid; gap: 22px; }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800; max-width: 18ch; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .media { background: #ffffff; }
+  .media video { aspect-ratio: 16 / 9; background: #f4f6f5; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 18px; }
+  .steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+  .steps li::marker { color: var(--accent); font-weight: 700; }
+  /* the rod-length explorer */
+  .explorer { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+  .slider { display: grid; gap: 8px; }
+  .slider label { font: 600 14px/1.2 var(--body); color: var(--muted); }
+  .slider output { font: 800 2.6rem/1 var(--display); font-stretch: 75%; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .slider input[type=range] { width: 100%; accent-color: var(--accent); height: 32px; }
+  .ticks { display: flex; justify-content: space-between; font: 500 12px/1 var(--mono); color: var(--muted); }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+  .readout .stat b { font-size: 1.7rem; }
+  #sketch { width: 100%; height: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; }
+  #sketch text { font: 12px var(--body); fill: var(--muted); }
+  #sketch .lbl { font-weight: 700; }
+  .sk-table { stroke: var(--rule); }
+  .sk-rim { stroke: var(--muted); stroke-dasharray: 3 4; }
+  .sk-deck { stroke: var(--muted); opacity: .35; }
+  .sk-arm { stroke: var(--ink); opacity: .7; }
+  .sk-ref { stroke: #257de0; opacity: .45; }
+  .sk-rod { stroke: var(--hot); }
+  .sk-head { stroke: var(--hot); }
+  table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.t td:first-child { min-width: 8.5em; }
+  table.t td.bad { color: var(--hot); font-weight: 700; }
+  details { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px; }
+  details summary { cursor: pointer; font: 700 1.05rem/1.3 var(--display); font-stretch: 88%; }
+  details[open] summary { margin-bottom: 10px; }
+  details > * + * { margin-top: 10px; }
+  .pill.b { background: #257de022; color: #257de0; }
+  .pill.o { background: var(--hot-soft); color: var(--hot); }
+  .fail { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body class="site">
+
+<header class="wrap hero">
+  <span class="eyebrow">How it was made · Simulation</span>
+  <h1>The rods are a setting, <em>not a part number.</em></h1>
+  <p class="lede">The head rides on six arms and six threaded rods. Pollen's rods are 85&nbsp;mm; ours came out 105&nbsp;mm, and
+    yours will be whatever your shop cuts. The software can work with any length, as long as you tell it the real one.</p>
+  <figure class="media">
+    <video controls playsinline preload="metadata" poster="../../media/sim/rods_85_vs_105_poster.jpg">
+      <source src="../../media/sim/rods_85_vs_105.mp4" type="video/mp4">
+    </video>
+  </figure>
+  <figcaption>The same head motion on 85&nbsp;mm and 105&nbsp;mm rods, each running its own inverse kinematics. Rendered with MuJoCo from the robot's model (<code>media/robot_a.glb</code>).</figcaption>
+</header>
+
+<section class="wrap section" id="what">
+  <div class="head">
+    <span class="eyebrow">In one minute</span>
+    <h2>What the Stewart platform is, and what to do</h2>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>Six arms, six rods</h3><p>Six MG90S servos sit on a deck inside the body. Each turns a 40&nbsp;mm arm. A rod joins each arm's ball to a ball under the head. Turning the six arms together tilts, turns and lifts the head: a Stewart platform.</p></div>
+    <div class="card"><h3>Why the length matters</h3><p>The software works out the six arm angles for every head pose from the rod length. Longer rods put the head higher and change how far each arm must turn. The wrong number makes the head go somewhere else.</p></div>
+    <div class="card"><h3>What to do</h3>
+      <ol class="steps">
+        <li>Measure each rod <b>ball centre to ball centre</b>. Get all six within about 0.5&nbsp;mm of each other.</li>
+        <li>Put the number in <code>5-software/calibration.json</code>: <code>"rod_mm": 105.0</code>.</li>
+        <li>Restart the app. Every pose, the collision check and the move plans follow it.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="note">The software's default is <b>105&nbsp;mm</b> (this build). If you built Pollen's 85&nbsp;mm rods and leave the default, the head really sits about 22.6&nbsp;mm <b>lower</b> than the software thinks, so its collision check believes there is more room than there is.</p>
+</section>
+
+<section class="wrap section" id="explore">
+  <div class="head">
+    <span class="eyebrow">Try your rods</span>
+    <h2>Rod length explorer</h2>
+    <p class="lede">Slide to your measured length. The sketch is the real geometry from <code>kinematics.py</code>, seen from the side, with the arms level.</p>
+  </div>
+  <div class="explorer">
+    <svg id="sketch" viewBox="0 0 560 420" role="img" aria-label="Side view of the head's six legs at the chosen rod length"></svg>
+    <div class="grid" style="gap:16px">
+      <div class="slider">
+        <label for="rod">Rod length, ball centre to ball centre</label>
+        <output id="rodOut" for="rod">105.0 mm</output>
+        <input id="rod" type="range" min="75" max="125" step="0.5" value="105">
+        <div class="ticks"><span>75</span><span>85 Pollen</span><span>105 ours</span><span>125</span></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><b id="rZ">172.1 mm</b><span>head height at rest (table to head origin)</span></div>
+        <div class="stat"><b id="rRise">+22.6 mm</b><span>against Pollen's 85&nbsp;mm rods</span></div>
+        <div class="stat"><b id="rLean">-</b><span>rod lean from vertical</span></div>
+        <div class="stat"><b id="rPitch">-</b><span>pitch range at rest height (no lift)</span></div>
+        <div class="stat"><b id="rYaw">-</b><span>yaw range at rest height (no lift)</span></div>
+        <div class="stat"><b id="rWrong">-</b><span>a 30° turn, if rod_mm is left at 105</span></div>
+      </div>
+      <p class="fail" id="noData" hidden>The range and error figures load from <code>media/sim/study.json</code>; serve the repo with <code>python3 -m http.server</code> to see them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="study">
+  <div class="head">
+    <span class="eyebrow">The study</span>
+    <h2>85&nbsp;mm against 105&nbsp;mm</h2>
+    <p class="lede">All numbers come from the robot's own code (<code>5-software/src/reachy</code>) and model, through <code>tools/sim_study/</code>. Ranges are one axis at a time, arms within ±45°, head and body shells at least 3&nbsp;mm apart.</p>
+  </div>
+  <div class="stats" id="keyStats"></div>
+  <figure class="media"><img src="../../media/sim/side_view_85_vs_105.png" alt="Side view of the six legs at rest with 85 mm and 105 mm rods: the head is 22.6 mm higher with 105 mm rods" loading="lazy"></figure>
+  <div class="scroll-x"><table class="t" id="restTable"></table></div>
+  <h3>How far the head goes</h3>
+  <div class="scroll-x"><table class="t" id="rangeTable"></table></div>
+  <div class="grid g2">
+    <figure class="media"><img src="../../media/sim/pitch_roll_map.png" alt="Pitch and roll maps: where the head can go with 85 mm and 105 mm rods" loading="lazy"></figure>
+    <figure class="media"><img src="../../media/sim/range_vs_rod_length.png" alt="Reachable pitch, roll, yaw and z against rod length from 75 to 125 mm" loading="lazy"></figure>
+  </div>
+  <h3>Arm angles for everyday poses</h3>
+  <div class="scroll-x"><table class="t" id="poseTable"></table></div>
+  <figure class="media"><img src="../../media/sim/pose_arm_angles.png" alt="Largest arm angle per pose, 85 mm against 105 mm" loading="lazy"></figure>
+</section>
+
+<section class="wrap section" id="wrong">
+  <div class="head">
+    <span class="eyebrow">A wrong setting</span>
+    <h2>What happens if the software assumes 85&nbsp;mm</h2>
+    <p class="lede">Same servo angles, real rods 105&nbsp;mm. Tilts come out almost right; turns overshoot by a third; and the whole head sits 22.6&nbsp;mm higher than the software believes.</p>
+  </div>
+  <figure class="media">
+    <video controls playsinline preload="metadata" poster="../../media/sim/wrong_rod_setting_poster.jpg">
+      <source src="../../media/sim/wrong_rod_setting.mp4" type="video/mp4">
+    </video>
+  </figure>
+  <div class="scroll-x"><table class="t" id="wrongTable"></table></div>
+  <figure class="media"><img src="../../media/sim/wrong_rod_error.png" alt="Yaw and pitch reached, and height error, against the real rod length, with the software set to 85 mm or 105 mm" loading="lazy"></figure>
+</section>
+
+<section class="wrap section" id="deeper">
+  <div class="head">
+    <span class="eyebrow">Deeper</span>
+    <h2>How the kinematics got here</h2>
+  </div>
+  <details open>
+    <summary>From Pollen's model to our <code>reachy</code> package</summary>
+    <p>The geometry is Pollen's: the six servo shafts, the arm balls and the head balls were read from Pollen's MuJoCo model (MJCF) at its home pose, every joint at 0. With option&nbsp;A's 40&nbsp;mm arms kept on Pollen's layout, Pollen's kinematics apply unchanged; only the rod length is ours. <code>kinematics.py</code> keeps Pollen's SDK interface (<code>create_head_pose</code>, a head pose relative to the neutral pose, roll/pitch/yaw as Rz·Ry·Rx) and solves it in closed form: each arm's ball moves on a 40&nbsp;mm circle, and a rod of fixed length reaches it where <code>a·cos θ + b·sin θ = c</code>; of the two solutions the one nearer level is taken, then checked against the joint limits. The forward kinematics is a Newton solve on the six rod lengths.</p>
+  </details>
+  <details>
+    <summary>What changed for MG90S hobby servos</summary>
+    <p>Pollen's Dynamixels report their position; an MG90S reports nothing. So the robot's "present position" is the last command, every pose is checked for collision <i>before</i> it is sent, and the arms' zero is set by eye: <code>home_us_by_gp</code> holds the pulse that levels each arm. Angles become pulses at 11.1&nbsp;µs per degree, with a measured direction per channel and a channel map (the bench labels run mirrored: GP&nbsp;n drives CAD arm 6−n). An RP2040 holds nine pulses at 50&nbsp;Hz; the laptop's control loop eases between them with a speed and acceleration cap, slowing the six head servos together so the head keeps its shape.</p>
+  </details>
+  <details>
+    <summary>How it was checked</summary>
+    <p>Tests (<code>5-software/tests/test_kinematics.py</code>, <code>test_rod_length.py</code>): IK then FK returns the pose to 1&nbsp;µm for tilts, turns, lifts and a turned body; every rod keeps its length; level arms are the calibrated home pulses; pulses round-trip to angles; the neutral height is Pollen's 149.57&nbsp;mm at 85&nbsp;mm and 172.13&nbsp;mm at 105&nbsp;mm. On the robot, each direction was checked through a camera (pitch, roll, head yaw and lift were right; body yaw was reversed and fixed in <code>calibration.json</code>). The collision guard checks the head's shell against the body's as point clouds, and lifts the head when it must; Pollen's recorded moves are retargeted through it once and cached, keyed by everything that changes the result, rod length included.</p>
+  </details>
+  <p>The full write-up, with every table and the commands to run the study for your own rods: <a href="https://github.com/" id="docLink">docs/SIMULATION.md</a>.</p>
+</section>
+
+<footer class="wrap site-foot">Generated by <code>tools/sim_study/</code> from the robot's own code. Numbers update when the study is re-run.</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  $("docLink").href = "../../docs/SIMULATION.md";
+  // Geometry from 5-software/src/reachy/kinematics.py (mm, +x forward, +z up), so the sketch works without the JSON.
+  const TIPS = [[61.63,6.75,76.63],[-24.97,56.75,76.63],[-36.66,50,76.63],[-36.66,-50,76.63],[-24.97,-56.75,76.63],[61.63,-6.75,76.63]];
+  const HEAD = [[20.65,21.76,0],[8.52,28.76,0],[-29.17,7,0],[-29.17,-7,0],[8.52,-28.76,0],[20.65,-21.76,0]];
+  const ANCH = [[30.49,32.81,76.63],[13.17,42.81,76.63],[-43.66,10,76.63],[-43.66,-10,76.63],[13.17,-42.81,76.63],[30.49,-32.81,76.63]];
+  const RIM = 185.0;
+  const restZ = (L) => { const dx = TIPS[0][0]-HEAD[0][0], dy = TIPS[0][1]-HEAD[0][1]; return TIPS[0][2] + Math.sqrt(L*L - dx*dx - dy*dy); };
+  const lean = (L) => { let s = 0; const z = restZ(L);
+    for (let i = 0; i < 6; i++) { const dz = z + HEAD[i][2] - TIPS[i][2]; s += Math.acos(dz / L); } return s / 6 * 180 / Math.PI; };
+  const svg = $("sketch"), NS = "http://www.w3.org/2000/svg";
+  const X = (x) => 250 + x * 2.5, Y = (z) => 400 - (z - 62) * 2.55;  // side view, x forward to the right
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; svg.appendChild(e); return e; };
+  function draw(L) {
+    svg.textContent = "";
+    el("line", {x1: 10, x2: 550, y1: Y(RIM), y2: Y(RIM), class: "sk-rim", "stroke-width": 1.2});
+    el("text", {x: 14, y: Y(RIM) - 6}, "top rim of the body (185 mm)");
+    el("line", {x1: X(-62), x2: X(75), y1: Y(76.63), y2: Y(76.63), class: "sk-deck", "stroke-width": 9, "stroke-linecap": "round"});
+    el("text", {x: 14, y: Y(76.63) + 24}, "servo deck, arms level (76.6 mm)");
+    const z85 = restZ(85), z = restZ(L);
+    // Pollen's 85 mm reference, faint
+    el("line", {x1: X(-37), x2: X(29), y1: Y(z85), y2: Y(z85), class: "sk-ref", "stroke-width": 5, "stroke-linecap": "round"});
+    for (let i = 0; i < 6; i++) {
+      el("line", {x1: X(ANCH[i][0]), y1: Y(ANCH[i][2]), x2: X(TIPS[i][0]), y2: Y(TIPS[i][2]), class: "sk-arm", "stroke-width": 4, "stroke-linecap": "round"});
+      el("line", {x1: X(TIPS[i][0]), y1: Y(TIPS[i][2]), x2: X(HEAD[i][0]), y2: Y(z + HEAD[i][2]), class: "sk-rod", "stroke-width": 2.4});
+    }
+    el("line", {x1: X(-37), x2: X(29), y1: Y(z), y2: Y(z), class: "sk-head", "stroke-width": 9, "stroke-linecap": "round"});
+    el("text", {x: X(34), y: Y(z) + 4, class: "lbl", fill: "currentColor"}, `head ${z.toFixed(1)} mm`);
+    el("text", {x: X(34), y: Y(z85) + 4, fill: "#257de0"}, `Pollen 85 mm: ${z85.toFixed(1)}`);
+  }
+  let study = null;
+  const interp = (key, L) => {  // linear interpolation over the 2.5 mm sweep
+    const s = study.sweep; let i = s.findIndex((r) => r.rod_mm >= L); if (i < 0) i = s.length - 1; if (i === 0) i = 1;
+    const a = s[i - 1], b = s[i], t = Math.min(1, Math.max(0, (L - a.rod_mm) / (b.rod_mm - a.rod_mm)));
+    const va = key(a), vb = key(b); return va == null || vb == null ? null : va + (vb - va) * t;
+  };
+  const deg = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(0) + "°";
+  function update() {
+    const L = +$("rod").value, z = restZ(L);
+    $("rodOut").value = L.toFixed(1) + " mm";
+    $("rZ").textContent = z.toFixed(1) + " mm";
+    const d = z - restZ(85); $("rRise").textContent = (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1) + " mm";
+    $("rLean").textContent = lean(L).toFixed(1) + "°";
+    draw(L);
+    if (!study) return;
+    $("rPitch").textContent = deg(interp((r) => r.ranges.pitch.min, L)) + " to " + deg(interp((r) => r.ranges.pitch.max, L));
+    $("rYaw").textContent = "±" + Math.abs(interp((r) => r.ranges.yaw.max, L)).toFixed(0) + "°";
+    const w = interp((r) => r.assume_105.yaw30 && r.assume_105.yaw30.rpy[2], L);
+    $("rWrong").textContent = w == null ? "-" : "turns " + w.toFixed(1) + "°";
+  }
+  $("rod").addEventListener("input", update);
+  update();
+
+  // tables from study.json
+  const f = (v, n = 1) => (v == null ? "-" : (+v).toFixed(n));
+  const sgn = (v, n = 1) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(n);
+  const table = (id, head, rows) => {
+    $(id).innerHTML = "<thead><tr>" + head.map((h) => `<th${h.n ? ' class="n"' : ""}>${h.t ?? h}</th>`).join("") + "</tr></thead><tbody>" +
+      rows.map((r) => "<tr>" + r.map((c, i) => `<td class="${head[i].n ? "n" : ""} ${c && c.bad ? "bad" : ""}">${c && c.v !== undefined ? c.v : c}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  };
+  fetch("../../media/sim/study.json").then((r) => r.json()).then((d) => {
+    study = d; update();
+    const r85 = d.rest["85"], r105 = d.rest["105"];
+    $("keyStats").innerHTML = [
+      [`${f(r85.neutral_z)} → ${f(r105.neutral_z)} mm`, "head height at rest, 85 → 105 mm rods"],
+      [`${sgn(r105.rise_vs_85)} mm`, "higher: more than the 20 mm added, because the rods lean"],
+      [`±${f(d.ranges["85"].shells.yaw.max, 0)}° → ±${f(d.ranges["105"].shells.yaw.max, 0)}°`, "turn range at rest height, before the shells meet"],
+      [`30° → ${f(d.wrong["85_on_105"][3].got.rpy[2])}°`, "a 30° turn if the software thinks 85 mm on 105 mm rods"],
+    ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+    table("restTable", ["At rest", {t: "85 mm", n: 1}, {t: "105 mm", n: 1}], [
+      ["Head height, table to head origin", f(r85.neutral_z, 2) + " mm", f(r105.neutral_z, 2) + " mm"],
+      ["Arm angles", "0° (level)", "0° (level)"],
+      ["Rod lean from vertical", f(r85.lean_deg) + "°", f(r105.lean_deg) + "°"],
+      ["Head-to-body gap, full shells", f(r85.rest_gap_shells) + " mm", f(r105.rest_gap_shells) + " mm"],
+      ["Arm degrees per degree of pitch / roll / yaw", ["pitch", "roll", "yaw"].map((a) => f(r85.servo_per_deg[a], 2)).join(" / "), ["pitch", "roll", "yaw"].map((a) => f(r105.servo_per_deg[a], 2)).join(" / ")],
+      ["Arm degrees per mm of lift", f(r85.servo_per_mm_z, 2), f(r105.servo_per_mm_z, 2)],
+    ]);
+    const rng = (r, u) => `${sgn(r.min)} to ${sgn(r.max)}${u === "mm" ? " mm" : u}`;
+    const units = {pitch: "°", roll: "°", yaw: "°", z: "mm"};
+    table("rangeTable", ["Axis", {t: "85 mm, rest height", n: 1}, {t: "85 mm, may lift 20 mm", n: 1}, {t: "105 mm, rest height", n: 1}, {t: "105 mm, may lift 20 mm", n: 1}, {t: "servos alone (85 / 105)", n: 1}],
+      Object.keys(units).map((a) => [a,
+        rng(d.ranges["85"].shells[a], units[a]), d.ranges["85"].shells_lift[a] ? rng(d.ranges["85"].shells_lift[a], units[a]) : "-",
+        rng(d.ranges["105"].shells[a], units[a]), d.ranges["105"].shells_lift[a] ? rng(d.ranges["105"].shells_lift[a], units[a]) : "-",
+        `${rng(d.ranges["85"].servo[a], units[a])} / ${rng(d.ranges["105"].servo[a], units[a])}`]));
+    table("poseTable", ["Pose", {t: "85 mm: arms 1–6 (°)", n: 1}, {t: "105 mm: arms 1–6 (°)", n: 1}, {t: "gap 85 / 105", n: 1}],
+      d.poses["85"].map((p, i) => { const q = d.poses["105"][i];
+        return [p.pose, p.joints_deg.map((v) => sgn(v)).join(" "), q.joints_deg.map((v) => sgn(v)).join(" "),
+          {v: `${f(p.gap_shells)} / ${f(q.gap_shells)} mm`, bad: !p.ok_shells || !q.ok_shells}]; }));
+    table("wrongTable", ["Asked", {t: "Got: pitch, roll, yaw", n: 1}, {t: "angle error", n: 1}, {t: "height vs belief", n: 1}],
+      d.wrong["85_on_105"].map((w) => [w.pose, [w.got.rpy[1], w.got.rpy[0], w.got.rpy[2]].map((v) => sgn(v)).join(", ") + "°",
+        {v: f(w.angle_err_deg) + "°", bad: w.angle_err_deg > 2}, sgn(w.height_err_mm) + " mm"]));
+  }).catch(() => { $("noData").hidden = false; });
+})();
+</script>
+</body>
+</html>

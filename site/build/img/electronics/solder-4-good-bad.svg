@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Good joint, ball on top, bridge">
+<style>
+:root{
+  --bg: #f1f4f3; --sheet: #ffffff; --ink: #172126; --muted: #5b6970; --rule: #d6dedd;
+  --accent: #c8541b; --accent-soft: #fbe6da;
+  --mat: #d9e4e2; --mat-line: #c6d4d1;
+  --board: #c8853f; --board-edge: #a36728; --hole: #3b2a1a; --cu: #df9e57; --cu-edge: #b9773a;
+  --sn: #c3c9ce; --sn-hi: #f4f6f8; --sn-lo: #8e979e; --sn-dull: #9aa0a3;
+  --au: #d4ab45; --plastic: #262a2e; --heat: #ff7a2f;
+  --w-red: #d23a2e; --w-black: #1e242b; --w-orange: #e8861a; --w-brown: #7b4a24;
+  --steel: #9aa3aa; --handle: #2f3a40; --sponge: #e7c54a; --spool: #5a7d9a; --term: #2f74c0; --pcb: #1d2226;
+  --ok: #1f7a4a; --stop: #b0302a;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) {
+    --bg: #101618; --sheet: #182024; --ink: #e3eaec; --muted: #97a6ac; --rule: #2a3539;
+    --accent: #ff8a4c; --accent-soft: #3a2216;
+    --mat: #1c2a2b; --mat-line: #253738;
+    --hole: #1a120b; --sn-dull: #7d8386; --plastic: #0d0f11; --pcb: #0b0d0f;
+    --handle: #3d4a51; --ok: #6fd19b; --stop: #f08a82;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg: #101618; --sheet: #182024; --ink: #e3eaec; --muted: #97a6ac; --rule: #2a3539;
+  --accent: #ff8a4c; --accent-soft: #3a2216;
+  --mat: #1c2a2b; --mat-line: #253738;
+  --hole: #1a120b; --sn-dull: #7d8386; --plastic: #0d0f11; --pcb: #0b0d0f;
+  --handle: #3d4a51; --ok: #6fd19b; --stop: #f08a82;
+  color-scheme: dark;
+}
+.bd{ fill: var(--board); stroke: var(--board-edge); stroke-width: 1.5; }
+.hl{ fill: var(--hole); }
+.cu{ fill: var(--cu); stroke: var(--cu-edge); stroke-width: 0.8; }
+.au{ fill: var(--au); }
+.pl{ fill: var(--plastic); }
+.sn{ fill: url(#gSn); stroke: var(--sn-lo); stroke-width: 0.8; }
+.sndull{ fill: var(--sn-dull); stroke: var(--sn-lo); stroke-width: 0.8; }
+.wire-sn{ stroke: var(--sn); fill: none; stroke-linecap: round; }
+.t{ fill: var(--ink); font: 600 14px var(--body); }
+.tm{ fill: var(--muted); font: 400 12.5px var(--body); }
+.tc{ fill: var(--accent); font: 500 12px var(--mono); }
+.tb{ fill: var(--ink); font: 800 18px var(--display); }
+.tmono{ fill: var(--ink); font: 500 12px var(--mono); }
+.lead{ stroke: var(--muted); stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+</style>
+<defs>
+    <radialGradient id="gSn" cx="38%" cy="32%" r="70%">
+      <stop offset="0" style="stop-color:var(--sn-hi)"/>
+      <stop offset="0.55" style="stop-color:var(--sn)"/>
+      <stop offset="1" style="stop-color:var(--sn-lo)"/>
+    </radialGradient>
+    <linearGradient id="gSnL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" style="stop-color:var(--sn-lo)"/>
+      <stop offset="0.45" style="stop-color:var(--sn-hi)"/>
+      <stop offset="1" style="stop-color:var(--sn)"/>
+    </linearGradient>
+  </defs>
+<rect width="100%" height="100%" style="fill:var(--mat)"/>
+<g opacity="1"><rect x="50" y="300" width="200" height="22" rx="2" class="bd"></rect><rect x="132" y="296" width="36" height="5" class="cu"></rect><rect x="147" y="240" width="6" height="120" class="au"></rect><path d="M132 296 Q 147 294 147 268 L 153 268 Q 153 294 168 296 Z" class="sn"></path><text x="150" y="400" class="tb" text-anchor="middle">Good</text><path d="M136 172 l10 10 l20 -22" fill="none" style="stroke:var(--ok)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></g><g opacity="1"><rect x="300" y="300" width="200" height="22" rx="2" class="bd"></rect><rect x="382" y="296" width="36" height="5" class="cu"></rect><rect x="397" y="240" width="6" height="120" class="au"></rect><circle cx="400" cy="272" r="15" class="sndull"></circle><line x1="382" y1="291" x2="418" y2="291" style="stroke:var(--stop)" stroke-width="2" stroke-dasharray="3 3"></line><text x="400" y="400" class="tb" text-anchor="middle">Ball on top</text><path d="M388 160 l24 24 M412 160 l-24 24" style="stroke:var(--stop)" stroke-width="5" stroke-linecap="round"></path></g><g opacity="1"><rect x="550" y="300" width="200" height="22" rx="2" class="bd"></rect><rect x="610" y="296" width="36" height="5" class="cu"></rect><rect x="625" y="240" width="6" height="120" class="au"></rect><rect x="654" y="296" width="36" height="5" class="cu"></rect><rect x="669" y="240" width="6" height="120" class="au"></rect><path d="M610 296 Q 620 270 650 272 Q 680 270 690 296 Z" class="sn"></path><text x="650" y="400" class="tb" text-anchor="middle">Bridge</text><path d="M638 160 l24 24 M662 160 l-24 24" style="stroke:var(--stop)" stroke-width="5" stroke-linecap="round"></path></g>
+</svg>

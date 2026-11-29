@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "author": "reachy_mini_hobby",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-pi-pico",
+      "id": "pico",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "env": "micropython-20231227-v1.22.0"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo0",
+      "top": -60,
+      "left": 260,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label0",
+      "top": -78,
+      "left": 270,
+      "attrs": {
+        "text": "GP0 stewart_1"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": -60,
+      "left": 450,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label1",
+      "top": -78,
+      "left": 460,
+      "attrs": {
+        "text": "GP1 stewart_2"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo2",
+      "top": -60,
+      "left": 640,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label2",
+      "top": -78,
+      "left": 650,
+      "attrs": {
+        "text": "GP2 stewart_3"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo3",
+      "top": 50,
+      "left": 260,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label3",
+      "top": 32,
+      "left": 270,
+      "attrs": {
+        "text": "GP3 stewart_4"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo4",
+      "top": 50,
+      "left": 450,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label4",
+      "top": 32,
+      "left": 460,
+      "attrs": {
+        "text": "GP4 stewart_5"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo5",
+      "top": 50,
+      "left": 640,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label5",
+      "top": 32,
+      "left": 650,
+      "attrs": {
+        "text": "GP5 stewart_6"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo6",
+      "top": 160,
+      "left": 260,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label6",
+      "top": 142,
+      "left": 270,
+      "attrs": {
+        "text": "GP6 yaw"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo7",
+      "top": 160,
+      "left": 450,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label7",
+      "top": 142,
+      "left": 460,
+      "attrs": {
+        "text": "GP7 antenna_right"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo8",
+      "top": 160,
+      "left": 640,
+      "attrs": {
+        "hornColor": "#e8e4da"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label8",
+      "top": 142,
+      "left": 650,
+      "attrs": {
+        "text": "GP8 antenna_left"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "pico:GP0",
+      "servo0:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo0:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo0:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "pico:GP1",
+      "servo1:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo1:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo1:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "pico:GP2",
+      "servo2:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo2:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo2:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "pico:GP3",
+      "servo3:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo3:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo3:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "pico:GP4",
+      "servo4:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo4:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo4:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "pico:GP5",
+      "servo5:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo5:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo5:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "pico:GP6",
+      "servo6:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo6:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo6:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "pico:GP7",
+      "servo7:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo7:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo7:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "pico:GP8",
+      "servo8:PWM",
+      "orange",
+      []
+    ],
+    [
+      "servo8:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo8:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ]
+  ],
+  "serialMonitor": {
+    "display": "terminal",
+    "newline": "lf"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Side view of the bay">
+<style>
+:root{
+  --bg: #f1f4f3; --sheet: #ffffff; --ink: #172126; --muted: #5b6970; --rule: #d6dedd;
+  --accent: #c8541b; --accent-soft: #fbe6da;
+  --mat: #d9e4e2; --mat-line: #c6d4d1;
+  --pla: #8f9aa1; --pla-lo: #b9c3c8; --pla-edge: #5f6a71; --deck: #6f7b82;
+  --board: #c8853f; --board-edge: #a36728; --hole: #3b2a1a; --cu: #df9e57; --cu-edge: #b9773a;
+  --sn: #c3c9ce; --sn-hi: #f4f6f8; --sn-lo: #8e979e;
+  --au: #d4ab45; --plastic: #262a2e; --term: #2f74c0; --pcb: #1d2226; --steel: #9aa3aa; --tape: #e9e2c8;
+  --w-red: #d23a2e; --w-black: #1e242b; --w-orange: #e8861a; --w-brown: #7b4a24;
+  --servo: #3a5f8a; --ok: #1f7a4a; --stop: #b0302a;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) {
+    --bg: #101618; --sheet: #182024; --ink: #e3eaec; --muted: #97a6ac; --rule: #2a3539;
+    --accent: #ff8a4c; --accent-soft: #3a2216; --mat: #1c2a2b; --mat-line: #253738;
+    --pla: #7d8a92; --pla-lo: #45525a; --pla-edge: #a9b5bc; --deck: #56626a;
+    --hole: #1a120b; --plastic: #0d0f11; --pcb: #0b0d0f; --tape: #b9b29a; --ok: #6fd19b; --stop: #f08a82;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg: #101618; --sheet: #182024; --ink: #e3eaec; --muted: #97a6ac; --rule: #2a3539;
+  --accent: #ff8a4c; --accent-soft: #3a2216; --mat: #1c2a2b; --mat-line: #253738;
+  --pla: #7d8a92; --pla-lo: #45525a; --pla-edge: #a9b5bc; --deck: #56626a;
+  --hole: #1a120b; --plastic: #0d0f11; --pcb: #0b0d0f; --tape: #b9b29a; --ok: #6fd19b; --stop: #f08a82;
+  color-scheme: dark;
+}
+.t{ fill: var(--ink); font: 600 14px var(--body); }
+.tm{ fill: var(--muted); font: 400 12.5px var(--body); }
+.tc{ fill: var(--accent); font: 500 12px var(--mono); }
+.tb{ fill: var(--ink); font: 800 18px var(--display); }
+.lead{ stroke: var(--muted); stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+.dim{ stroke: var(--accent); stroke-width: 1.4; fill: none; }
+</style>
+<defs></defs>
+<rect width="100%" height="100%" style="fill:var(--mat)"/>
+<rect x="40" y="400" width="630" height="36" style="fill:var(--deck)"></rect><text x="40" y="454" class="tm">deck (Stewart plate)</text><rect x="130" y="382" width="468" height="18" style="fill:var(--pla-lo);stroke:var(--pla-edge);stroke-width:1"></rect><text x="606" y="395" class="tm">bay floor</text><rect x="356.8" y="274" width="10.8" height="108" style="fill:var(--pla)"></rect><rect x="383.8" y="274" width="10.8" height="108" style="fill:var(--pla)"></rect><g opacity="1"><rect x="368.5" y="265" width="14.4" height="117" style="fill:var(--board);stroke:var(--board-edge)"></rect><rect x="346" y="297.4" width="22.5" height="70.2" style="fill:var(--plastic)"></rect><rect x="382.9" y="299.2" width="27" height="66.6" style="fill:var(--au)"></rect><rect x="220" y="283" width="126" height="90" style="fill:var(--plastic);opacity:0.6"></rect><text x="283" y="275" class="tm" text-anchor="middle">servo plug</text></g><g opacity="1"><path d="M368.5 265 H175" class="lead"></path><path d="M166 382 h6 M166 265 h6 M193 382 V265" class="dim"></path><text x="157" y="327.5" class="tc" text-anchor="end">13</text></g><g opacity="1"><rect x="418" y="355" width="162" height="27" style="fill:var(--pla)"></rect><rect x="418" y="346" width="162" height="9" style="fill:var(--tape)"></rect><rect x="418" y="328" width="162" height="18" style="fill:var(--pcb)"></rect><text x="499" y="320" class="tm" text-anchor="middle">RP2040 on pad</text></g><g opacity="1"><rect x="130" y="184" width="468" height="18" style="fill:var(--pla-edge)"></rect><text x="130" y="176" class="tm">speaker tray, 22 mm up</text><path d="M679 400 h16 M679 202 h16 M687 400 V202" class="dim"></path><text x="701" y="305" class="tc">22</text></g><text x="148" y="40" class="tm">← back</text><text x="580" y="40" class="tm" text-anchor="end">front →</text>
+</svg>

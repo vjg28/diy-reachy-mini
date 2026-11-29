@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery · Reachy Mini Off-the-Shelf Build</title>
+<meta name="description" content="Every photo and video of the first Reachy Mini off-the-shelf build, in the order it was made: parts, printing, painting, electronics, base, drive, head, software, the finished robot and the fixes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<style>
+  /* ---------- page: Gallery ---------- */
+  body.site { overflow-x: hidden; }
+  :root { --tile: #e2e8e5; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tile: #1b2421; } }
+  :root[data-theme="dark"] { --tile: #1b2421; }
+
+  .intro { padding: 44px 0 8px; display: grid; gap: 14px; }
+  .intro h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 800; letter-spacing: -.01em; }
+  .intro h1 em { font-style: normal; color: var(--accent); }
+  .counts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* hero strip: V1, the real robot */
+  .hero { padding: 26px 0 40px; display: grid; gap: 14px; }
+  .hero-row { display: grid; gap: 12px; grid-template-columns: 1.15fr 1fr 1fr 1fr; align-items: stretch; }
+  .hero-row > button { aspect-ratio: 3 / 4; }
+  @media (max-width: 860px) {
+    .hero-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; overflow-x: auto;
+      scroll-snap-type: x mandatory; scroll-padding-inline: 16px; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+    .hero-row::-webkit-scrollbar { display: none; }
+    .hero-row > button { scroll-snap-align: start; }
+  }
+  .hero-row .first { position: relative; }
+  .hero-row .first .tag { position: absolute; left: 10px; top: 10px; background: var(--hot); color: #fff;
+    font: 700 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; }
+
+  /* tiles (shared by hero and grid) */
+  .tile { all: unset; box-sizing: border-box; display: block; position: relative; width: 100%; cursor: zoom-in;
+    border-radius: 12px; overflow: hidden; background: var(--tile); border: 1px solid var(--rule); }
+  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease, opacity .3s; }
+  .tile img[data-loading] { opacity: 0; }
+  .tile:hover img { transform: scale(1.025); }
+  .tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .tile.vid { cursor: pointer; }
+  .tile .play { position: absolute; inset: auto auto 10px 10px; display: flex; align-items: center; gap: 6px;
+    background: rgba(10, 16, 14, .72); color: #fff; font: 600 12px/1 var(--mono); padding: 6px 9px 6px 7px; border-radius: 999px; }
+  .tile .play svg { width: 14px; height: 14px; fill: currentColor; }
+  .tile .cap { position: absolute; inset: auto 0 0 0; padding: 26px 10px 9px; color: #fff; font-size: .8rem; line-height: 1.35;
+    background: linear-gradient(transparent, rgba(8, 12, 11, .78)); opacity: 0; transition: opacity .2s; }
+  .tile:hover .cap, .tile:focus-visible .cap { opacity: 1; }
+  .tile.vid .cap { padding-left: 10px; }
+  @media (hover: none) { .tile .cap { display: none; } }
+
+  /* filter chips */
+  .chips { position: sticky; top: var(--navh, 52px); z-index: 20; margin: 0 -16px; padding: 10px 16px;
+    background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule); }
+  .chips ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .chips ol::-webkit-scrollbar { display: none; }
+  .chips button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 7px; align-items: center; white-space: nowrap;
+    padding: 7px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--muted); font: 600 13px/1 var(--body); }
+  .chips button i { font: 600 11px/1 var(--mono); font-style: normal; color: var(--accent); }
+  .chips button:hover { color: var(--ink); border-color: var(--accent); }
+  .chips button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+  .chips button[aria-pressed="true"] i { color: var(--sheet); }
+
+  /* the story */
+  .phase { padding: 40px 0 8px; display: grid; gap: 18px; scroll-margin-top: 110px; }
+  .phase[hidden] { display: none; }
+  .phase header { display: grid; gap: 6px; max-width: 70ch; }
+  .phase h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 800; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .phase h2 .n { font: 600 13px/1 var(--mono); color: var(--hot); letter-spacing: .06em; }
+  .phase header p { color: var(--muted); }
+  .phase header .meta { font: 600 12px/1.3 var(--mono); color: var(--muted); letter-spacing: .03em; }
+  .masonry { columns: 4 220px; column-gap: 12px; }
+  .masonry > figure { break-inside: avoid; margin: 0 0 12px; display: block; }
+  @media (max-width: 520px) { .masonry { columns: 2; column-gap: 8px; } .masonry > figure { margin-bottom: 8px; } }
+
+  .films { padding: 48px 0 24px; }
+  .film { display: grid; gap: 10px; color: inherit; text-decoration: none; }
+  .film img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--rule); background: var(--tile); display: block; }
+  .film b { font: 750 1.05rem/1.2 var(--display); font-stretch: 88%; }
+  .film:hover b { color: var(--accent); }
+
+  .err { padding: 40px 0; color: var(--muted); }
+
+  /* lightbox */
+  .lb { position: fixed; inset: 0; z-index: 100; background: rgba(6, 10, 9, .94); color: #e9efec; display: grid;
+    grid-template-rows: auto 1fr auto; opacity: 0; pointer-events: none; transition: opacity .18s; }
+  .lb.open { opacity: 1; pointer-events: auto; }
+  .lb-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; font: 600 12px/1 var(--mono); color: #aab8b2; gap: 12px; }
+  .lb-stage { position: relative; display: grid; place-items: center; min-height: 0; padding: 0 56px; touch-action: pan-y; }
+  .lb-stage img, .lb-stage video { max-width: 100%; max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); object-fit: contain; display: block; border-radius: 6px; background: #000; }
+  .lb-stage img { cursor: default; }
+  .lb-cap { padding: 12px 16px 18px; max-width: 820px; margin: 0 auto; text-align: center; font-size: .95rem; line-height: 1.45; }
+  .lb-cap small { display: block; margin-top: 5px; font: 600 11px/1.3 var(--mono); color: #8fa19a; letter-spacing: .05em; text-transform: uppercase; }
+  .lb button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; color: #e9efec; border-radius: 999px; }
+  .lb button:hover { background: rgba(255, 255, 255, .1); }
+  .lb button:focus-visible { outline: 2px solid #6fd3ad; }
+  .lb .x { width: 40px; height: 40px; font-size: 26px; line-height: 1; }
+  .lb .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; background: rgba(255, 255, 255, .06); }
+  .lb .nav svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .lb .prev { left: 6px; } .lb .next { right: 6px; }
+  @media (max-width: 640px) { .lb-stage { padding: 0 8px; } .lb .nav { display: none; } }
+  .lb-spin { position: absolute; width: 28px; height: 28px; border: 3px solid rgba(255,255,255,.2); border-top-color: #6fd3ad; border-radius: 50%;
+    animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  body.lb-on { overflow: hidden; }
+</style>
+</head>
+<body class="site">
+<main class="wrap">
+  <section class="intro">
+    <span class="eyebrow">Gallery</span>
+    <h1>The build, <em>photo by photo</em></h1>
+    <p class="lede">Every photo and video from the first build, taken on a phone at a home bench, in the order it happened: from a box of parts to a robot that nods, dances and says its first words.</p>
+    <div class="counts" id="counts"></div>
+  </section>
+
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="head"><span class="eyebrow">V1, the real robot</span>
+      <h2 id="hero-h" style="font-size:clamp(1.4rem,3vw,1.9rem)">Printed, painted and wired for a fraction of the original</h2></div>
+    <div class="hero-row" id="hero"></div>
+  </section>
+
+  <nav class="chips" aria-label="Filter by phase"><ol id="chips"></ol></nav>
+
+  <div id="story"><p class="err">Loading the gallery…</p></div>
+
+  <section class="films" aria-labelledby="films-h">
+    <div class="head" style="margin-bottom:18px"><span class="eyebrow">Before the bench</span>
+      <h2 id="films-h">The design films</h2>
+      <p class="lede">Rendered from the CAD, not filmed. The full story of how it was designed is on <a href="index.html">How it was made</a>.</p></div>
+    <div class="grid g3" id="films"></div>
+  </section>
+</main>
+<footer class="site-foot"><div class="wrap">All photos and videos re-encoded and stripped of metadata. Listed in <code>media/CATALOG.md</code>; this page reads <code>media/gallery.json</code>, built by <code>tools/build_gallery.py</code>.</div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
+  <div class="lb-top"><span id="lb-count"></span><button class="x" id="lb-x" aria-label="Close (Esc)">&times;</button></div>
+  <div class="lb-stage" id="lb-stage">
+    <button class="nav prev" id="lb-prev" aria-label="Previous (left arrow)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="nav next" id="lb-next" aria-label="Next (right arrow)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
+
+<script>
+(function () {
+  const MEDIA = "../../media/";
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  let all = [];          // every item, story order
+  let visible = [];      // what the lightbox steps through (current filter)
+  let cur = -1;
+
+  function tile(it, opts = {}) {
+    const ratio = it.w && it.h ? `aspect-ratio:${it.w}/${it.h};` : "";
+    const isVid = it.type === "video";
+    const label = (isVid ? "Play video: " : "Open photo: ") + it.caption;
+    const loading = opts.eager ? "eager" : "lazy";
+    return `<button class="tile${isVid ? " vid" : ""}" data-i="${it._i}" style="${opts.fill ? "" : ratio}" aria-label="${esc(label)}">
+      <img src="${MEDIA + it.thumb}" alt="${esc(it.caption)}" loading="${loading}" decoding="async" data-loading${it.w ? ` width="${it.w}" height="${it.h}"` : ""}>
+      ${isVid ? `<span class="play">${PLAY}${esc(it.duration || "video")}${it.audio ? " · sound" : ""}</span>` : ""}
+      ${opts.nocap ? "" : `<span class="cap">${esc(it.caption)}</span>`}
+    </button>`;
+  }
+
+  function render(data) {
+    const phases = data.phases;
+    const byPhase = Object.fromEntries(phases.map((p) => [p.id, []]));
+    all = data.items.map((it, i) => Object.assign(it, { _i: i }));
+    all.forEach((it) => (byPhase[it.phase] || (byPhase[it.phase] = [])).push(it));
+
+    // Hero photos and the first-words video join the lightbox list after the story items.
+    const heroItems = data.hero.photos.map((p) => Object.assign({}, p, { phase: "hero" }));
+    heroItems.forEach((h) => { h._i = all.length; all.push(h); });
+    const fw = data.hero.video ? all.find((x) => x.src === data.hero.video.src) : null;
+
+    const nPhoto = data.items.filter((x) => x.type === "photo" && x.phase !== "design").length;
+    const nVideo = data.items.filter((x) => x.type === "video").length;
+    $("counts").innerHTML = `<span class="pill">${nPhoto} photos</span><span class="pill">${nVideo} videos</span><span class="pill">${phases.filter((p) => p.id !== "design").length} phases</span>`;
+
+    // hero strip
+    $("hero").innerHTML =
+      (fw ? tile(fw, { fill: true, eager: true }).replace('class="tile vid"', 'class="tile vid first"').replace("</button>", '<span class="tag">Just born</span></button>') : "") +
+      heroItems.map((x) => tile(x, { fill: true, eager: true })).join("");
+
+    // chips
+    const chips = [`<li><button type="button" data-f="all" aria-pressed="true">All <i>${data.items.length}</i></button></li>`]
+      .concat(phases.filter((p) => byPhase[p.id] && byPhase[p.id].length).map((p) =>
+        `<li><button type="button" data-f="${p.id}" aria-pressed="false">${esc(p.label)} <i>${byPhase[p.id].length}</i></button></li>`));
+    $("chips").innerHTML = chips.join("");
+
+    // story sections
+    let n = 0;
+    $("story").innerHTML = phases.filter((p) => byPhase[p.id] && byPhase[p.id].length).map((p) => {
+      const list = byPhase[p.id];
+      const ph = list.filter((x) => x.type === "photo").length, vd = list.length - ph;
+      const meta = [`${ph} photo${ph === 1 ? "" : "s"}`, vd ? `${vd} video${vd === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
+      const num = p.id === "design" ? "CAD" : String(++n).padStart(2, "0");
+      return `<section class="phase" id="${p.id}" data-phase="${p.id}" aria-labelledby="h-${p.id}">
+        <header><h2 id="h-${p.id}"><span class="n">${num}</span>${esc(p.label)}</h2><p>${esc(p.story)}</p><span class="meta">${meta}</span></header>
+        <div class="masonry">${list.map((it) => `<figure>${tile(it)}</figure>`).join("")}</div>
+      </section>`;
+    }).join("");
+
+    // design films (links only)
+    $("films").innerHTML = (data.films || []).map((f) =>
+      `<a class="film" href="${MEDIA + f.src}"><img src="${MEDIA + f.poster}" alt="" loading="lazy" decoding="async"><b>${esc(f.title)}</b></a>`).join("");
+
+    document.querySelectorAll(".tile img[data-loading]").forEach((img) => {
+      const done = () => img.removeAttribute("data-loading");
+      if (img.complete) done(); else { img.addEventListener("load", done); img.addEventListener("error", done); }
+    });
+    applyFilter(location.hash.slice(1));
+  }
+
+  function applyFilter(f) {
+    if (!document.querySelector(`.phase[data-phase="${CSS.escape(f || "")}"]`)) f = "all";
+    document.querySelectorAll("#chips button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+    document.querySelectorAll(".phase").forEach((s) => (s.hidden = f !== "all" && s.dataset.phase !== f));
+    visible = all.filter((x) => x.phase !== "hero" && (f === "all" || x.phase === f));
+    const btn = document.querySelector(`#chips button[data-f="${f}"]`), ol = $("chips");
+    if (btn) ol.scrollTo({ left: btn.offsetLeft - ol.clientWidth / 2 + btn.offsetWidth / 2, behavior: "smooth" });
+  }
+
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    const f = b.dataset.f;
+    history.replaceState(null, "", f === "all" ? location.pathname : "#" + f);
+    applyFilter(f);
+    const story = $("story").getBoundingClientRect().top + scrollY;
+    const bar = document.querySelector(".chips").offsetHeight + (document.querySelector(".site-nav") || { offsetHeight: 0 }).offsetHeight;
+    scrollTo({ top: story - bar - 8, behavior: "smooth" });
+  });
+
+  // ---------- lightbox ----------
+  const lb = $("lb"), stage = $("lb-stage");
+  let lastFocus = null, list = [];
+
+  function open(i, fromHero) {
+    const it = all[i];
+    list = fromHero ? [...document.querySelectorAll("#hero .tile")].map((b) => all[+b.dataset.i]) : visible;
+    cur = list.indexOf(it);
+    lastFocus = document.activeElement;
+    lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); document.body.classList.add("lb-on");
+    show();
+    $("lb-x").focus();
+  }
+  function close() {
+    lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); document.body.classList.remove("lb-on");
+    stage.querySelectorAll("img,video,.lb-spin").forEach((n) => { if (n.tagName === "VIDEO") n.pause(); n.remove(); });
+    if (lastFocus) lastFocus.focus();
+  }
+  function show() {
+    const it = list[cur];
+    stage.querySelectorAll("img,video,.lb-spin").forEach((n) => { if (n.tagName === "VIDEO") n.pause(); n.remove(); });
+    const spin = document.createElement("div"); spin.className = "lb-spin"; stage.appendChild(spin);
+    let el;
+    if (it.type === "video") {
+      el = document.createElement("video");
+      Object.assign(el, { src: MEDIA + it.src, poster: MEDIA + it.poster, controls: true, autoplay: true, playsInline: true, preload: "auto" });
+      el.setAttribute("playsinline", "");
+      el.addEventListener("loadeddata", () => spin.remove());
+    } else {
+      el = new Image();
+      el.alt = it.caption; el.decoding = "async";
+      el.addEventListener("load", () => spin.remove());
+      el.src = MEDIA + it.src;
+    }
+    el.addEventListener("error", () => spin.remove());
+    stage.insertBefore(el, $("lb-prev"));
+    const ph = it.phase === "hero" ? "V1" : ((window.__phases || {})[it.phase] || it.phase);
+    $("lb-cap").innerHTML = `${esc(it.caption)}<small>${esc(ph)}${it.type === "video" && it.duration ? " · " + esc(it.duration) : ""}</small>`;
+    $("lb-count").textContent = `${cur + 1} / ${list.length}`;
+    $("lb-prev").style.visibility = list.length > 1 ? "" : "hidden";
+    $("lb-next").style.visibility = list.length > 1 ? "" : "hidden";
+    // warm the neighbours
+    [list[(cur + 1) % list.length], list[(cur - 1 + list.length) % list.length]].forEach((n) => { if (n && n.type === "photo") new Image().src = MEDIA + n.src; });
+  }
+  const step = (d) => { if (!list.length) return; cur = (cur + d + list.length) % list.length; show(); };
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest(".tile[data-i]"); if (!t) return;
+    open(+t.dataset.i, !!t.closest("#hero"));
+  });
+  $("lb-x").addEventListener("click", close);
+  $("lb-prev").addEventListener("click", () => step(-1));
+  $("lb-next").addEventListener("click", () => step(1));
+  stage.addEventListener("click", (e) => { if (e.target === stage) close(); });
+  document.addEventListener("keydown", (e) => {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    else if (e.key === "Tab") {            // keep focus inside the viewer
+      const f = [...lb.querySelectorAll("button, video")].filter((n) => n.offsetParent && n.style.visibility !== "hidden");
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  let tx = null, ty = 0;
+  stage.addEventListener("touchstart", (e) => { if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+    if (e.target.tagName === "VIDEO" && Math.abs(dy) > Math.abs(dx)) return;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
+    else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) close();
+  });
+
+  fetch(MEDIA + "gallery.json")
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { window.__phases = Object.fromEntries(d.phases.map((p) => [p.id, p.label])); render(d); })
+    .catch(() => { $("story").innerHTML = '<p class="err">The gallery could not load <code>media/gallery.json</code>. Serve the repository root over HTTP (for example <code>python3 -m http.server</code>) and open <code>/site/story/gallery.html</code>.</p>'; });
+})();
+</script>
+</body>
+</html>

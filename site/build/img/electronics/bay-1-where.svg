@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Where the electronics bay sits in the robot">
+<style>
+:root{
+  --bg: #f1f4f3; --sheet: #ffffff; --ink: #172126; --muted: #5b6970; --rule: #d6dedd;
+  --accent: #c8541b; --accent-soft: #fbe6da;
+  --mat: #d9e4e2; --mat-line: #c6d4d1;
+  --pla: #8f9aa1; --pla-lo: #b9c3c8; --pla-edge: #5f6a71; --deck: #6f7b82;
+  --board: #c8853f; --board-edge: #a36728; --hole: #3b2a1a; --cu: #df9e57; --cu-edge: #b9773a;
+  --sn: #c3c9ce; --sn-hi: #f4f6f8; --sn-lo: #8e979e;
+  --au: #d4ab45; --plastic: #262a2e; --term: #2f74c0; --pcb: #1d2226; --steel: #9aa3aa; --tape: #e9e2c8;
+  --w-red: #d23a2e; --w-black: #1e242b; --w-orange: #e8861a; --w-brown: #7b4a24;
+  --servo: #3a5f8a; --ok: #1f7a4a; --stop: #b0302a;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) {
+    --bg: #101618; --sheet: #182024; --ink: #e3eaec; --muted: #97a6ac; --rule: #2a3539;
+    --accent: #ff8a4c; --accent-soft: #3a2216; --mat: #1c2a2b; --mat-line: #253738;
+    --pla: #7d8a92; --pla-lo: #45525a; --pla-edge: #a9b5bc; --deck: #56626a;
+    --hole: #1a120b; --plastic: #0d0f11; --pcb: #0b0d0f; --tape: #b9b29a; --ok: #6fd19b; --stop: #f08a82;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg: #101618; --sheet: #182024; --ink: #e3eaec; --muted: #97a6ac; --rule: #2a3539;
+  --accent: #ff8a4c; --accent-soft: #3a2216; --mat: #1c2a2b; --mat-line: #253738;
+  --pla: #7d8a92; --pla-lo: #45525a; --pla-edge: #a9b5bc; --deck: #56626a;
+  --hole: #1a120b; --plastic: #0d0f11; --pcb: #0b0d0f; --tape: #b9b29a; --ok: #6fd19b; --stop: #f08a82;
+  color-scheme: dark;
+}
+.t{ fill: var(--ink); font: 600 14px var(--body); }
+.tm{ fill: var(--muted); font: 400 12.5px var(--body); }
+.tc{ fill: var(--accent); font: 500 12px var(--mono); }
+.tb{ fill: var(--ink); font: 800 18px var(--display); }
+.lead{ stroke: var(--muted); stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+.dim{ stroke: var(--accent); stroke-width: 1.4; fill: none; }
+</style>
+<defs></defs>
+<rect width="100%" height="100%" style="fill:var(--mat)"/>
+<rect x="250" y="430" width="300" height="34" rx="10" style="fill:var(--deck)"></rect><text x="565" y="452" class="tm">foot, yaw servo inside</text><path d="M270 430 L300 250 L500 250 L530 430 Z" style="fill:var(--pla-lo);stroke:var(--pla-edge)" stroke-width="1.5"></path><rect x="292" y="300" width="216" height="10" style="fill:var(--deck)"></rect><path d="M508 305 L596 326" class="lead"></path><text x="600" y="330" class="tm">Stewart plate (deck)</text><rect x="300" y="312" width="30" height="44" rx="3" style="fill:var(--servo)"></rect><rect x="470" y="312" width="30" height="44" rx="3" style="fill:var(--servo)"></rect><text x="400" y="372" class="tm" text-anchor="middle">six head servos hang under the deck</text><rect x="352" y="262" width="96" height="38" rx="3" style="fill:var(--pla);stroke:var(--accent)" stroke-width="3"></rect><g opacity="1"><rect x="380" y="266" width="4" height="30" style="fill:var(--board)"></rect><rect x="392" y="282" width="22" height="8" style="fill:var(--pcb)"></rect><path d="M352 280 L116 266" class="lead"></path><text x="120" y="270" class="t">electronics bay</text><text x="120" y="288" class="tc">card + RP2040 inside</text></g><g opacity="1"><rect x="340" y="252" width="120" height="10" style="fill:var(--pla-edge)"></rect><ellipse cx="400" cy="240" rx="34" ry="12" style="fill:var(--plastic)"></ellipse><path d="M460 255 L596 226" class="lead"></path><text x="600" y="230" class="tm">speaker tray + speaker</text></g><g opacity="1"><line x1="330" y1="252" x2="350" y2="150" style="stroke:var(--steel)" stroke-width="3"></line><line x1="470" y1="252" x2="450" y2="150" style="stroke:var(--steel)" stroke-width="3"></line><rect x="300" y="60" width="200" height="92" rx="40" style="fill:var(--pla-lo);stroke:var(--pla-edge)" stroke-width="1.5"></rect><text x="400" y="112" class="tm" text-anchor="middle">head</text><path d="M460 200 L596 176" class="lead"></path><text x="600" y="180" class="tm">rods to the head</text></g><g opacity="1"><path d="M440 262 C 470 230, 430 190, 420 152" fill="none" style="stroke:var(--w-black)" stroke-width="3" stroke-dasharray="6 4"></path><path d="M445 220 L116 196" class="lead"></path><text x="120" y="200" class="tm">USB + antenna leads go up</text></g>
+</svg>

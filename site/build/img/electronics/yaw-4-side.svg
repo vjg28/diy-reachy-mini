@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 470" width="560" height="470" role="img" aria-label="Side cut through slot C">
+<style>
+:root{
+  --bg: #f6f7f5; --panel: #ffffff; --fg: #1d2421; --muted: #67736d; --line: #c9d0cb;
+  --part: #d9dfdb; --static: #b9c2bd; --coupler: #f2d7a6; --couplerS: #b98a3a;
+  --acc: #0f8a6a; --accSoft: #c9efe2; --bad: #c8412f;
+  --usb: #5b6470; --red: #d23b2b; --blk: #222222; --srv: #c46a1c;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) {
+  --bg: #121614; --panel: #1a201d; --fg: #e6ece8; --muted: #9aa7a0; --line: #36403b;
+  --part: #2c3430; --static: #3d4842; --coupler: #5a4521; --couplerS: #d9a94f;
+  --acc: #39c79c; --accSoft: #16392f; --bad: #ef6a55;
+  --usb: #8c97a5; --red: #ff5a47; --blk: #e8e8e8; --srv: #f08b33; color-scheme: dark } }
+:root[data-theme="dark"]{
+  --bg: #121614; --panel: #1a201d; --fg: #e6ece8; --muted: #9aa7a0; --line: #36403b;
+  --part: #2c3430; --static: #3d4842; --coupler: #5a4521; --couplerS: #d9a94f;
+  --acc: #39c79c; --accSoft: #16392f; --bad: #ef6a55;
+  --usb: #8c97a5; --red: #ff5a47; --blk: #e8e8e8; --srv: #f08b33; color-scheme: dark }
+main{ max-width: 760px; margin: 0 auto; display: grid; gap: 28px; }
+.lead{ margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.answer{ background: var(--accSoft); border-radius: 10px; padding: 14px 16px; font-weight: 600; }
+figure{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+figure svg{ width: 100%; height: auto; display: block; }
+figcaption{ color: var(--muted); font-size: 14px; }
+.row{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.row2{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sw{ width: 22px; height: 8px; border-radius: 4px; display: inline-block; }
+.sw.usb{ background: var(--usb); height: 10px; }
+.sw.red{ background: var(--red); }
+.sw.blk{ background: var(--blk); }
+.sw.srv{ background: var(--srv); }
+ol{ margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+ol b{ font-weight: 700; }
+.deck{ fill: var(--part); stroke: var(--muted); stroke-width: 1.5; }
+.hid{ fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.slot{ fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+.slotC{ fill: var(--accSoft); stroke: var(--acc); stroke-width: 3; }
+.coupler{ fill: var(--coupler); stroke: var(--couplerS); stroke-width: 1.5; }
+.hole{ fill: var(--bg); stroke: var(--couplerS); }
+.screw{ fill: var(--static); stroke: var(--fg); stroke-width: 1; }
+.screwC{ fill: var(--static); stroke: var(--acc); stroke-width: 3; }
+.part{ fill: var(--part); stroke: var(--muted); stroke-width: 1.2; }
+.static{ fill: var(--static); stroke: var(--muted); stroke-width: 1.2; }
+.staticL{ fill: var(--part); stroke: none; }
+.staticRing{ fill: var(--static); stroke: var(--muted); }
+.staticRing2{ fill: var(--static); }
+.tunnel{ fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.bay{ fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.bearing{ fill: var(--part); stroke: var(--muted); stroke-width: 1.2; }
+.servo{ fill: var(--usb); opacity: .55; }
+.horn{ fill: var(--fg); opacity: .8; }
+.axis{ stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 5; }
+.fill-fg{ fill: var(--fg); }
+.fill-acc{ fill: var(--acc); }
+.stroke-fg{ stroke: var(--fg); stroke-width: 2; }
+.lbl{ fill: var(--fg); font: 700 15px var(--body); }
+.lblC{ fill: var(--acc); font: 700 17px var(--body); }
+.lblIn{ fill: var(--muted); font: 600 13px var(--body); }
+.cap{ fill: var(--muted); font: 600 13px var(--body); letter-spacing: .04em; }
+.capB{ fill: var(--fg); font: 700 14px var(--body); }
+.tiny{ fill: var(--muted); font: 600 11px var(--body); }
+.call{ fill: none; stroke: var(--acc); stroke-width: 1.5; }
+.callA{ fill: none; stroke: var(--acc); stroke-width: 1.5; }
+.callT{ fill: var(--acc); font: 700 15px var(--body); }
+.callS{ fill: var(--muted); font: 600 13px var(--body); }
+.dim{ stroke: var(--fg); stroke-width: 1.2; }
+.dimT{ fill: var(--fg); font: 700 12px var(--body); }
+.w-usb{ fill: var(--usb); }
+.w-red{ fill: var(--red); }
+.w-blk{ fill: var(--blk); }
+.w-srv{ fill: var(--srv); }
+.w-srvO{ fill: var(--srv); }
+.w-srvR{ fill: var(--red); }
+.w-srvB{ fill: #7a4a26; }
+.w-usbL{ fill: none; stroke: var(--usb); stroke-width: 5; stroke-linecap: round; }
+.w-redL{ fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; }
+.w-blkL{ fill: none; stroke: var(--blk); stroke-width: 2.5; stroke-linecap: round; }
+.w-srvL{ fill: none; stroke: var(--srv); stroke-width: 2.5; stroke-linecap: round; }
+.w-band{ fill: none; stroke: var(--srv); stroke-width: 6; stroke-linecap: round; }
+.entry{ fill: var(--fg); }
+.exit{ fill: var(--acc); stroke: var(--panel); stroke-width: 2; }
+.bayWall{ fill: var(--static); stroke: var(--muted); stroke-width: 1.2; }
+.bayFloor{ fill: var(--panel); stroke: var(--muted); stroke-width: 1; }
+.pins{ fill: var(--muted); }
+.kf{ fill: #2f6fd0; }
+.rp{ fill: #1f1f1f; }
+.plug{ fill: var(--usb); opacity: .6; }
+.lblW{ fill: #ffffff; font: 700 12px var(--body); }
+.usbUp{ fill: none; stroke: var(--usb); stroke-width: 4; }
+.steps{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.step{ display: grid; gap: 6px; align-content: start; min-width: 0; }
+.svgwrap{ background: var(--bg); border-radius: 8px; padding: 6px; }
+.flag{ fill: #f2c230; stroke: var(--fg); stroke-width: 1; }
+.tinyA{ fill: var(--acc); font: 700 12px var(--body); }
+.slotMoved{ fill: var(--accSoft); stroke: var(--acc); stroke-width: 2; }
+.ph{ fill: #ffd23f; font: 800 40px var(--body); paint-order: stroke; stroke: #000; stroke-width: 7px; }
+.phS{ fill: #ffffff; font: 700 32px var(--body); paint-order: stroke; stroke: #000; stroke-width: 6px; }
+.tie{ fill: none; stroke: var(--acc); stroke-width: 3; }
+.wide{ overflow-x: auto; }
+.wide svg{ min-width: 560px; }
+.lead{ stroke: var(--fg); stroke-width: 5; fill: none; }
+.nm{ fill: var(--fg); font: 700 40px var(--body); }
+.sw-usb{ fill: var(--usb); }
+.sw-red{ fill: var(--red); }
+.sw-blk{ fill: var(--blk); }
+.sw-srv{ fill: var(--srv); }
+.bad{ stroke: var(--bad); stroke-width: 3; fill: none; }
+.okT{ fill: var(--acc); font: 700 14px var(--body); }
+.badT{ fill: var(--bad); font: 700 14px var(--body); }
+</style>
+<rect width="100%" height="100%" style="fill:var(--panel)"/>
+
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-fg"/></marker></defs>
+<line x1="70" y1="20" x2="70" y2="455" class="axis"/>
+<text x="62" y="34" text-anchor="end" class="cap">centre</text>
+<rect x="70" y="40" width="342" height="110" class="bay"/>
+<text x="300" y="70" text-anchor="middle" class="lbl">ELECTRONICS BAY</text>
+<rect x="70" y="150" width="90" height="20" class="part"/>
+<rect x="235" y="150" width="178" height="20" class="part"/>
+<text x="330" y="165" text-anchor="middle" class="lblIn">deck</text>
+<text x="250" y="142" class="lblC">← slot C</text>
+<path d="M70,170 H145 V200 H168 V290 H70 Z" class="coupler"/>
+<text x="78" y="250" class="lblIn">coupler</text>
+<rect x="70" y="290" width="80" height="8" class="horn"/>
+<rect x="70" y="298" width="40" height="10" class="part"/>
+<rect x="70" y="308" width="80" height="95" class="servo"/>
+<text x="78" y="360" class="lblIn">yaw servo</text>
+<rect x="192" y="178" width="12" height="232" class="static"/>
+<rect x="220" y="178" width="88" height="38" class="bearing"/>
+<text x="264" y="202" text-anchor="middle" class="lblIn">bearing</text>
+<rect x="70" y="410" width="475" height="16" class="static"/>
+<rect x="205" y="216" width="340" height="150" class="staticL"/>
+<rect x="205" y="366" width="340" height="44" class="tunnel"/>
+<text x="410" y="300" text-anchor="middle" class="lblIn">foot (does not turn)</text>
+<text x="410" y="360" text-anchor="middle" class="lbl">cable tunnel ↓</text>
+<text x="530" y="440" text-anchor="end" class="cap">to DC jack, switch, USB-C board →</text>
+<line x1="168" y1="262" x2="192" y2="262" class="dim" marker-start="url(#ar2)" marker-end="url(#ar2)"/>
+<text x="180" y="256" text-anchor="middle" class="dimT">5 mm</text>
+<line x1="145" y1="186" x2="192" y2="186" class="dim" marker-start="url(#ar2)" marker-end="url(#ar2)"/>
+<text x="169" y="181" text-anchor="middle" class="dimT">9.5 mm</text>
+<path d="M545,388 H185 C175,380 175,360 180,340 C190,310 172,280 180,250 C188,225 165,205 175,180 L190,146 C200,100 270,90 345,88" class="w-usbL" transform="translate(0,0)"/>
+<path d="M545,388 H185 C175,380 175,360 180,340 C190,310 172,280 180,250 C188,225 165,205 175,180 L190,146 C200,100 270,90 345,88" class="w-redL" transform="translate(3,0)"/>
+<path d="M545,388 H185 C175,380 175,360 180,340 C190,310 172,280 180,250 C188,225 165,205 175,180 L190,146 C200,100 270,90 345,88" class="w-blkL" transform="translate(-3,0)"/>
+<path d="M545,388 H185 C175,380 175,360 180,340 C190,310 172,280 180,250 C188,225 165,205 175,180 L190,146 C200,100 270,90 345,88" class="w-srvL" transform="translate(6,0)"/>
+<path d="M188,300 C220,300 235,330 270,340" class="callA"/>
+<text x="275" y="344" class="callT">wires go straight up here</text>
+
+</svg>

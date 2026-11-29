@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reachy Mini Assembly</title>
+<meta name="description" content="Step-by-step assembly of the low-cost Indian Reachy Mini rebuild: bench electronics, base and yaw, the Stewart drive, the head, closing up and first power.">
+<!-- The shared sheet first, so this page's own tokens (its blue bench-card look) win. -->
+<link rel="stylesheet" href="../../site/assets/site.css">
+<script src="../assets/site.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bench card. One phase on screen at a time; each step is a short tick list,
+   with parts, screws and warnings folded away until asked for. */
+:root {
+  --bg: #f2f4f6;
+  --sheet: #ffffff;
+  --ink: #17202a;
+  --muted: #5a6573;
+  --rule: #d8dee5;
+  --accent: #1f62a8;
+  --accent-soft: #e3ecf7;
+  --ok: #1f7a4a; --ok-soft: #e0f1e7;
+  --warn: #9a5300; --warn-soft: #fbedd8;
+  --stop: #b0302a; --stop-soft: #fbe6e4;
+  --code-bg: #edf0f3;
+  --img-bg: #eef2f7;
+  --pcb: #dcefe1; --pcb-edge: #3d8a56; --pin: #b8862a;
+  --w-red: #d23a2e; --w-black: #1e242b; --w-orange: #e8861a; --w-brown: #7b4a24; --w-green: #2a9a4c; --w-white: #ffffff; --wedge: #8995a2;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --sheet: #19212a; --ink: #e4e9ef; --muted: #98a5b3; --rule: #2c3641;
+    --accent: #7db3ea; --accent-soft: #1c3048;
+    --ok: #6fd19b; --ok-soft: #163225; --warn: #f0b05a; --warn-soft: #382811;
+    --stop: #f08a82; --stop-soft: #3a1b19; --code-bg: #232c36; --img-bg: #dfe5ec;
+    --pcb: #1b3527; --pcb-edge: #5fb37c; --pin: #d9a94c;
+    --w-red: #ef5a4f; --w-black: #0c0f13; --w-orange: #f39a35; --w-brown: #a8703f; --w-green: #45c06a; --w-white: #f4f6f8; --wedge: #6b7886;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --sheet: #19212a; --ink: #e4e9ef; --muted: #98a5b3; --rule: #2c3641;
+  --accent: #7db3ea; --accent-soft: #1c3048;
+  --ok: #6fd19b; --ok-soft: #163225; --warn: #f0b05a; --warn-soft: #382811;
+  --stop: #f08a82; --stop-soft: #3a1b19; --code-bg: #232c36; --img-bg: #dfe5ec;
+  --pcb: #1b3527; --pcb-edge: #5fb37c; --pin: #d9a94c;
+  --w-red: #ef5a4f; --w-black: #0c0f13; --w-orange: #f39a35; --w-brown: #a8703f; --w-green: #45c06a; --w-white: #f4f6f8; --wedge: #6b7886;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
+img { max-width: 100%; }
+html { scroll-padding-top: calc(var(--nav-h, 53px) + 110px); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 0.84em; background: var(--code-bg); padding: 0.05em 0.35em; border-radius: 3px; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 85%; line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+.bar { position: sticky; top: var(--nav-h, 53px); z-index: 40; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar-in { max-width: 980px; margin: 0 auto; display: grid; gap: 10px; }
+.bar-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.bar-title { font-family: var(--display); font-weight: 800; font-stretch: 80%; font-size: 1.15rem; }
+.meter { flex: 1 1 140px; height: 8px; background: var(--rule); border-radius: 4px; overflow: hidden; }
+.meter > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.count { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; display: grid; gap: 1px; text-align: left; font: 600 0.82rem/1.2 var(--body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+.tab small { font: 400 0.72rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+.tab[aria-current="true"] small { color: var(--sheet); opacity: .85; }
+.tab.done:not([aria-current="true"]) { border-color: var(--ok); }
+.tab.done small { color: var(--ok); }
+
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 24px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 22px; }
+
+.phase-head { display: grid; gap: 8px; }
+.eyebrow { font-family: var(--mono); font-size: 0.76rem; color: var(--accent); letter-spacing: 0.05em; text-transform: uppercase; }
+.phase-head h1 { font-size: clamp(1.9rem, 4.5vw, 2.6rem); font-weight: 800; }
+.phase-head .end { color: var(--muted); max-width: 64ch; }
+
+.callout { border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; font-size: 0.93rem; }
+.callout b { font-weight: 600; }
+.callout.stop { background: var(--stop-soft); border: 1px solid var(--stop); }
+.callout.stop b { color: var(--stop); }
+.callout.warn { background: var(--warn-soft); }
+.callout.warn b { color: var(--warn); }
+.callout.info { background: var(--accent-soft); }
+
+.step { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.step.done { border-color: var(--ok); }
+.step-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: baseline; }
+.num { font-family: var(--display); font-weight: 800; font-stretch: 75%; font-size: 1.9rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.step.done .num { color: var(--ok); }
+.step-head h2 { font-size: 1.35rem; font-weight: 700; }
+.step-head .goal { color: var(--muted); font-size: 0.93rem; margin-top: 4px; }
+.step-body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }
+.step-body.noimg { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 720px) { .step-body { grid-template-columns: minmax(0, 1fr); } .step-body > .side { order: -1; } }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; display: block; border-radius: 8px; background: var(--img-bg); }
+.side figure img { cursor: zoom-in; }
+.side figure.big img { cursor: zoom-out; }
+.diagram { display: grid; gap: 6px; background: var(--bg); border-radius: 8px; padding: 12px; }
+.diagram figcaption { font-size: 0.84rem; color: var(--muted); max-width: 70ch; }
+.diagram .tag { font: 600 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.dg { display: block; width: 100%; height: auto; max-width: 100%; color: var(--ink); font: 11px var(--mono); }
+.dg text { fill: currentColor; }
+.dg .lbl { font: 600 12px var(--body); }
+.dg .sm { font-size: 10.5px; }
+.dg .big { font: 700 20px var(--mono); }
+.dg .mut { fill: var(--muted); }
+.dg .acc { fill: var(--accent); }
+.dg .tr { fill: var(--w-red); font-weight: 600; }
+.dg .box { fill: var(--sheet); stroke: currentColor; stroke-width: 1.5; }
+.dg .pcb { fill: var(--pcb); stroke: var(--pcb-edge); stroke-width: 1.5; }
+.dg .pin { fill: var(--pin); }
+.dg .part { fill: var(--code-bg); stroke: currentColor; stroke-width: 1.2; }
+.dg .ln { fill: none; stroke: currentColor; stroke-width: 1; }
+.dg .ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.dg .cut { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.dg .dim { fill: none; stroke: var(--accent); stroke-width: 1; }
+.dg .dimh { fill: var(--accent); }
+.dg .dot { fill: currentColor; }
+.dg .we { fill: none; stroke: var(--wedge); stroke-linecap: round; stroke-linejoin: round; }
+.dg .w { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dg .wr { stroke: var(--w-red); } .dg .wk { stroke: var(--w-black); } .dg .wo { stroke: var(--w-orange); }
+.dg .wb { stroke: var(--w-brown); } .dg .wg { stroke: var(--w-green); } .dg .ww { stroke: var(--w-white); }
+.dg .wi { stroke: currentColor; }
+.dg .jg { fill: var(--w-green); }
+
+.todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.todo label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 7px 8px; border-radius: 6px; cursor: pointer; }
+.todo label:hover { background: var(--bg); }
+.todo input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--ok); }
+.todo input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--rule); }
+
+details { border-top: 1px solid var(--rule); padding-top: 10px; }
+details + details { border-top: none; padding-top: 0; }
+summary { cursor: pointer; font: 600 0.84rem var(--body); color: var(--muted); padding: 4px 0; list-style: none; display: flex; align-items: center; gap: 8px; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); width: 1em; color: var(--accent); }
+details[open] summary::before { content: "−"; }
+.fold { padding: 6px 0 10px 1.6em; display: grid; gap: 8px; font-size: 0.9rem; }
+.fold ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td.q { font-family: var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sku { display: inline-block; font: 600 0.72rem var(--mono); color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; margin: 1px 0 1px 6px; white-space: nowrap; letter-spacing: 0.02em; }
+.bags summary { font-size: 0.86rem; color: var(--ink); }
+.bags td:first-child .sku { margin-left: 0; }
+
+.pins { font-family: var(--mono); font-size: 0.78rem; }
+.pins td, .pins th { text-align: center; padding: 4px 5px; }
+.pins th:first-child, .pins td:first-child { text-align: left; }
+
+.nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.btn { font: 600 0.88rem var(--body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 8px; padding: 9px 14px; cursor: pointer; text-decoration: none; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+.btn.danger { border-color: var(--stop); color: var(--stop); }
+.foot { display: grid; gap: 10px; font-size: 0.86rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 18px; }
+.foot ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; }
+.reset { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+/* Clips from the CAD viewer, and slots for the build photos. */
+.clip { display: grid; gap: 6px; }
+.clip video { width: 100%; height: auto; display: block; border-radius: 8px; background: #22262a; }
+.step .clip { max-width: 340px; }
+.clip figcaption { font-size: 0.84rem; color: var(--muted); }
+.clip .tag { font: 600 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.phase-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 20px; align-items: start; }
+@media (max-width: 720px) { .phase-top { grid-template-columns: minmax(0, 1fr); } }
+.photo-slot { margin: 0; padding: 10px 12px; border: 1.5px dashed var(--rule); border-radius: 8px; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
+.photo-slot b { font: 600 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-right: 4px; }
+.photo { display: grid; gap: 6px; }
+.photo .tag { font: 600 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.photo figcaption { font-size: 0.84rem; color: var(--muted); }
+.photo video { width: 100%; height: auto; max-height: 480px; display: block; border-radius: 8px; background: #22262a; object-fit: contain; }
+.photo img { cursor: zoom-in; max-height: 440px; object-fit: contain; }
+.side figure.photo.big img { max-height: none; }
+@media (max-width: 720px) { .photo video { max-height: 360px; } .photo img { max-height: 380px; } }
+.side { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.intro { display: grid; gap: 10px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px; font-size: 0.93rem; }
+.intro p { max-width: 70ch; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="bar-top">
+      <span class="bar-title">Reachy Mini Assembly</span>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <span class="count" id="count">0 of 0 done</span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Phases"></nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="intro" aria-label="About this guide">
+    <p>The order V1 was built in, as a bench card: one phase at a time, each step a short tick list, with parts, screws and warnings folded away until you need them. The pictures are CAD renders and short clips from the CAD viewer, with V1's own photos and videos (marked <b>On V1</b>) beside the steps they show.</p>
+    <p>Before you start: every printed part (<a href="print.html">Print</a>), the bought parts (<a href="parts.html">Parts</a>) and the wiring (<a href="electronics.html">Electronics</a>). Plain-text version for GitHub: <a href="../../4-assembly/ASSEMBLY.md"><code>4-assembly/ASSEMBLY.md</code></a>.</p>
+  </section>
+  <main id="phase"></main>
+  <div class="nav" id="nav"></div>
+  <footer class="foot">
+    <p>Every part of V1 was printed in grey PLA+; the Mint Ranger colour plates and the black PETG plate C6 swap in one for one. Ticks stay in this browser.</p>
+    <div id="bags"></div>
+    <ul>
+      <li><a href="electronics.html">Electronics</a>: the full wiring drawing, and which wall each stewart servo sits on</li>
+      <li><a href="print.html">Print</a>: which printed part is which, and every plate</li>
+      <li><a href="https://www.youtube.com/watch?v=PC5Yx950nMY" target="_blank" rel="noopener">Pollen's Lite assembly video</a>: "Pollen step N" means its numbering</li>
+    </ul>
+    <div class="reset" id="resetBox"><button class="btn" id="resetBtn" type="button">Clear all ticks</button></div>
+  </footer>
+</div>
+
+<script>
+/* ---------- drawing helpers: inline SVG, coloured from the page's tokens ---------- */
+function W(d, c, w) { w = w || 3; return '<path class="we" stroke-width="' + (w + 2) + '" d="' + d + '"/><path class="w ' + c + '" stroke-width="' + w + '" d="' + d + '"/>'; }
+function T(x, y, s, cls, anc) { return '<text x="' + x + '" y="' + y + '"' + (cls ? ' class="' + cls + '"' : '') + (anc ? ' text-anchor="' + anc + '"' : '') + '>' + s + '</text>'; }
+function R(x, y, w, h, cls, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (rx ? ' rx="' + rx + '"' : '') + ' class="' + cls + '"/>'; }
+function C(x, y, r, cls) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="' + cls + '"/>'; }
+function P(d, cls) { return '<path d="' + d + '" class="' + cls + '"/>'; }
+function dimH(x1, x2, y, s) {
+  return P('M' + x1 + ' ' + y + ' H' + x2, 'dim') + P('M' + x1 + ' ' + y + ' l7 -3.5 v7 z', 'dimh') + P('M' + x2 + ' ' + y + ' l-7 -3.5 v7 z', 'dimh') + T((x1 + x2) / 2, y - 6, s, 'acc sm', 'middle');
+}
+function dimV(x, y1, y2, s) {
+  return P('M' + x + ' ' + y1 + ' V' + y2, 'dim') + P('M' + x + ' ' + y1 + ' l-3.5 -7 h7 z', 'dimh') + P('M' + x + ' ' + y2 + ' l-3.5 7 h7 z', 'dimh') + T(x - 6, (y1 + y2) / 2 + 4, s, 'acc sm', 'end');
+}
+function SVG(w, h, label, inner) { return '<svg class="dg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + label + '">' + inner + '</svg>'; }
+
+var DG = {};
+
+DG.adapter = { tag: "Meter check", cap: "The jack has three lugs: centre pin, sleeve and switch. 1) Nothing plugged in, meter on beep: put one probe on the metal pin inside the jack's hole and touch each lug. The one that beeps is the centre pin. 2) Plug in the adapter, meter on DC volts: red on the centre-pin lug, black on each other lug in turn. The lug that reads 5.0 is the sleeve (−). The one reading about 0 is the switch, which only touches the sleeve when nothing is plugged in; leave it empty. A reading of −5.0 means centre is −: swap the red and black wires.",
+  svg: SVG(600, 200, "Adapter plugged into a panel jack with three lugs: centre pin plus, sleeve minus, switch lug unused; multimeter on centre and sleeve reads 5.0 volts",
+    R(20, 60, 100, 56, "box", 6) + T(70, 92, "5 V adapter", "lbl", "middle") +
+    W("M120 88 H175", "wk", 4) + R(175, 80, 22, 16, "part", 2) +
+    R(205, 58, 62, 60, "part", 3) + R(197, 50, 10, 76, "part", 2) + T(232, 150, "panel jack", "mut", "middle") +
+    R(267, 64, 22, 8, "pin") + R(267, 84, 22, 8, "pin") + R(267, 104, 22, 8, "pin") +
+    T(278, 52, "centre pin: + (mark red)", "tr sm", "middle") + T(352, 82, "sleeve: −", "sm", "middle") +
+    T(296, 128, "switch lug: leave empty", "mut sm") +
+    W("M292 68 H414", "wr", 2.5) + W("M292 88 H414", "wk", 2.5) +
+    R(420, 36, 160, 140, "box", 10) + C(420, 68, 6, "part") + C(420, 88, 6, "part") +
+    T(434, 72, "V", "sm") + T(434, 92, "COM", "sm") +
+    R(470, 52, 92, 46, "part", 4) + T(516, 83, "5.0 V", "big", "middle") + T(516, 128, "DC volts", "mut", "middle")) };
+
+(function () {
+  var g = "", i, x;
+  g += W("M258 26 V8 H160 V254 H226 V235", "wk", 2.5);
+  g += R(200, 30, 280, 60, "pcb", 4) + R(186, 46, 16, 28, "part", 3) + T(212, 64, "USB-C", "mut sm") + T(350, 60, "RP2040-Zero", "lbl", "middle");
+  g += R(226, 26, 8, 8, "pin") + R(254, 26, 8, 8, "pin") + T(230, 21, "5V", "mut sm", "middle") + T(266, 21, "GND", "sm");
+  g += R(200, 140, 340, 130, "pcb", 4);
+  g += W("M226 200 H505", "wr", 3) + W("M226 235 H505", "wk", 3) + C(226, 235, 4, "dot");
+  var names = ["st1", "st2", "st3", "st4", "st5", "st6", "yaw", "antR", "antL"];
+  for (i = 0; i < 9; i++) {
+    x = 230 + 28 * i;
+    g += W("M" + x + " 94 V161", "wo", 2.5);
+    g += R(x - 4, 86, 8, 8, "pin") + T(x, 80, "GP" + i, "sm", "middle");
+    g += R(x - 4, 161, 8, 8, "pin") + R(x - 4, 196, 8, 8, "pin") + R(x - 4, 231, 8, 8, "pin");
+    g += T(x, 292, names[i], "sm", "middle");
+  }
+  g += T(186, 169, "S", "lbl", "middle") + T(186, 204, "V", "lbl", "middle") + T(186, 239, "G", "lbl", "middle");
+  g += R(495, 185, 36, 64, "part", 3) + C(513, 200, 7, "box") + C(513, 235, 7, "box") + T(513, 263, "KF301", "mut sm", "middle");
+  g += T(545, 204, "+5 V in", "sm") + T(545, 239, "GND in", "sm");
+  DG.card = { tag: "Solder this", cap: "Front of the card. Orange jumpers run from GP0–GP8 straight down to the nine S pins. The red bus joins every V pin to the terminal's +5 V; the black bus joins every G pin to its GND, and the black wire from the RP2040's GND pad lands on it too. The RP2040 is drawn flat above the card for clarity: follow the GP labels printed on its edge.",
+    svg: SVG(640, 304, "Header card: RP2040 GP0 to GP8 jumpered to the S row, red V bus and black G bus to the KF301 terminal, RP2040 GND wired to the G bus", g) };
+})();
+
+DG.bench = { tag: "Bench setup", cap: "Two separate feeds. The adapter powers the servo through the KF301; the laptop powers the RP2040 and talks to it over USB. Plug the adapter in last, unplug it first.",
+  svg: SVG(640, 200, "Bench test: adapter to the card's terminal, laptop USB to the RP2040, one servo on column 1",
+    R(20, 34, 110, 44, "box", 6) + T(75, 60, "5 V adapter", "lbl", "middle") +
+    W("M130 50 H230 V75 H268", "wr") + W("M130 62 H218 V95 H268", "wk") + T(176, 42, "bench lead", "mut sm", "middle") +
+    R(20, 122, 110, 44, "box", 6) + T(75, 148, "laptop", "lbl", "middle") +
+    W("M130 144 H318", "wi", 3) + T(224, 136, "USB", "mut sm", "middle") +
+    R(268, 40, 180, 140, "pcb", 6) + T(372, 60, "header card", "lbl", "middle") +
+    R(268, 62, 26, 46, "part", 3) + C(281, 75, 5, "box") + C(281, 95, 5, "box") +
+    R(318, 126, 80, 36, "part", 3) + T(358, 149, "RP2040", "sm", "middle") +
+    R(432, 76, 8, 8, "pin") + R(432, 101, 8, 8, "pin") + R(432, 126, 8, 8, "pin") +
+    T(424, 84, "S", "sm", "end") + T(424, 109, "V", "sm", "end") + T(424, 134, "G", "sm", "end") +
+    W("M440 80 H480 V92 H530", "wo", 2.5) + W("M440 105 H530", "wr", 2.5) + W("M440 130 H480 V120 H530", "wb", 2.5) +
+    R(530, 78, 90, 58, "box", 6) + T(575, 103, "spare", "lbl", "middle") + T(575, 120, "MG90S", "mut sm", "middle") +
+    T(575, 160, "column 1 = GP0", "mut sm", "middle")) };
+
+DG.hublead = { tag: "Solder this", cap: "Solder by name, not by position: red to VBUS, black to GND, green to D+, white to D−. Read the pad names printed on your board first. Heat-shrink each joint, then test laptop → board → hub before it goes in the foot.",
+  svg: SVG(640, 180, "Hub lead: a cut USB-A to C cable's four wires soldered to the foot board's VBUS, D minus, D plus and GND pads; its USB-C plug goes into the hub",
+    R(60, 36, 140, 110, "pcb", 6) + R(44, 74, 20, 32, "part", 3) + T(54, 24, "from laptop", "sm", "middle") + T(130, 164, "foot USB-C board", "sm", "middle") +
+    R(180, 54, 14, 12, "pin") + R(180, 79, 14, 12, "pin") + R(180, 104, 14, 12, "pin") + R(180, 129, 14, 12, "pin") +
+    T(174, 64, "VBUS", "sm", "end") + T(174, 89, "D−", "sm", "end") + T(174, 114, "D+", "sm", "end") + T(174, 139, "GND", "sm", "end") +
+    W("M478 98 H300", "wi", 12) +
+    W("M194 60 C250 60 250 92 300 92", "wr", 2.5) + W("M194 85 C250 85 250 96 300 96", "ww", 2.5) +
+    W("M194 110 C250 110 250 100 300 100", "wg", 2.5) + W("M194 135 C250 135 250 104 300 104", "wk", 2.5) +
+    T(390, 80, "cut USB-A to C cable, keep ~70 cm", "sm", "middle") +
+    R(478, 88, 30, 20, "part", 4) + R(508, 46, 112, 100, "box", 8) + T(564, 92, "USB hub", "lbl", "middle") + T(564, 110, "in the head", "mut sm", "middle")) };
+
+DG.audio = { tag: "Solder this", cap: "Find the cut AUX end's tip, ring and sleeve with the meter's continuity beeper against the plug (tip = L, ring = R, sleeve = GND); wire colours vary between cables. The speaker goes on L+ and L− only, and neither speaker wire touches GND.",
+  svg: SVG(640, 220, "Audio: sound card green jack, AUX cable's tip, sleeve and ring to the PAM8403 L, GND and R inputs, 5 volt power on top, speaker on L plus and L minus",
+    R(20, 90, 110, 60, "box", 6) + T(75, 116, "sound card", "lbl", "middle") + T(75, 134, "green = out", "mut sm", "middle") +
+    W("M136 128 H196", "wi", 6) + C(132, 128, 6, "jg") +
+    W("M196 128 C240 128 250 85 300 85", "wi", 1.8) + W("M196 128 H300 V110", "wi", 1.8) + W("M196 128 C240 128 250 135 300 135", "wi", 1.8) +
+    T(246, 92, "tip", "sm", "middle") + T(262, 122, "sleeve", "sm", "middle") + T(246, 152, "ring", "sm", "middle") +
+    R(300, 60, 140, 110, "pcb", 6) + T(372, 124, "PAM8403", "lbl", "middle") +
+    R(300, 80, 12, 10, "pin") + R(300, 105, 12, 10, "pin") + R(300, 130, 12, 10, "pin") +
+    T(318, 89, "L", "sm") + T(318, 114, "GND", "sm") + T(318, 139, "R", "sm") +
+    W("M340 56 V24", "wr") + W("M400 56 V24", "wk") + R(334, 56, 12, 10, "pin") + R(394, 56, 12, 10, "pin") +
+    T(340, 80, "+", "sm", "middle") + T(400, 80, "−", "sm", "middle") + T(370, 16, "5 V: bench lead now, card buses later", "sm", "middle") +
+    R(428, 80, 12, 10, "pin") + R(428, 100, 12, 10, "pin") + R(428, 120, 12, 10, "pin") + R(428, 140, 12, 10, "pin") +
+    T(424, 89, "L+", "sm", "end") + T(424, 109, "L−", "sm", "end") + T(424, 129, "R−", "sm", "end") + T(424, 149, "R+", "sm", "end") +
+    W("M440 85 H500 V92 H526", "wr", 2.5) + W("M440 105 H510 V108 H526", "wk", 2.5) + T(450, 168, "R unused", "mut sm") +
+    C(560, 100, 34, "box") + C(560, 100, 14, "part") + T(560, 156, "speaker", "lbl", "middle")) };
+
+DG.foot = { tag: "Wire this", cap: "The switch sits in the red side. The yaw servo's plug is cut off: red and brown join the pair here (dots are solder joints, heat-shrunk), and orange is extended with a jumper to reach GP6. All four runs go through the tunnel into the sleeve.",
+  svg: SVG(640, 260, "Foot wiring: DC jack minus to the black wire, plus through the KCD11 switch to the red wire; yaw servo red and brown spliced onto them, orange extended; USB-C board's hub lead; all through the tunnel",
+    R(30, 40, 70, 70, "part", 4) + T(65, 128, "DC jack", "lbl", "middle") +
+    R(100, 56, 14, 8, "pin") + R(100, 88, 14, 8, "pin") + T(90, 64, "−", "lbl", "end") + T(90, 96, "+", "lbl", "end") +
+    P("M395 36 V252", "ghost") + T(395, 28, "tunnel → sleeve", "mut sm", "middle") +
+    W("M114 60 H410", "wk", 3) + W("M114 92 H170", "wr", 3) + W("M230 92 H410", "wr", 3) +
+    R(170, 78, 60, 30, "box", 4) + T(200, 126, "KCD11", "mut sm", "middle") +
+    W("M285 150 V92", "wr", 2.5) + W("M305 150 V98 a6 6 0 0 0 0 -12 V60", "wb", 2.5) + W("M350 173 H410", "wo", 2.5) +
+    C(285, 92, 4.5, "dot") + C(305, 60, 4.5, "dot") +
+    R(250, 150, 100, 46, "box", 6) + T(300, 178, "yaw MG90S", "lbl", "middle") +
+    R(30, 200, 80, 44, "pcb", 4) + T(70, 226, "USB-C board", "sm", "middle") + W("M110 222 H410", "wi", 7) +
+    T(418, 64, "black → bay KF301 G", "sm") + T(418, 96, "red → bay KF301 V", "sm") +
+    T(418, 177, "orange → GP6 (female plug)", "sm") + T(418, 226, "hub lead → hub in head", "sm")) };
+
+(function () {
+  var g = "", i, x;
+  g += R(90, 40, 80, 34, "part", 3) + T(130, 62, "RP2040", "sm", "middle") + W("M130 40 V24", "wi", 3) + T(130, 14, "USB → hub", "sm", "middle");
+  g += T(105, 112, "from the foot (meter first)", "sm", "middle");
+  g += W("M40 125 H206", "wr") + W("M40 145 H206", "wk");
+  g += W("M418 120 V24", "wo", 2) + W("M442 120 V24", "wo", 2) + T(430, 14, "antenna leads", "sm", "middle");
+  g += W("M470 135 H520 V24", "wr", 2.5) + W("M470 150 H540 V24", "wk", 2.5) + T(530, 14, "amp 5 V pair", "sm", "middle");
+  g += R(200, 80, 270, 90, "pcb", 6) + T(330, 100, "header card in the bay", "lbl", "middle");
+  g += R(206, 115, 26, 40, "part", 3) + C(219, 125, 4, "box") + C(219, 145, 4, "box");
+  g += C(470, 135, 3.5, "dot") + C(470, 150, 3.5, "dot");
+  for (i = 0; i < 9; i++) { x = 250 + 24 * i; g += R(x - 3, 120, 6, 6, "pin") + R(x - 3, 132, 6, 6, "pin") + R(x - 3, 144, 6, 6, "pin"); }
+  g += P("M247 176 V182 H373 V176", "ln") + T(310, 198, "GP0–5: stewart_1 to 6", "sm", "middle");
+  g += P("M394 176 V214", "ln") + T(394, 228, "GP6: yaw signal", "sm", "middle");
+  DG.bay = { tag: "Plug in", cap: "Everything that plugs into the card, before the speaker tray covers the bay. The amp pair is soldered to the ends of the V and G buses. Everything heading for the head leaves upward through the bay's open corners.",
+    svg: SVG(640, 238, "Bay connections: foot pair into the KF301, six head servos on GP0 to 5, yaw on GP6, antenna leads on GP7 and 8, amp pair from the buses and the RP2040 USB going up to the head", g) };
+})();
+
+DG.arm = { tag: "Side view", cap: "At home, side on. The horn sits in the recess under the arm (dashed), held by two M2 × 6 self-tapping screws from the top (M2 machine screws don't pass the horn's holes). At the tip, the M3 × 20, cut to 18 mm, goes down through the hollow ball and the arm into the nut in its trap. The CAD puts the ball's centre 7 mm above the arm's back face: measure yours against that.",
+  svg: SVG(640, 290, "Crank arm side view: servo, horn in the arm's recess, two M2 self-tapping screws, ball stud 40 millimetres out with its centre 7 millimetres above the horn plane",
+    P("M150 112 V200", "ghost") + P("M310 112 V200", "ghost") +
+    R(90, 196, 120, 60, "part", 4) + T(150, 232, "MG90S", "mut", "middle") + R(144, 186, 12, 10, "part") +
+    R(118, 154, 226, 26, "box", 8) + R(124, 172, 98, 8, "ghost") + P("M344 170 H376", "ln") + T(382, 174, "crank arm", "sm") +
+    R(186, 148, 4, 30, "part") + R(202, 148, 4, 30, "part") + R(182, 144, 12, 5, "part") + R(198, 144, 12, 5, "part") +
+    T(196, 136, "2 × M2 × 6 self-tap", "sm", "middle") +
+    R(308, 126, 4, 70, "part") + C(310, 152, 12, "box") + R(302, 120, 16, 8, "part") + R(300, 180, 20, 8, "part") +
+    P("M318 124 H376", "ln") + T(382, 128, "M3 × 20, cut to 18", "sm") +
+    P("M322 148 H376", "ln") + T(382, 152, "hollow ball", "sm") +
+    P("M320 186 H376", "ln") + T(382, 190, "M3 nut in its trap", "sm") +
+    P("M130 176 L70 120", "ln") + T(70, 112, "horn, in the recess", "sm", "middle") +
+    dimV(282, 152, 180, "7 mm") +
+    P("M150 256 V282", "ghost") + P("M310 200 V282", "ghost") + dimH(150, 310, 274, "40 mm crank")) };
+
+DG.rod = { tag: "Set length", cap: "Screw both links on by the same amount so the rod stays centred, then set all six to the same length with calipers. Pollen's design is 85 mm; V1's rods came out 105 mm, and the software is told the length. Lay all six side by side to check they match.",
+  svg: SVG(640, 120, "Tie rod: a ball link on each end of an M3 rod, the same length on all six, measured socket centre to socket centre",
+    P("M90 66 V104", "ghost") + P("M550 66 V104", "ghost") +
+    R(164, 46, 312, 8, "part", 2) + T(320, 36, "M3 threaded rod", "sm", "middle") +
+    R(104, 42, 60, 16, "box", 4) + C(90, 50, 16, "box") + C(90, 50, 7, "part") +
+    R(476, 42, 60, 16, "box", 4) + C(550, 50, 16, "box") + C(550, 50, 7, "part") +
+    dimH(90, 550, 98, "socket centre to socket centre: equal on all six (V1: 105 mm)")) };
+
+DG.horn = { tag: "Trim and drill", cap: "Top view of the double-arm horn. Clip both arms so it is 15 mm across, then drill a 1.5 mm hole in each arm 5.5 mm from the centre for the interface's M2 × 6 self-tapping screws. Dashed: the horn as it comes.",
+  svg: SVG(640, 190, "Antenna horn: double-arm horn trimmed to 15 millimetres across, two 1.5 millimetre holes 5.5 millimetres from the centre",
+    P("M175 85 L305 80 A16 16 0 0 1 335 80 L465 85 A10 10 0 0 1 465 105 L335 110 A16 16 0 0 1 305 110 L175 105 A10 10 0 0 1 175 85 Z", "ghost") +
+    P("M245 83 L305 80 A16 16 0 0 1 335 80 L395 83 L395 107 L335 110 A16 16 0 0 1 305 110 L245 107 Z", "box") +
+    C(320, 95, 14, "part") + C(320, 95, 5, "box") + C(265, 95, 7.5, "part") + C(375, 95, 7.5, "part") +
+    P("M245 58 V128", "cut") + P("M395 58 V128", "cut") + T(245, 140, "cut", "acc sm", "middle") + T(395, 140, "cut", "acc sm", "middle") +
+    dimH(245, 395, 40, "15 mm across") + dimH(320, 375, 160, "5.5 mm") + T(375, 182, "drill 1.5 mm, both arms", "sm", "middle")) };
+
+DG.camera = { tag: "Side view", cap: "Four M2 × 20 go in from behind: holder plate, standoff, the camera's white base, the board, and a nut on the board's front. Drill the base and board holes to 2.2 mm first. The 90° plug leaves from the base's bottom edge with its cable running back.",
+  svg: SVG(640, 260, "Camera mount side view: M2 by 20 screw through holder plate, standoff, white base and board into a nut, lens facing forward, 90 degree USB-C plug at the bottom",
+    R(40, 90, 10, 22, "part") + R(40, 188, 10, 22, "part") +
+    R(60, 70, 12, 160, "box") + R(72, 92, 24, 18, "part") + R(72, 190, 24, 18, "part") +
+    R(96, 100, 18, 100, "box") + R(114, 100, 6, 100, "pcb") + R(120, 93, 7, 16, "part") + R(120, 191, 7, 16, "part") +
+    P("M50 101 H128", "ln") + P("M50 199 H128", "ln") +
+    R(120, 130, 12, 40, "part") + R(132, 136, 52, 28, "part") + T(158, 154, "lens", "sm", "middle") + T(192, 154, "→ big eye", "sm") +
+    R(98, 200, 14, 10, "part") + W("M105 210 V244 H30", "wi", 4) + T(120, 240, "90° USB-C plug, cable runs back", "sm") +
+    T(14, 84, "M2 × 20", "sm") +
+    P("M66 70 L214 20", "ln") + T(220, 24, "holder plate", "sm") +
+    P("M84 92 L214 40", "ln") + T(220, 44, "standoff (6.1 mm)", "sm") +
+    P("M105 100 L214 60", "ln") + T(220, 64, "white base, kept (4.4 mm)", "sm") +
+    P("M117 100 L214 80", "ln") + T(220, 84, "camera board", "sm") +
+    P("M124 109 L214 104", "ln") + T(220, 108, "M2 nut", "sm")) };
+
+DG.named = { tag: "What's what", cap: "Looking down into body_down, before the coupler goes in. The coloured tags are the four wires: all four go up through slot C.",
+  svg: '<img class="dg" src="img/assembly/s04_named.jpg" alt="Photo of body_down from above with every part named" width="1377" height="1047" loading="lazy" style="border-radius:6px;background:#fff">' };
+
+DG.wires = { tag: "Where the wires go", cap: "The coupler (yellow dashed) fills the middle of the 49 mm hole, leaving a 5 mm ring (green). Slot C sits above the back-right of the hole, a little left of the top tab in this photo. Before the coupler goes in, push all four wires to that side, against the wall: anything left in the middle gets crushed.",
+  svg: '<img class="dg" src="img/assembly/s04_wires.jpg" alt="Photo marked: coupler in the middle, 5 mm ring, slot C at the back right, move all wires there" width="900" height="1200" loading="lazy" style="border-radius:6px;background:#fff">' };
+
+DG.slack = { tag: "Stiff wires", cap: "The wires are too stiff to curl in the 5 mm gap, so they go straight up through slot C. The slack is a loose 5–6 cm loop in the bay. Tie them only at the board end, never at the slot, so they can slide a little when the body turns.",
+  svg: '<img class="dg" src="img/assembly/s05_slack.jpg" alt="Side cut: wires straight up the gap, slack loop in the bay, tied only at the far end" width="805" height="476" loading="lazy" style="border-radius:6px;background:#fff">' };
+
+/* Short loops from the CAD viewer (img/assembly/*.mp4), keyed by phase id or step number. */
+var CLIPS = {
+  p2: { src: "c_base", tag: "In the CAD", cap: "The base: foot, bearing, adapter, cap and the yaw coupler, with the shells see-through." },
+  p3: { src: "c_head_drive", tag: "In the CAD", cap: "The drive: six servos on the Stewart plate, crank arms and rods up to the head." },
+  "3.2": { src: "c_electronics", tag: "In the CAD", cap: "Where the electronics bay sits on the deck, under the speaker tray." },
+  p4: { src: "c_camera", tag: "In the CAD", cap: "The head: camera holder behind the big eye, hub tray, sound card and amp." },
+  p5: { src: "c3_explode", w: 1280, tag: "In the CAD", cap: "The whole robot pulled apart layer by layer, then put back together." },
+  p6: { src: "c8_xray", tag: "In the CAD", cap: "The closed robot, head and antennas moving." }
+};
+
+/* Build photos from V1 (media/CATALOG.md). Each step has a slot: src + alt + cap fill it
+   (a path from this page, e.g. "../../media/photos/5-assembly-base/01_foot-wiring.jpg");
+   video names a clip in media/video/ (its poster in media/video/posters/). A step with
+   neither shows a small "Photo coming" note with what the photo should show (need). */
+var PH = "../../media/photos/", VID = "../../media/video/";
+var PHOTOS = {
+  "1.1": { slot: "The adapter plugged into the spare panel jack, meter reading 5.0 V on the centre-pin and sleeve lugs.",
+    src: PH + "1-parts/02_power-adapter-5v-5a.jpg", alt: "The black Callsa wall adapter on a desk, its label reading output DC 5V-5A",
+    cap: "V1's adapter: the label reads 5 V 5 A. Meter it anyway before any servo sees it." },
+  "1.2": { slot: "The finished header card: front with the GP jumpers and V/G buses, and the RP2040 beside it.",
+    src: PH + "4-electronics/01_header-card-on-rp2040.jpg", alt: "The finished header card held in hand: three rows of header pins, the blue KF301 terminal, and the RP2040-Zero bridged onto it",
+    cap: "V1's card: the RP2040-Zero bridged onto the S row, the KF301 at the end." },
+  "1.3": { slot: "The RP2040 plugged into the laptop with BOOT held, the RPI-RP2 drive open.",
+    need: "the RP2040 plugged in with BOOT held, and the RPI-RP2 drive open on the laptop (a screenshot works)." },
+  "1.4": { slot: "The spare MG90S on column 1 of the card, bench lead in the KF301, mid-sweep (still from IMG_4074).",
+    video: "servo-sweep-bench-test", w: 720, h: 1280,
+    cap: "The first MG90S sweeping on the bench, driven by the RP2040 (24 s, no sound)." },
+  "1.5": { slot: "All ten servos labelled stewart_1 to 6, yaw, antenna_right, antenna_left and spare, top tooth marked.",
+    need: "all ten servos in a row, labelled stewart_1 to 6, yaw, antenna_right, antenna_left and spare, top tooth marked." },
+  "1.6": { slot: "The desk test: hub, camera, sound card, PAM8403 and speaker wired together on the table.",
+    src: PH + "4-electronics/07_usb-hub-wired.jpg", alt: "The green USB hub board on the desk, powered, with the camera, sound card and laptop cables plugged into it",
+    cap: "The hub on the desk: laptop in, camera and sound card plugged in." },
+  "2.1": { slot: "The wired foot from above: yaw servo on its posts, DC jack, switch and USB-C board in the panel, wires going into the sleeve.",
+    src: PH + "5-assembly-base/01_foot-wiring.jpg", alt: "The grey printed foot on the bench with the DC jack fitted and the red and black power wires going into it",
+    cap: "The foot on the bench: DC jack in, the power pair going in." },
+  "2.2": { slot: "body_down from below with the 6012ZZ pressed into the bearing adapter.",
+    src: PH + "5-assembly-base/02_bearing-in-foot.jpg", alt: "The big 6012ZZ bearing seated in its printed adapter, the cable bundle coming up through the bore",
+    cap: "The 6012ZZ seated in its adapter, the cable bundle up through the bore." },
+  "2.3": { slot: "body_down on the foot, base_cap_a screwed down, the four wires pushed to slot C before the coupler went in.",
+    src: PH + "5-assembly-base/03_bearing-closeup.jpg", alt: "Close-up looking down through the bearing: the yaw servo below and the USB, red, black and yaw wires coming up through the centre",
+    cap: "Looking down through the bearing at the yaw servo, the four wires coming up the middle. Push them to slot C's side before the coupler goes in." },
+  "3.1": { slot: "The Stewart plate in body_down with its six servos, the wires coming up through slot C.",
+    src: PH + "6-assembly-drive/02_deck-six-servos.jpg", alt: "The Stewart plate from above: six servos in their brackets around the triangular controller bay",
+    cap: "The deck from above: six servos in pairs around the bay." },
+  "3.2": { slot: "The bay on the deck with the header card standing in it and every lead plugged in.",
+    src: PH + "6-assembly-drive/03_deck-wired.jpg", alt: "The deck with every servo lead plugged into the header card standing in the triangular bay",
+    cap: "Every servo lead plugged into the card." },
+  "3.3": { slot: "The six crank arms on their horns, ball studs fitted, no rods yet.",
+    src: PH + "6-assembly-drive/05_arm-closeup.jpg", alt: "Close-up of one grey crank arm on its servo horn, the servo in its bracket on the deck",
+    cap: "One crank arm on its horn.",
+    video: "drive-deck-servo-test", w: 960, h: 1280, vcap: "The wired deck with the arms on, every servo twitching through a test (6 s)." },
+  "3.4": { slot: "The six tie rods laid side by side to check they match, and the lower ends on the arms.",
+    src: PH + "6-assembly-drive/07_six-rods-upright.jpg", alt: "All six threaded rods with ball links standing up from the crank arms inside the green body",
+    cap: "All six rods on their arms. Not yet photographed: the six laid side by side.",
+    video: "rod-end-ball-joint", w: 960, h: 1280, vcap: "A ball link on its rod, turned by hand: how much it can swing (8 s)." },
+  "3.5": { slot: "The speaker in its tray on top of the bay, zip ties through the grooves.",
+    src: PH + "6-assembly-drive/10_speaker-tray.jpg", alt: "The round speaker in its printed tray in the middle of the drive, the six arms and rods around it",
+    cap: "The speaker tray over the bay." },
+  "4.1": { slot: "The camera on its holder behind the big eye, the 90° USB-C plug at the bottom.",
+    need: "the camera on its holder behind the big eye, the 90° USB-C plug at the bottom." },
+  "4.2": { slot: "The head tray with hub, PAM8403 and the sound card on the holder's back.",
+    need: "the head tray from above: hub and PAM8403 on hub_shelf, the sound card zip-tied to the camera holder's back." },
+  "4.3": { slot: "The face from the front: glasses frame on head_front, camera centred in the big eye.",
+    src: PH + "9-finished/01_finished-front.jpg", alt: "The finished robot face on: white head, black glasses frame with the two round eyes, green body",
+    cap: "The face as finished: glasses frame on head_front, the camera behind the big eye. Not yet photographed: head_front on its own." },
+  "4.4": { slot: "head_back from inside with both antenna servos in their holders.",
+    src: PH + "7-assembly-head/04_head-open-closeup.jpg", alt: "head_back open toward the camera on top of the green body: an antenna servo in its white holder in each upper corner, USB and servo leads bundled through the middle",
+    cap: "head_back on the head base: both antenna servos in their holders, the neck cables up through the middle." },
+  "5.1": { slot: "The head base on its six rods, cables through the centre hole and the back slot.",
+    src: PH + "6-assembly-drive/11_head-base-on-rods.jpg", alt: "The white head base plate held up by the six rods above the drive, cables rising through it",
+    cap: "The head base on its six rods, the cables up through it." },
+  "5.2": { slot: "The body closed with body_top, head base above it.",
+    src: PH + "7-assembly-head/01_body-closed.jpg", alt: "The green body closed over the drive, cables coming out of the top, no head yet",
+    cap: "The body closed, cables out of the top for the head." },
+  "5.3": { slot: "The finished robot, head closed, antennas on.",
+    src: PH + "9-finished/03_with-antennas.jpg", alt: "The finished robot with its two thin antennas, white head and green body, next to a laptop",
+    cap: "Finished, antennas on.",
+    video: "head-on-first-look", w: 960, h: 1280, vcap: "The head closed for the first time (2 s)." },
+  "6.1": { slot: "First power: the robot on the bench, laptop cable in the foot, sweeping a joint.",
+    video: "just-born-first-words", w: 720, h: 1280,
+    cap: "First power, before the head shells: the drive moves and the robot speaks its first words (41 s, with sound)." },
+  "6.2": { slot: "The calibrated robot at its home pose, driven from the app.",
+    video: "moves-from-app", w: 960, h: 1280,
+    cap: "Calibrated and driven from the app: moves picked on the laptop, played by the robot (14 s)." }
+};
+
+function clipHTML(c) {
+  if (!c) return "";
+  return '<figure class="clip"><span class="tag">' + c.tag + '</span>' +
+    '<video autoplay muted loop playsinline preload="metadata" poster="img/assembly/' + c.src + '_poster.jpg" width="' + (c.w || 720) + '" height="960" aria-label="' + c.cap + '">' +
+    '<source src="img/assembly/' + c.src + '.mp4" type="video/mp4"></video><figcaption>' + c.cap + '</figcaption></figure>';
+}
+function photoHTML(n) {
+  var p = PHOTOS[n], h = "";
+  if (!p) return "";
+  if (p.src) h += '<figure class="photo"><span class="tag">On V1</span><img src="' + p.src + '" alt="' + p.alt + '" loading="lazy">' +
+    (p.cap ? '<figcaption>' + p.cap + '</figcaption>' : '') + '</figure>';
+  if (p.video) {
+    var vc = p.vcap || p.cap;
+    h += '<figure class="photo vid"><span class="tag">On V1</span><video controls playsinline preload="none" poster="' + VID + 'posters/' + p.video + '.jpg" width="' + p.w + '" height="' + p.h + '" aria-label="' + vc + '">' +
+      '<source src="' + VID + p.video + '.mp4" type="video/mp4"></video><figcaption>' + vc + '</figcaption></figure>';
+  }
+  return h || '<p class="photo-slot" data-photo-slot="' + p.slot + '"><b>Photo coming:</b> ' + p.need + '</p>';
+}
+
+var PHASES = [
+{
+  id: "p1", name: "Bench electronics", short: "Bench",
+  end: "No printed parts yet. At the end you have a tested controller, nine centred and labelled servos, and every USB device seen by the laptop.",
+  gate: { cls: "stop", title: "Before any servo sees power", text: "Meter the adapter before it powers anything, even with 5 V 5 A on its label (V1's Callsa has it). No meter yet? An affordable one is ₹300–500. A 12 V adapter or a reversed plug kills every servo on the card at once." },
+  steps: [
+  { n: "1.1", t: "Prove the power adapter", goal: "Know its voltage and which pin is +.", dg: ["adapter"],
+    todo: [
+      "Plug the adapter into one of the spare panel DC jacks (you bought five).",
+      "The jack has three lugs. Find the centre-pin lug first: nothing plugged in, meter on beep, probe on the pin inside the hole (see the picture).",
+      "Plug in the adapter. Meter on DC volts, red on the centre-pin lug, black on the other two in turn. One reads 4.9 to 5.3 V: that's the sleeve (−). The other reads about 0: the switch lug, leave it empty. Above 5.5 V, stop: use a Mean Well GST60A05 instead.",
+      "Mark the centre-pin lug red (if the reading was −5.0, mark the sleeve red instead).",
+      "Solder 20 cm of red wire to + and black to −. This is your bench supply lead until the foot is built."
+    ],
+    parts: [["5 V 5 A adapter", "1"], ["Spare 5.5 × 2.1 panel jack", "1"], ["Red and black wire", "20 cm each"], ["Multimeter", "1"]]
+  },
+  { n: "1.2", t: "Build the header card", goal: "A 3 × 9 pin card the nine servos plug into.", dg: ["card"],
+    todo: [
+      "Cut a 15 × 5-hole strip from the perfboard.",
+      "Solder three 1 × 9 straight headers side by side through it, pins out of the back.",
+      "On the front, bus the V row together and the G row together.",
+      "Fit the KF301 terminal at one end, one screw on the V bus and one on the G bus.",
+      "Wire RP2040 pins GP0 to GP8 to the nine S pins in order (male jumpers, cut short and soldered).",
+      "Wire one RP2040 GND pad to the G bus. Leave its 5V and 3V3 pads empty.",
+      "Meter on continuity: V bus to G bus must NOT beep."
+    ],
+    pins: true,
+    parts: [["Waveshare RP2040-Zero", "1"], ["Perfboard 5 × 7 cm", "1"], ["1 × 40 straight header, cut to 3 × 9", "1"], ["KF301 2-pin terminal", "1"], ["Male jumpers 30 cm", "10"]],
+    watch: [
+      "The RP2040 runs from its own USB. The GND wire is the only link between the two supplies, and the servos need it to read their signals.",
+      "Leave room on the V and G buses: the amplifier's power pair solders there in step 3.2."
+    ]
+  },
+  { n: "1.3", t: "Flash the RP2040", goal: "MicroPython and the servo firmware on the board.",
+    todo: [
+      "The software lives in this repo's <code>5-software</code> folder (<a href=\"../../5-software/README.md\">its README</a>). Once: <code>uv sync</code> there.",
+      "Hold BOOT, plug the RP2040 into the laptop, copy <code>firmware/micropython/WAVESHARE_RP2040_ZERO-…-v1.29.0.uf2</code> onto the RPI-RP2 drive.",
+      "<code>uv run mpremote cp firmware/main.py :main.py</code> then <code>uv run mpremote reset</code>.",
+      "Check: <code>uv run tools/bench.py --find</code> prints the port (e.g. /dev/cu.usbmodem1101)."
+    ],
+    watch: ["Optional: run the same firmware in the Wokwi simulator first. <code>firmware/README.md</code> has the steps."]
+  },
+  { n: "1.4", t: "Move one servo", goal: "Proof that card, firmware and supply work together.", dg: ["bench"],
+    todo: [
+      "Adapter unplugged. Plug the spare MG90S onto column 1 (GP0): brown on G, red on V, orange on S.",
+      "Bench lead into the KF301: red to V, black to G.",
+      "RP2040 USB into the laptop, then plug in the adapter.",
+      "In <code>5-software</code>: <code>uv run tools/bench.py --sweep 0</code>: it swings ±300 µs around centre.",
+      "Ctrl-C. Unplug the adapter first, then the USB."
+    ],
+    watch: [
+      "No movement or a jittery servo: check the RP2040's GND wire to the G bus first.",
+      "Gets hot or buzzes hard: unplug and recheck the polarity at the KF301."
+    ],
+    parts: [["MG90S, the spare", "1"], ["Header card + RP2040 (1.2)", "1"], ["Bench lead (1.1)", "1"]]
+  },
+  { n: "1.5", t: "Centre and label every servo", goal: "All ten MG90S at 1500 µs, before any horn goes on.",
+    todo: [
+      "Supply and USB on. In <code>5-software</code>: <code>uv run tools/bench.py --home</code>. All nine channels hold 1500 µs.",
+      "One servo at a time, all on column 1 (brown on G): plug it in for two seconds, it snaps to centre, unplug it. You never need them all connected.",
+      "Tape a label on each: stewart_1 to stewart_6, yaw, antenna_right, antenna_left, spare.",
+      "Mark the spline's top tooth with a paint pen, so you can see if it moves."
+    ],
+    watch: [
+      "Don't turn a centred shaft by hand from now on.",
+      "Which wall each stewart_N goes on: the <a href=\"electronics.html\">Electronics</a> page shows them on the model."
+    ],
+    parts: [["MG90S, all of them", "10"], ["Masking tape, paint pen", "1 each"]]
+  },
+  { n: "1.6", t: "See every USB device", goal: "Camera, sound and RP2040 all working through the hub, on the table.", dg: ["audio","hublead"],
+    todo: [
+      "Hub into the laptop by a USB-C cable (its input is USB-C).",
+      "Into the hub: the camera (90° lead), the sound card, and the RP2040 (USB-A to C cable).",
+      "Camera: open Photo Booth or QuickTime and pick the USB camera.",
+      "RP2040 through the hub: rerun <code>--sweep 0</code> with the spare servo.",
+      "Sound: solder the AUX cable's cut end to the PAM8403's L, GND, R input pads; jack into the sound card's green socket.",
+      "Power the PAM8403 from the bench lead (5 V, GND), speaker on L+ and L−. Play something.",
+      "Mic: the lapel mic's new 3-pole plug (or a splitter's mic leg) into the sound card's pink socket. Record a voice memo.",
+      "Make the hub lead (below) and test laptop → foot USB-C board → hub on the table."
+    ],
+    decide: "<b>The hub lead.</b> The hub turned out to take USB-C, not the JST-PH plug the plan assumed, so the JST-PH lead is out. V1 cut a USB-A to USB-C cable, kept about 70 cm on the C end, and soldered its four wires to the foot's USB-C board (red VBUS, black GND, green D+, white D−). The C plug goes into the hub. Check your board has D+ and D− pads first: one with only VBUS, GND and CC can't carry data.",
+    watch: [
+      "The hub's own power input stays empty: the laptop powers the hub, and the hub the camera, sound card and RP2040.",
+      "The speaker goes on the amp's L+ and L−, never to ground."
+    ],
+    parts: [["USB hub", "1"], ["USB sound card", "1"], ["OV4689 camera, 90° lead", "1"], ["USB-C breakout board", "1"], ["PAM8403 amp, speaker, AUX cable", "1 each"], ["Lapel mic + 3-pole plug (or a splitter)", "1 + 1"], ["USB-A to USB-C cables", "2"]]
+  }
+  ]
+},
+{
+  id: "p2", name: "Base and yaw", short: "Base",
+  end: "The foot wired, the bearing in, and body_down turning on the yaw servo.",
+  steps: [
+  { n: "2.1", t: "Foot: servo, panel, power", goal: "Everything that lives in the foot, wired and tested.", img: "img/assembly/s01_foot.jpg", dg: ["foot"],
+    todo: [
+      "Press the four TPU pads into the pockets underneath, a drop of CA each.",
+      "Screw the centred yaw servo to the foot's posts (its bag screws). Its lead leaves at the shaft end, through the slot under the bridged post.",
+      "Fit the DC jack (nut inside), snap the KCD11 into its flat, set the USB-C board behind its slot.",
+      "Power: jack + → switch → red wire; jack − → black wire.",
+      "Cut the yaw servo's plug off. Red to the red wire, brown to the black (solder, heat-shrink).",
+      "Extend the yaw's orange signal wire with a cut jumper ending in a female plug, for GP6.",
+      "Solder the hub lead from 1.6 to the USB-C board.",
+      "Feed the red/black pair, the hub lead and the yaw signal through the tunnel into the sleeve. Leave all three long.",
+      "Adapter in, switch on: meter the pair's far end for +5 V the right way round. Switch off."
+    ],
+    parts: [["<code>foot</code>, plate 9", "1"], ["TPU pads, plate 13", "4"], ["MG90S \"yaw\"", "1"], ["USB-C breakout board", "1"], ["KCD11 switch, DC jack", "1 + 1"], ["18–20 AWG red/black", "~1 m"], ["Hub lead (1.6)", "1"]],
+    screws: [["Yaw servo ears", "bag screws", "2"], ["USB-C board, if its M2 holes meet the pilots", "M2 × 8", "2"]],
+    watch: [
+      "If the USB-C board's holes don't meet anything, hot-glue it behind the panel.",
+      "The board's two 5.1 kΩ resistors (marked 512) make a laptop switch its 5 V on. Yours has them."
+    ]
+  },
+  { n: "2.2", t: "Bearing into body_down", goal: "6012ZZ seated in the printed adapter.", img: "img/assembly/s03_body_down.jpg",
+    todo: [
+      "Clean the supports out of body_down's centre pocket.",
+      "Drop the bearing adapter in, collar on the lip. A few drops of CA.",
+      "Press the 6012ZZ up into the adapter from below, on its outer race only, against the shoulder."
+    ],
+    parts: [["<code>body_down</code>, plate 1", "1"], ["<code>bearing_adapter</code>, plate 5", "1"], ["6012ZZ bearing", "1"]],
+    watch: ["Loose, or the adapter cracks: reprint the adapter (2–3 h) rather than gluing the bearing."]
+  },
+  { n: "2.3", t: "Body onto the foot", goal: "The body turns on the bearing, driven by the yaw servo.", img: "img/assembly/s04_base_body.jpg", dg: ["named","wires"],
+    todo: [
+      "Lower body_down so the bearing's inner race slides over the foot's sleeve. Cables stay inside the sleeve.",
+      "Clamp the inner race with <code>base_cap_a</code>: 3 × M2.5 × 8 into the sleeve's ledge.",
+      "Screw the yaw servo's horn to <code>yaw_coupler_a</code> from below: 2 × M2 × 6 self-tapping.",
+      "Before the coupler goes in: push all four wires (USB, red, black, yaw lead) to the back-right side of the hole, against the wall, under where slot C will be. Nothing in the middle (photos below).",
+      "Body facing forward, servo still centred: press the coupler onto the spline through the bore. Look round it: no wire trapped under it.",
+      "Screw the three plate spacers into body_down's bosses: M2.5 × 8, head deep in the counterbore."
+    ],
+    parts: [["<code>base_cap_a</code>, plate 0", "1"], ["<code>yaw_coupler_a</code>, plate 0 (PLA test)", "1"], ["<code>plate_spacer</code>, plate 0", "3"], ["Yaw servo's stock horn", "1"]],
+    screws: [["Cap into the sleeve's ledge", "M2.5 × 8", "3"], ["Coupler onto the horn", "M2 × 6 self-tapping", "2"], ["Spacers into the bosses", "M2.5 × 8", "3"]],
+    watch: ["The PLA coupler is fine for now. Swap in the black PETG one from plate C6 when it's printed: PLA creeps near warm servos."]
+  }
+  ]
+},
+{
+  id: "p3", name: "Drive in the body", short: "Drive",
+  end: "Six servos on the plate, the controller in its bay, arms and rods on, speaker above. The first real motion test happens here, while everything is reachable.",
+  steps: [
+  { n: "3.1", t: "Six servos onto the Stewart plate", goal: "The plate in the body, bolted to the yaw coupler.", img: "img/assembly/s05_plate_servos.jpg", dg: ["slack"],
+    todo: [
+      "Screw each labelled stewart servo to its wall, ears on the inboard face.",
+      "Lower the plate onto the spacers' tabs, the coupler under the deck's centre. All four wires go straight up through slot C: the short slot, at the back on the robot's right. Don't curl them in the gap.",
+      "Deck onto the spacers: 3 × M2.5 × 8.",
+      "Coupler to the deck from the top: 3 × M2.5 × 8 (the reprinted coupler has 2.1 mm pilots).",
+      "In the bay, leave a loose 5–6 cm loop. Tie the wires down only at the board end, never at the slot.",
+      "Turn the body by hand to ±90°: the wires slide a little in slot C. If the body springs back when you let go, the USB cable is too stiff: swap in a thinner one."
+    ],
+    parts: [["<code>stewart_plate</code>, plate 6 (PLA test)", "1"], ["MG90S stewart_1 to 6", "6"]],
+    screws: [["Servo ears", "bag screws", "12"], ["Deck onto the spacers", "M2.5 × 8", "3"], ["Coupler to the deck", "M2.5 × 8", "3"]],
+    watch: ["The body turns ±90° on this build (Pollen's: ±160°)."]
+  },
+  { n: "3.2", t: "Electronics bay", goal: "The card in the bay and every lead plugged in, while it's still easy to reach.", img: "img/assembly/s06_bay.jpg", dg: ["bay"],
+    todo: [
+      "Stand the card in the bay's two slotted posts, pins toward the back. RP2040 on its pad with foam tape, USB-C toward −Y.",
+      "Solder a long red/black pair to the V and G buses for the amplifier. It goes up the neck later.",
+      "Bay onto the deck: 3 × M2.5 × 8. Snug the screw at (17, −24) gently and stop.",
+      "Bundle's red/black pair into the KF301. Meter the polarity before any servo is plugged in.",
+      "Plug stewart_1 to 6 on GP0 to GP5, the yaw signal on GP6.",
+      "Plug the two servo extension leads (V1: 30 cm; 45 cm reach more easily) on GP7 (right antenna) and GP8 (left antenna).",
+      "Plug the USB-A to C cable into the RP2040. Its other end goes up to the hub."
+    ],
+    parts: [["<code>electronics_bay</code>, plate 5", "1"], ["Header card + RP2040", "1"], ["Servo extension leads 30–45 cm", "2"], ["USB-A to USB-C cable ~0.5 m", "1"], ["Foam tape", "1 pad"]],
+    screws: [["Bay onto the deck", "M2.5 × 8", "3"]],
+    watch: ["The bay's floor corner under the screw at (17, −24) is only 0.3–0.7 mm thick. If it cracks, the bay is a 2 h reprint."]
+  },
+  { n: "3.3", t: "Crank arms, then first motion", goal: "Six arms on, each one swept, before the rods go on.", img: "img/assembly/s07_arms.jpg", dg: ["arm"],
+    todo: [
+      "Supply and USB on, <code>--home</code> running. Each servo now sits at 1500 µs.",
+      "Fit each horn pointing as close to its arm's home direction as the spline teeth allow.",
+      "Arm over the horn, the horn in the recess on the arm's back: 2 × M2 × 6 self-tapping.",
+      "Ball stud: M3 × 20 cut to 18 mm (a full 20 reaches the body), through the hollow ball and the arm, nut in the trap underneath.",
+      "Sweep each arm with no rods on: <code>--sweep 0</code> to <code>--sweep 5</code>. Nothing may touch the plate, the bay or the body.",
+      "Note how far each arm sits off its home direction. It goes into calibration."
+    ],
+    parts: [["<code>crank_arm</code>, plate 10 (PLA test)", "6"], ["Stock single-arm horns", "6"], ["M3 hollow balls", "6"]],
+    screws: [["Arms onto the horns", "M2 × 6 self-tapping", "12"], ["Ball studs", "M3 × 20 cut to 18 + nut", "6"]],
+    decide: "<b>Check at the bench: the balls.</b> The arm's counterbore assumes a ball with a collar. If yours has none, it may sit higher than 7 mm above the horn. Measure that height before printing the PETG arms; first motion on the PLA arms is fine either way."
+  },
+  { n: "3.4", t: "Tie rods, six equal", goal: "Six identical rods, lower ends on the arms.", dg: ["rod"],
+    todo: [
+      "Cut six M3 rods to the same length and deburr (V1's were cut by a shop).",
+      "A ball link on each end. Set every rod to the same length, socket centre to socket centre: Pollen's design is <span data-var=\"rod_mm_pollen\">85</span> mm, V1's came out <span data-var=\"rod_mm_v1\">105</span> mm.",
+      "Lay all six side by side: they must match exactly. Note the length: it goes into <code>calibration.json</code> as <code>rod_mm</code> (6.2).",
+      "Snap each lower link onto its crank ball. The top ends wait for the head (5.1)."
+    ],
+    parts: [["M3 threaded rod", "6"], ["M3 RC ball links", "12"]],
+    watch: ["Unequal rods tilt the head at home. Pollen's step 10 (video 9:15) shows rods going onto arms."]
+  },
+  { n: "3.5", t: "Speaker and tray", goal: "The speaker above the bay, its pair heading for the head.", img: "img/assembly/s08_drive_on_body.jpg",
+    todo: [
+      "Solder a long pair to the speaker's tabs. It reaches the amp in the head.",
+      "Speaker into the tray, magnet in the ring, zip ties through the grooves.",
+      "Tray onto the bay's four bosses: 4 × M2.5 × 8."
+    ],
+    parts: [["<code>speaker_tray</code>, plate 8", "1"], ["2 inch 4 Ω 5 W round speaker", "1"], ["Zip ties", "2–4"]],
+    screws: [["Tray onto the bay", "M2.5 × 8", "4"]]
+  }
+  ]
+},
+{
+  id: "p4", name: "Head", short: "Head",
+  end: "Two halves on the bench: head_front with the eyes, camera and electronics, and head_back with both antennas.",
+  steps: [
+  { n: "4.1", t: "Eyes and camera", goal: "The camera fixed behind the big eye.", img: "img/assembly/s09_camera.jpg", dg: ["camera"],
+    todo: [
+      "A flat 1 mm watch glass (Ø40, Ø30) in each of the glasses frame's lens seats (Pollen step 30), a 6.0 mm black spacer ring behind each.",
+      "Lens caps onto the frame (Pollen steps 31–32). The big eye's cap takes the camera's lens ring.",
+      "Camera: keep the white base. Take out its four short screws and drill the board's and the base's holes to 2.2 mm.",
+      "Four M2 × 20 from behind: holder plate, standoff, base, board; a nut on the board's front.",
+      "Plug the 90° USB-C lead into the base's bottom edge, cable pointing back under the plate.",
+      "Drill the holder's two holes to 2.7 mm, then screw it into the glasses frame's two bosses: 2 × M2.5 × 8 (M2 spins in the frame's 2.1 mm holes)."
+    ],
+    parts: [["<code>glasses_dolder</code> (hole plugged), plate 3", "1"], ["Lens caps d40, d30, plate 1", "1 + 1"], ["<code>camera_holder</code>, plate 7", "1"], ["OV4689 camera, 90° lead", "1"], ["Watch glasses Ø40 and Ø30, black spacer rings", "2, 2"]],
+    screws: [["Camera board on the standoffs", "M2 × 20 + nut", "4"], ["Holder into the frame (holes drilled 2.7 mm)", "M2.5 × 8", "2"]],
+    watch: ["A straight USB-C plug won't fit: there are 15 mm under the camera.", "Don't put Pollen's moulded lens in front of the camera: it's a strong negative lens."]
+  },
+  { n: "4.2", t: "Head electronics", goal: "Hub, amp and sound card on the head's tray.", img: "img/assembly/s10_head_electronics.jpg",
+    todo: [
+      "Zip-tie the sound card to the holder panel's back, sockets to the right.",
+      "Screw <code>hub_shelf</code> to the panel's foot: 2 × M2 × 8.",
+      "Zip-tie the hub to the tray, USB-A sockets toward the camera. PAM8403 on the left wing.",
+      "Plug in the camera lead and the sound card. Keep one hub port free for the RP2040.",
+      "Mic and AUX as on the bench in 1.6."
+    ],
+    parts: [["<code>hub_shelf</code>, plate 7", "1"], ["USB hub, sound card, PAM8403", "1 each"], ["Lapel mic, 3-pole plug", "1"], ["Zip ties", "~4"]],
+    screws: [["Tray through the panel's foot", "M2 × 8", "2"]],
+    watch: ["The hub measured 46 × 29 mm against the tray's 41 × 33. If it's tight, the zip ties still hold it; check it clears the antenna holders."],
+    decide: "<b>Suggestion: the mic.</b> No place was ever drawn for the lapel mic. Tape its capsule behind head_mic's holes on top of the head, cable down to the sound card."
+  },
+  { n: "4.3", t: "Glasses onto head_front", goal: "The face assembled (Pollen step 33).",
+    todo: [
+      "Glasses assembly onto head_front: 4 × M2.5 × 8.",
+      "Look through both eyes: no dust on the domes, camera centred in the big eye."
+    ],
+    parts: [["<code>head_front</code>, plate 4", "1"]],
+    screws: [["Glasses onto head_front", "M2.5 × 8", "4"]],
+    watch: ["If the camera holder blocks a glasses screw, screw the glasses on first and fit the holder after."]
+  },
+  { n: "4.4", t: "Antennas onto head_back", goal: "Both antenna servos in their holders, on head_back's own bosses.", img: "img/assembly/s11_antennas.jpg", dg: ["horn"],
+    todo: [
+      "Each centred antenna servo into its holder by its ears.",
+      "Trim each double-arm horn to 15 mm across; drill its arms 1.5 mm at 5.5 mm from the centre.",
+      "Horn on the spline, interface onto it: 2 × M2 × 6 self-tapping per side. File any tip that pokes through.",
+      "Each holder into head_back's three bosses: 3 × M2.5 × 8 per side (Pollen step 35)."
+    ],
+    parts: [["<code>head_back</code> (rebuilt), plate 3", "1"], ["Antenna holders L/R, plate 5", "1 + 1"], ["<code>antenna_interface</code>, plate 0", "2"], ["MG90S antenna_left, antenna_right", "2"]],
+    screws: [["Servos into holders", "bag screws", "4"], ["Interfaces onto horns", "M2 × 6 self-tapping", "4"], ["Holders into head_back", "M2.5 × 8", "6"]]
+  }
+  ]
+},
+{
+  id: "p5", name: "Neck and shells", short: "Close up",
+  end: "The head on its rods, every cable through the neck, and both shells closed.",
+  steps: [
+  { n: "5.1", t: "Head base onto the rods", goal: "neck_reference carried by the six rods, cables through it.", img: "img/assembly/s12_neck.jpg",
+    todo: [
+      "Six head balls into neck_reference's holes: M3 × 20, a spare nut under each head as a spacer, a nut to hold it.",
+      "Snap each rod's top link onto its head ball (Pollen step 23).",
+      "Route the neck bundle up through it (Pollen step 24): hub lead, RP2040 USB, amp's 5 V pair, speaker pair, two antenna extensions.",
+      "Move the head through its range by hand: every cable has slack."
+    ],
+    parts: [["<code>neck_reference</code>, plate 4", "1"], ["M3 hollow balls", "6"], ["Spare M3 nuts", "6"]],
+    screws: [["Head balls", "M3 × 20 + nut", "6"]]
+  },
+  { n: "5.2", t: "body_top on", goal: "The body closed (Pollen steps 28–29).",
+    todo: [
+      "Last look inside: every plug seated, the KF301 tight, nothing in an arm's path.",
+      "Lower body_top over the plate and neck onto body_down.",
+      "Four M2.5 × 8 up from below, Phillips: a screwdriver reaches up the hole, a hex key doesn't."
+    ],
+    parts: [["<code>body_top</code>, plate 2", "1"]],
+    screws: [["body_top onto body_down", "M2.5 × 8 Phillips", "4"]]
+  },
+  { n: "5.3", t: "Close the head", goal: "Back head, connections, front head, antenna bodies.", img: "img/assembly/s13_robot.jpg",
+    todo: [
+      "Antenna servos onto the extension leads: right on GP7's, left on GP8's.",
+      "Slide the back head on and screw it: 2 × M2.5 × 8 (Pollen steps 37–38).",
+      "Hold head_front close and connect: hub lead into the hub, RP2040 USB into the free port, the amp's 5 V pair, the speaker pair to L+ and L−.",
+      "Front head onto the back head: 4 × M2.5 × 8 Phillips (Pollen step 45). Nothing pinched.",
+      "Each antenna_body onto its interface: 1 × M2.5 × 8 (Pollen step 46)."
+    ],
+    parts: [["<code>head_mic</code>, plate 4", "1"], ["<code>antenna_body</code>, plate 1", "2"], ["Antennas", "2"]],
+    screws: [["Back head", "M2.5 × 8", "2"], ["Front head", "M2.5 × 8 Phillips", "4"], ["Antenna bodies", "M2.5 × 8", "2"]],
+    watch: ["Watch Pollen's video from 38:00 to 40:40 before closing: head_mic and their \"cable holder\" (step 39) go on around here.", "Pollen's steps 40–44 (power board, head PCB, ribbon cable) don't apply."]
+  }
+  ]
+},
+{
+  id: "p6", name: "First power", short: "Power on",
+  end: "The finished robot moving every joint from the bench script. Pollen's own software comes after calibration.",
+  steps: [
+  { n: "6.1", t: "Power-up and sweeps", goal: "Every joint moves, nothing binds.",
+    todo: [
+      "Switch off. Laptop cable into the foot only.",
+      "Check the laptop sees the RP2040 (<code>/dev/tty.usbmodem*</code>), the camera and the sound card.",
+      "Adapter in, switch on. First command: <code>--home</code>. Every arm sits near home.",
+      "One joint at a time: <code>--sweep 0</code> to <code>--sweep 8</code>. Watch the rods for binding and cables for pull.",
+      "The yaw turns slowly whatever it's sent (90° in about 0.8 s).",
+      "Stop the script: half a second later the board prints HOLD and keeps the last pulses.",
+      "Switch off at rest."
+    ],
+    watch: ["Everyday draw is 1–2 A, bursts to 5 A, and up to 8–10 A for a moment at switch-on when every servo jumps to its target."]
+  },
+  { n: "6.2", t: "Calibrate and connect the software", goal: "The software driving the robot.",
+    todo: [
+      "Level the arms and set the home pose: <code>5-software</code>'s <a href=\"../../5-software/README.md\">README</a> walks through it, and the result goes into <code>calibration.json</code>.",
+      "Measure the rods ball centre to ball centre and write it into <code>calibration.json</code> as <code>rod_mm</code>: every pose and the collision check follow it.",
+      "Run the first moves from the software, then the app."
+    ],
+    watch: ["Until calibration is done, drive the robot with the bench script only."]
+  }
+  ]
+}
+];
+
+(function () {
+  var KEY = "reachy-assembly-v2";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function itemId(step, i) { return "t" + step.n.replace(".", "-") + "-" + i; }
+  function stepDone(step) { return step.todo.every(function (_, i) { return state[itemId(step, i)]; }); }
+  function phaseCount(p) { var d = 0; p.steps.forEach(function (s) { if (stepDone(s)) d++; }); return d; }
+  function esc(s) { return s; } /* content is authored here, not user input */
+
+  /* Robu order: the code on each bag's tag. Parts with no chip came from another order. */
+  var BAGS = [
+    [/MG90S/, "1308083", "TowerPro MG90S servo", "10", "1.4, 1.5, 2.1, 3.1, 4.4 (one spare)"],
+    [/RP2040/, "R175143", "Waveshare RP2040-Zero", "1", "1.2, 1.3"],
+    [/USB hub/i, "R253737", "USB 2.0 hub, 4-port", "1", "1.6, 4.2"],
+    [/sound card/i, "51861", "USB sound card", "1", "1.6, 4.2"],
+    [/panel jack|DC jack/i, "44425", "5.5 × 2.1 DC panel jack (5 pcs)", "1 pack", "1.1, 2.1"],
+    [/KCD11/, "618179", "KCD11 rocker switch (10 pcs)", "1 pack", "2.1"],
+    [/Perfboard/i, "R264391", "Perfboard 5 × 7 cm", "2", "1.2"],
+    [/KF301/, "501266", "KF301 2-pin screw terminal", "2", "1.2"],
+    [/straight header/i, "1114172", "1 × 40 straight header", "2", "1.2"],
+    [null, "537625", "1 × 20 right-angle header: not used, keep aside", "2", "none"],
+    [/Servo extension/i, "250729", "Servo extension lead 30 cm", "2", "3.2"],
+    [/jumpers/i, "31294", "Male–male jumpers 30 cm (40 pcs)", "1", "1.2"],
+    [/OV4689/, "R267718", "Waveshare OV4689 USB camera", "1", "4.1"],
+    [/USB-C (breakout )?board/i, "R122667", "USB-C breakout board", "1", "2.1"],
+    [/^M3 × 20/, "56019", "M3 × 20 bolt + nut (20 pcs)", "2 packs", "3.3, 5.1"],
+    [/^M2 × 8/, "56246", "M2 × 8 bolt + nut (12 pcs)", "2 packs", "2.1, 4.2"],
+    [/^M2\.5 × 8/, "56258", "M2.5 × 8 bolt + nut (12 pcs)", "3 packs", "2.3, 3.1, 3.2, 3.5, 4.1, 4.3, 4.4, 5.2, 5.3"],
+    [null, "56259", "M2.5 × 10 bolt + nut: spares, for a stripped M2.5 hole", "1 pack", "none"],
+    [null, "56267", "M3 × 10 bolt + nut: not used (the coupler now takes M2.5 × 8)", "1 pack", "none"]
+  ];
+  function chip(code) { return '<span class="sku" title="Code on the bag\'s tag">' + code + '</span>'; }
+  function skus(text) {
+    var plain = text.replace(/<[^>]+>/g, ""), h = "";
+    BAGS.forEach(function (b) { if (b[0] && b[0].test(plain)) h += chip(b[1]); });
+    return h;
+  }
+  function bagTable() {
+    var h = '<details class="bags"><summary>Bag codes: Robu order 3790421</summary><div class="fold">' +
+      '<p style="margin:0">Each bag\'s tag carries one of these codes. The same codes show as chips in every step\'s parts list. A part with no chip came from another order.</p>' +
+      '<div class="tbl"><table><thead><tr><th>Code</th><th>Item</th><th>Qty</th><th>Steps</th></tr></thead><tbody>';
+    BAGS.forEach(function (b) { h += '<tr><td>' + chip(b[1]) + '</td><td>' + b[2] + '</td><td class="q">' + b[3] + '</td><td class="q">' + b[4] + '</td></tr>'; });
+    return h + '</tbody></table></div></div></details>';
+  }
+
+  var PIN_TABLE = '<div class="tbl"><table class="pins"><thead><tr><th>Column</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead><tbody>' +
+    '<tr><td>RP2040</td><td>GP0</td><td>GP1</td><td>GP2</td><td>GP3</td><td>GP4</td><td>GP5</td><td>GP6</td><td>GP7</td><td>GP8</td></tr>' +
+    '<tr><td>Servo</td><td>st1</td><td>st2</td><td>st3</td><td>st4</td><td>st5</td><td>st6</td><td>yaw</td><td>ant R</td><td>ant L</td></tr>' +
+    '</tbody></table></div><p style="font-size:.82rem;color:var(--muted)">Rows: S signal (orange wire), V +5 V (red), G ground (brown).</p>';
+
+  function stepHTML(s) {
+    var h = '<section class="step' + (stepDone(s) ? ' done' : '') + '" id="s' + s.n.replace(".", "-") + '">';
+    h += '<div class="step-head"><span class="num">' + s.n + '</span><div><h2>' + s.t + '</h2><p class="goal">' + s.goal + '</p></div></div>';
+    var side = (s.img ? '<figure><img src="' + s.img + '" alt="CAD render for step ' + s.n + ': ' + s.t + '" loading="lazy" width="900" height="700"></figure>' : '') + photoHTML(s.n);
+    h += '<div class="step-body' + (side ? '' : ' noimg') + '"><div style="display:grid;gap:12px;min-width:0">';
+    h += '<ul class="todo">';
+    s.todo.forEach(function (t, i) {
+      var id = itemId(s, i);
+      h += '<li><label for="' + id + '"><input type="checkbox" id="' + id + '"' + (state[id] ? ' checked' : '') + '><span>' + t + '</span></label></li>';
+    });
+    h += '</ul>';
+    if (s.dg) s.dg.forEach(function (k) { var d = DG[k]; if (d) h += '<figure class="diagram"><span class="tag">' + d.tag + '</span>' + d.svg + '<figcaption>' + d.cap + '</figcaption></figure>'; });
+    if (s.pins) h += PIN_TABLE;
+    if (s.decide) h += '<div class="callout warn">' + s.decide + '</div>';
+    h += clipHTML(CLIPS[s.n]);
+    h += '</div>';
+    if (side) h += '<div class="side">' + side + '</div>';
+    h += '</div>';
+    if (s.parts || s.screws) {
+      h += '<details><summary>Parts' + (s.screws ? ' and screws' : '') + '</summary><div class="fold">';
+      if (s.parts) {
+        h += '<div class="tbl"><table><thead><tr><th>Part</th><th>Qty</th></tr></thead><tbody>';
+        s.parts.forEach(function (p) { h += '<tr><td>' + p[0] + skus(p[0]) + '</td><td class="q">' + p[1] + '</td></tr>'; });
+        h += '</tbody></table></div>';
+      }
+      if (s.screws) {
+        h += '<div class="tbl"><table><thead><tr><th>Joint</th><th>Screw</th><th>Qty</th></tr></thead><tbody>';
+        s.screws.forEach(function (p) { h += '<tr><td>' + p[0] + '</td><td class="q">' + p[1] + skus(p[1]) + '</td><td class="q">' + p[2] + '</td></tr>'; });
+        h += '</tbody></table></div>';
+      }
+      h += '</div></details>';
+    }
+    if (s.watch) {
+      h += '<details><summary>Watch out (' + s.watch.length + ')</summary><div class="fold"><ul>';
+      s.watch.forEach(function (w) { h += '<li>' + w + '</li>'; });
+      h += '</ul></div></details>';
+    }
+    return h + '</section>';
+  }
+
+  var current = 0;
+  function render() {
+    var total = 0, done = 0;
+    PHASES.forEach(function (p) { total += p.steps.length; done += phaseCount(p); });
+    document.getElementById("count").textContent = done + " of " + total + " steps done";
+    document.getElementById("meter").style.width = (100 * done / total) + "%";
+
+    var tabs = "";
+    PHASES.forEach(function (p, i) {
+      var c = phaseCount(p), all = c === p.steps.length;
+      tabs += '<a class="tab' + (all ? ' done' : '') + '" href="#' + p.id + '" aria-current="' + (i === current) + '">' + (i + 1) + '. ' + p.short + '<small>' + c + '/' + p.steps.length + (all ? ' ✓' : '') + '</small></a>';
+    });
+    document.getElementById("tabs").innerHTML = tabs;
+
+    var p = PHASES[current];
+    var head = '<div class="phase-head"><span class="eyebrow">Phase ' + (current + 1) + ' of ' + PHASES.length + '</span><h1>' + p.name + '</h1><p class="end">' + p.end + '</p></div>';
+    var h = '<div style="display:grid;gap:18px">' + (CLIPS[p.id] ? '<div class="phase-top">' + head + clipHTML(CLIPS[p.id]) + '</div>' : head);
+    if (p.gate) h += '<div class="callout ' + p.gate.cls + '"><b>' + p.gate.title + '</b><span>' + p.gate.text + '</span></div>';
+    p.steps.forEach(function (s) { h += stepHTML(s); });
+    h += '</div>';
+    document.getElementById("phase").innerHTML = h;
+
+    var nav = "";
+    nav += current > 0 ? '<a class="btn" href="#' + PHASES[current - 1].id + '">← ' + PHASES[current - 1].name + '</a>' : '<span></span>';
+    if (current < PHASES.length - 1) nav += '<a class="btn primary" href="#' + PHASES[current + 1].id + '">' + PHASES[current + 1].name + ' →</a>';
+    document.getElementById("nav").innerHTML = nav;
+  }
+
+  function updateCounts() {
+    /* refresh header, tabs and step borders without redrawing the open phase (its clips keep playing) */
+    var total = 0, done = 0;
+    PHASES.forEach(function (p) { total += p.steps.length; done += phaseCount(p); });
+    document.getElementById("count").textContent = done + " of " + total + " steps done";
+    document.getElementById("meter").style.width = (100 * done / total) + "%";
+    var tabs = document.querySelectorAll("#tabs .tab");
+    PHASES.forEach(function (p, i) {
+      var c = phaseCount(p), all = c === p.steps.length, t = tabs[i];
+      if (!t) return;
+      t.classList.toggle("done", all);
+      t.querySelector("small").textContent = c + "/" + p.steps.length + (all ? " ✓" : "");
+    });
+    PHASES[current].steps.forEach(function (s) {
+      var el = document.getElementById("s" + s.n.replace(".", "-"));
+      if (el) el.classList.toggle("done", stepDone(s));
+    });
+  }
+
+  document.getElementById("phase").addEventListener("change", function (e) {
+    if (e.target && e.target.type === "checkbox") { state[e.target.id] = e.target.checked; save(); updateCounts(); }
+  });
+  document.getElementById("phase").addEventListener("click", function (e) {
+    var f = e.target.tagName === "IMG" && e.target.closest(".side figure");
+    if (f) {
+      var body = f.closest(".step-body");
+      f.classList.toggle("big");
+      body.style.gridTemplateColumns = f.classList.contains("big") ? "minmax(0,1fr)" : "";
+    }
+  });
+
+  function fromHash() {
+    var h = (location.hash || "").slice(1), idx = -1;
+    PHASES.forEach(function (p, i) { if (p.id === h) idx = i; });
+    if (idx < 0) {
+      /* no hash: open the first phase with unfinished steps */
+      idx = 0;
+      for (var i = 0; i < PHASES.length; i++) { if (phaseCount(PHASES[i]) < PHASES[i].steps.length) { idx = i; break; } }
+    }
+    var changed = idx !== current;
+    current = idx; render();
+    if (changed && h) window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", fromHash);
+  document.getElementById("bags").innerHTML = bagTable();
+  fromHash();
+
+  var box = document.getElementById("resetBox"), orig = box.innerHTML;
+  function wire() {
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      box.innerHTML = '<span>Clear every tick in every phase?</span><button class="btn danger" id="yesReset" type="button">Clear</button><button class="btn" id="noReset" type="button">Keep</button>';
+      document.getElementById("yesReset").addEventListener("click", function () { state = {}; save(); render(); box.innerHTML = orig; wire(); });
+      document.getElementById("noReset").addEventListener("click", function () { box.innerHTML = orig; wire(); });
+    });
+  }
+  wire();
+})();
+
+/* The phase bar sticks just under the site's top bar (injected by site.js). */
+(function () {
+  function navH() {
+    var n = document.querySelector(".site-nav");
+    document.documentElement.style.setProperty("--nav-h", (n ? n.offsetHeight : 0) + "px");
+  }
+  document.addEventListener("DOMContentLoaded", navH);
+  window.addEventListener("load", navH);
+  window.addEventListener("resize", navH);
+})();
+</script>
+
+</body></html>

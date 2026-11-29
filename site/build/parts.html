@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reachy Mini Parts</title>
+<meta name="description" content="Every part of the India-build Reachy Mini, where it sits in the robot, what it costs and where to buy it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #eef1f4; --panel: #ffffff; --zone: #e2e7ec; --ink: #18212b; --muted: #5b6875; --line: #c7d0d9;
+  --power: #d6402f; --data: #2563c9; --audio: #158a57; --servo: #c98a06;
+  --ok: #17703f; --ok-bg: #dff3e6; --due: #8a5a00; --due-bg: #fbefd2; --none: #5b6875; --none-bg: #e9edf1;
+  --link: #1f5fbf;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161c; --panel: #1b232c; --zone: #161d25; --ink: #e8edf2; --muted: #95a3b1; --line: #2c3946;
+  --power: #ff6b5a; --data: #6aa2ff; --audio: #3fcf8e; --servo: #f2b632; --ok: #5fd896; --ok-bg: #173325; --due: #f2c260; --due-bg: #3a2e14; --none: #95a3b1; --none-bg: #222c36; --link: #8ab8ff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11161c; --panel: #1b232c; --zone: #161d25; --ink: #e8edf2; --muted: #95a3b1; --line: #2c3946;
+  --power: #ff6b5a; --data: #6aa2ff; --audio: #3fcf8e; --servo: #f2b632; --ok: #5fd896; --ok-bg: #173325; --due: #f2c260; --due-bg: #3a2e14; --none: #95a3b1; --none-bg: #222c36; --link: #8ab8ff; color-scheme: dark }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--display); }
+a { color: var(--link); }
+img { max-width: 100%; }
+.pp-wrap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
+h1 { font-size: 30px; font-weight: 800; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.pp-lede { color: var(--muted); max-width: 72ch; margin: 0; line-height: 1.5; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 28px; height: 4px; border-radius: 2px; display: inline-block; }
+
+/* summary tiles */
+.summary { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.sum { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.sum b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sum b.ok { color: var(--ok); }
+.sum b.was { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.sum span { font-size: 12px; color: var(--muted); }
+.sum.pnote { justify-content: center; font-size: 12.5px; color: var(--muted); line-height: 1.45; max-width: 56ch; }
+
+/* map */
+.scroller { overflow-x: auto; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+.canvas { position: relative; width: 1420px; height: 1275px; }
+.zone { position: absolute; left: 190px; right: 10px; background: var(--zone); border-radius: 12px; }
+.zone b { position: absolute; left: 14px; top: 10px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.zone small { position: absolute; right: 14px; top: 11px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.outside { position: absolute; left: 10px; width: 170px; top: 880px; height: 385px; border: 1.5px dashed var(--line); border-radius: 12px; }
+.outside b { position: absolute; left: 12px; top: 10px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+svg.wires path { fill: none; stroke-width: 3.5; stroke-linecap: round; transition: opacity .15s; }
+.part { position: absolute; width: 150px; height: 170px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: grid; grid-template-rows: 92px auto; gap: 6px; cursor: default; transition: box-shadow .15s, opacity .15s; z-index: 2; }
+.part.wide { width: 230px; }
+.part:focus-visible, .part:hover { box-shadow: 0 0 0 2px var(--ink); outline: none; }
+.pics { display: flex; gap: 4px; justify-content: center; align-items: center; background: #fff; border-radius: 6px; overflow: hidden; }
+.pics img { max-height: 88px; max-width: 100%; object-fit: contain; min-width: 0; }
+.pics svg { width: 70px; height: 70px; }
+.part h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.part p { margin: 2px 0 0; font-size: 11px; color: var(--muted); line-height: 1.3; }
+.tag { position: absolute; top: -9px; right: 8px; font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
+.price { position: absolute; top: -9px; left: 8px; font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; border: 1px solid currentColor; color: var(--ok); background: var(--ok-bg); white-space: nowrap; }
+.chip { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; background: var(--panel); border: 2px solid currentColor; border-radius: 999px; padding: 2px 9px 2px 3px; font-size: 11px; white-space: nowrap; z-index: 3; transition: opacity .15s; }
+.chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: #fff; }
+.chip span { color: var(--ink); }
+.chip.noimg { padding-left: 9px; }
+.dim { opacity: 0.12; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; }
+
+/* sections */
+section.block { display: grid; gap: 12px; }
+section.block h2 { font-size: 22px; font-weight: 800; margin: 0; text-wrap: balance; }
+section.block > p { margin: 0; color: var(--muted); max-width: 78ch; line-height: 1.5; }
+
+/* section subtotals */
+.subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.sub { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.sub:hover, .sub[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.sub .n { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.sub b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sub .bar { height: 6px; border-radius: 3px; background: var(--zone); overflow: hidden; }
+.sub .bar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.filters input[type=search] { flex: 1 1 240px; min-width: 0; font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.seg button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--muted); padding: 7px 11px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.filters select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.count { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+
+/* BOM table */
+.tbl { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.tbl th { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.tbl td.amt, .tbl th.amt { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl td .spec { color: var(--muted); font-size: 12px; }
+.tbl td .nt { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.tbl tr.grp td { background: var(--zone); font-weight: 600; font-size: 12.5px; letter-spacing: 0.03em; }
+.tbl tr.grp td.amt { font-family: var(--mono); }
+.tbl tr.tot td { font-weight: 800; font-size: 15px; border-bottom: 0; }
+.tbl tr.opt td:not(.amt) { color: var(--muted); }
+.bpill { display: inline-block; font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.bpill.ordered { color: var(--ok); background: var(--ok-bg); }
+.bpill.recommended { color: var(--data); background: color-mix(in srgb, var(--data) 12%, var(--panel)); }
+.bpill.optional { color: var(--none); background: var(--none-bg); }
+.bpill.listing { color: var(--due); background: var(--due-bg); }
+.buy { white-space: nowrap; }
+.empty { padding: 18px; color: var(--muted); }
+@media (max-width: 760px) {
+  .tbl thead { display: none; }
+  .tbl table, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl tr { border-bottom: 1px solid var(--line); padding: 8px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .tbl td { border: 0; padding: 0; }
+  .tbl td.c-item { grid-column: 1 / -1; }
+  .tbl td.c-qty::before { content: "qty "; color: var(--muted); }
+  .tbl td.c-unit { display: none; }
+  .tbl td.c-total { grid-row: 1; grid-column: 2; font-weight: 600; }
+  .tbl td.c-item { grid-row: 1; grid-column: 1; }
+  .tbl td.amt { text-align: left; }
+  .tbl tr.grp, .tbl tr.tot { display: grid; grid-template-columns: 1fr auto; }
+  .tbl tr.grp td.amt, .tbl tr.tot td.amt { text-align: right; }
+}
+
+/* where to buy */
+.stores { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.store { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0; align-content: start; }
+.store h3 { margin: 0; font-size: 16px; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.store h3 small { font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 400; }
+.store p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.store ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.pnote { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.pnote h2 { font-size: 14px; margin: 0 0 8px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.pnote ul { margin: 0; padding-left: 18px; line-height: 1.55; font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="pp-wrap">
+  <h1>Parts</h1>
+  <p class="pp-lede">Everything that goes into one robot, where it sits, what it costs in India and where to buy it. Prices come from the builder's own orders on Robu, Amazon.in and OnlyScrews; a few are shop listings, marked as such. This is the most affordable way to build the design as it is: the notes say where V1 used something dearer.</p>
+
+  <div class="summary">
+    <div class="sum"><b class="ok" data-var="cost_inr">~₹10,400</b><span>one robot, most affordable route</span></div>
+    <div class="sum"><b class="was">₹15,700</b><span>what V1 cost as built</span></div>
+    <div class="sum"><b id="nlines">–</b><span>lines in the bill</span></div>
+    <div class="sum pnote">Tools and the 3D printer aren't counted. Filament and paint are for one colour of PLA+, primed and sprayed (the most affordable colour route).</div>
+  </div>
+
+  <section class="block" id="map">
+    <h2>Where each part lives</h2>
+    <p>Lines show what plugs into what; the chips on each line are the cable that does it. Hover or tap a part to see only its connections. The green tag is what that part costs.</p>
+    <div class="legend">
+      <span><i style="background:var(--power)"></i>5 V power (wall adapter)</span>
+      <span><i style="background:var(--data)"></i>USB from the laptop</span>
+      <span><i style="background:var(--audio)"></i>Sound</span>
+      <span><i style="background:var(--servo)"></i>Servo plugs and signals</span>
+    </div>
+    <div class="scroller"><div class="canvas" id="canvas">
+      <div class="zone" style="top:10px;height:420px"><b>Head</b><small>on the floor tray and the panel behind the eyes</small></div>
+      <div class="zone" style="top:450px;height:420px"><b>Body</b><small>electronics bay on the servo deck</small></div>
+      <div class="zone" style="top:890px;height:375px"><b>Foot</b><small>back panel: two sockets and the switch</small></div>
+      <div class="outside"><b>Outside</b></div>
+      <svg class="wires" id="wires"></svg>
+    </div></div>
+    <p class="hint">The map is wide: scroll it sideways on a phone.</p>
+  </section>
+
+  <section class="block" id="bom">
+    <h2>Bill of materials</h2>
+    <p>Loaded from <a href="../../1-parts/bom.csv">1-parts/bom.csv</a>. <span class="bpill ordered">ordered</span> bought for V1 and still the choice; <span class="bpill recommended">recommended</span> the more affordable option bought since; <span class="bpill optional">optional</span> not in the total; <span class="bpill listing">listing</span> price from a shop's page, not an order. Tap a section to filter.</p>
+    <div class="subs" id="subs"></div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search parts, shops, notes" aria-label="Search the bill of materials">
+      <div class="seg" role="group" aria-label="Which lines">
+        <button type="button" data-scope="total" aria-pressed="true">In the total</button>
+        <button type="button" data-scope="optional" aria-pressed="false">Optional and tools</button>
+        <button type="button" data-scope="all" aria-pressed="false">All</button>
+      </div>
+      <select id="store" aria-label="Shop"><option value="">Every shop</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Item</th><th class="amt">Qty</th><th class="amt">Each ₹</th><th class="amt">₹</th><th>Shop</th><th>Status</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="empty">Loading the bill of materials…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="block" id="buy">
+    <h2>Where to buy</h2>
+    <p>The shops in the bill, what each one supplies and how much of the total it is. Robu and OnlyScrews are most affordable in one cart each; the rest is Amazon.in and local shops.</p>
+    <div class="stores" id="stores"></div>
+  </section>
+
+  <div class="notes">
+    <div class="pnote"><h2>Where the money went down</h2><ul>
+      <li><b>Screws:</b> OnlyScrews by the piece, ₹352 with GST and shipping, instead of ~₹1,880 of EasyMech sets from Robu.</li>
+      <li><b>Threaded rod:</b> 1 m from a hardware shop (~₹50) instead of a ₹1,272 pack of rods.</li>
+      <li><b>Sound card:</b> a ₹267 USB card does what V1's ₹1,108 UGREEN does.</li>
+      <li><b>Filament and paint:</b> one ₹780 spool, primer and one can.</li>
+    </ul></div>
+    <div class="pnote"><h2>Before you order</h2><ul>
+      <li>The USB hub's listing shows a PH2.0 plug, but the board that arrives has a USB-C input: feed it from a cut USB-A to C <b>data</b> cable.</li>
+      <li>One 1 kg spool is tight (~870 g of PLA+). Buy a second if a big print fails.</li>
+      <li>The 5 V 5 A adapter works; 6 A or more is safer.</li>
+    </ul></div>
+  </div>
+</div>
+
+<script>
+const IMG_DIR = 'img/parts/';
+const ICON = {
+  pam: '<svg viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="40" rx="2" fill="#1f7a3a"/><rect x="24" y="26" width="16" height="10" fill="#111"/><g fill="#d9d9d9"><circle cx="15" cy="18" r="2"/><circle cx="15" cy="26" r="2"/><circle cx="15" cy="34" r="2"/><circle cx="15" cy="42" r="2"/><circle cx="49" cy="18" r="2"/><circle cx="49" cy="26" r="2"/><circle cx="49" cy="34" r="2"/><circle cx="49" cy="42" r="2"/></g><text x="32" y="48" font-size="6" fill="#fff" text-anchor="middle" font-family="monospace">PAM8403</text></svg>',
+  laptop: '<svg viewBox="0 0 64 64"><rect x="12" y="14" width="40" height="27" rx="2" fill="#2b3642"/><rect x="15" y="17" width="34" height="21" fill="#7fb0ff"/><path d="M6 44h52l-4 6H10z" fill="#55626f"/></svg>',
+  adapter: '<svg viewBox="0 0 64 64"><rect x="6" y="20" width="26" height="22" rx="3" fill="#2b3642"/><rect x="0" y="27" width="7" height="3" fill="#9aa5b1"/><rect x="0" y="33" width="7" height="3" fill="#9aa5b1"/><path d="M32 31c10 0 10 14 20 14" stroke="#2b3642" stroke-width="3" fill="none"/><rect x="51" y="41" width="10" height="8" rx="1" fill="#2b3642"/><text x="19" y="34" font-size="7" fill="#fff" text-anchor="middle" font-family="monospace">5V 5A</text></svg>',
+};
+// x, y on the 1420 x 1275 canvas; pics: photo files in img/parts/ or an @icon; cost as shown on the tag
+const PARTS = [
+  {id:'camera', x:220, y:40, pics:['camera_ov4689.jpg'], name:'Waveshare OV4689 camera', role:'The eye. A 90° USB-C to USB-A lead runs to the hub.', src:'Robu', cost:'₹2,449'},
+  {id:'hub', x:220, y:240, pics:['hub.jpg'], name:'USB 2.0 hub, 4 ports', role:'Head floor tray. Its USB-C input takes the cut data cable from the foot.', src:'Robu', cost:'₹465'},
+  {id:'mic', x:520, y:40, pics:['mic.jpg'], name:'Humble lapel mic', role:'Clipped inside the head. Its 4-pole plug swapped for a 3-pole one.', src:'Amazon', cost:'₹258'},
+  {id:'sound', x:520, y:240, pics:['soundcard.jpg'], name:'USB sound card', role:'Mic jack: the lapel mic. Headphone jack: the AUX cable to the amplifier.', src:'Amazon', cost:'₹267'},
+  {id:'amp', x:760, y:240, pics:['@pam'], name:'PAM8403 amplifier', role:'No jack: the AUX cable\'s cut end solders to its L, GND, R input pads.', src:'Amazon', cost:'₹132 / 3'},
+  {id:'antenna', x:1090, y:140, pics:['servo.jpg'], name:'MG90S × 2, antennas', role:'In the antenna holders on the back of the head.', src:'Robu', cost:'₹252'},
+  {id:'rp', x:330, y:520, pics:['rp2040.jpg'], name:'RP2040-Zero', role:'Servo brain. Runs from its own USB.', src:'Robu', cost:'₹281'},
+  {id:'speaker', x:760, y:680, pics:['speaker.jpg'], name:'2" 4 Ω speaker, 5 W', role:'In the speaker tray over the bay.', src:'Amazon', cost:'₹131'},
+  {id:'part', x:930, y:520, pics:['perfboard.jpg','header.jpg','kf301.jpg'], wide:true, name:'Header card', role:'Perfboard strip + three 1×9 header strips + KF301 terminal. Rows: S signal, V +5 V, G ground.', src:'Robu', cost:'₹66'},
+  {id:'servos', x:1240, y:520, pics:['servo.jpg'], name:'MG90S × 6, neck', role:'Move the head through the six rods.', src:'Robu', cost:'₹756'},
+  {id:'usbc', x:220, y:930, pics:['usbc.jpg'], name:'USB-C socket board', role:'Laptop plugs in here. Its 5.1 kΩ CC resistors make the laptop turn 5 V on.', src:'Robu', cost:'₹99'},
+  {id:'jack', x:620, y:930, pics:['dcjack.jpg'], name:'DC jack 5.5×2.1', role:'Adapter plugs in here.', src:'Robu', cost:'₹29 / 5'},
+  {id:'switch', x:860, y:930, pics:['switch.jpg'], name:'KCD11 rocker switch', role:'Cuts all servo and speaker power.', src:'Robu', cost:'₹69 / 10'},
+  {id:'yaw', x:1180, y:930, pics:['servo.jpg'], name:'MG90S, body turn', role:'Turns the body on the bearing.', src:'Robu', cost:'₹126'},
+  {id:'laptop', x:20, y:920, pics:['@laptop'], name:'Your laptop', role:'Runs the software.', src:'yours'},
+  {id:'adapter', x:20, y:1080, pics:['@adapter'], name:'5 V 5 A adapter', role:'Wall power for the servos and the amp.', src:'Amazon', cost:'₹649'},
+];
+// from [id, side, offset 0..1], to [id, side, offset], colour, cable chip
+const LINKS = [
+  ['laptop','r',.5, 'usbc','l',.35, 'data', {t:'USB-C to C cable (owned)'}],
+  ['usbc','t',.3, 'hub','b',.3, 'data', {t:'A-to-C data cable, cut, up the neck', img:'ugreen.jpg', at:.45}],
+  ['hub','t',.5, 'camera','b',.5, 'data', {t:'90° A to C, 50 cm', at:.5}],
+  ['hub','r',.4, 'sound','l',.4, 'data', {t:'plugs straight in', at:.5}],
+  ['hub','b',.75, 'rp','t',.4, 'data', {t:'USB, back down the neck', at:.55}],
+  ['mic','b',.5, 'sound','t',.5, 'audio', {t:'3-pole plug → mic jack', at:.5}],
+  ['sound','r',.5, 'amp','l',.5, 'audio', {t:'AUX', img:'aux.jpg', at:.5}],
+  ['amp','b',.5, 'speaker','t',.5, 'audio', {t:'L+ / L− pads, 2 wires down the neck', at:.4}],
+  ['adapter','r',.3, 'jack','b',.5, 'power', {t:'5 V plug', at:.5}],
+  ['jack','r',.5, 'switch','l',.5, 'power', {t:'18 AWG', img:'wire.jpg', at:.5}],
+  ['switch','t',.5, 'part','b',.35, 'power', {t:'18 AWG red/black, up the bearing → terminal', img:'wire.jpg', at:.5}],
+  ['part','t',.2, 'amp','r',.75, 'power', {t:'thin +5 V / GND pair up', img:'jumpers.jpg', at:.5}],
+  ['rp','r',.5, 'part','l',.5, 'servo', {t:'jumper wires: GP0–8 + GND', img:'jumpers.jpg', at:.5}],
+  ['part','r',.5, 'servos','l',.5, 'servo', {t:'plug on', at:.5}],
+  ['part','t',.75, 'antenna','b',.5, 'servo', {t:'45 cm extensions ×2', img:'extension.jpg', at:.5}],
+  ['part','b',.8, 'yaw','t',.4, 'servo', {t:'its signal up to the S row', at:.5}],
+];
+
+const canvas = document.getElementById('canvas'), svg = document.getElementById('wires');
+const box = {};
+for (const p of PARTS) {
+  const el = document.createElement('div');
+  el.className = 'part' + (p.wide ? ' wide' : '');
+  el.tabIndex = 0; el.dataset.id = p.id;
+  el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  const pics = p.pics.map(k => k[0] === '@' ? ICON[k.slice(1)] : `<img alt="" loading="lazy" src="${IMG_DIR + k}">`).join('');
+  el.innerHTML = (p.cost ? `<span class="price">${p.cost}</span>` : '') + `<span class="tag">${p.src}</span><div class="pics">${pics}</div><div><h3>${p.name}</h3><p>${p.role}</p></div>`;
+  canvas.appendChild(el);
+  box[p.id] = {x: p.x, y: p.y, w: p.wide ? 230 : 150, h: 170, el};
+}
+const COLOR = {power:'var(--power)', data:'var(--data)', audio:'var(--audio)', servo:'var(--servo)'};
+const DIR = {l:[-1,0], r:[1,0], t:[0,-1], b:[0,1]};
+function anchor(id, side, f) {
+  const b = box[id];
+  if (side === 'l') return [b.x, b.y + b.h * f];
+  if (side === 'r') return [b.x + b.w, b.y + b.h * f];
+  if (side === 't') return [b.x + b.w * f, b.y];
+  return [b.x + b.w * f, b.y + b.h];
+}
+function bez(t, a, b, c, d) { const u = 1 - t; return u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d; }
+const drawn = [];
+for (const [a, as, af, b, bs, bf, kind, chip] of LINKS) {
+  const p0 = anchor(a, as, af), p3 = anchor(b, bs, bf);
+  const k = Math.max(40, Math.hypot(p3[0]-p0[0], p3[1]-p0[1]) * 0.35);
+  const p1 = [p0[0] + DIR[as][0]*k, p0[1] + DIR[as][1]*k], p2 = [p3[0] + DIR[bs][0]*k, p3[1] + DIR[bs][1]*k];
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', `M${p0} C${p1} ${p2} ${p3}`);
+  path.style.stroke = COLOR[kind];
+  svg.appendChild(path);
+  const t = chip.at ?? .5;
+  const c = document.createElement('div');
+  c.className = 'chip' + (chip.img ? '' : ' noimg');
+  c.style.color = COLOR[kind];
+  c.style.left = bez(t, p0[0], p1[0], p2[0], p3[0]) + 'px';
+  c.style.top = bez(t, p0[1], p1[1], p2[1], p3[1]) + 'px';
+  c.innerHTML = (chip.img ? `<img alt="" loading="lazy" src="${IMG_DIR + chip.img}">` : '') + `<span>${chip.t}</span>`;
+  canvas.appendChild(c);
+  drawn.push({a, b, path, chip: c});
+}
+function focus(id) {
+  for (const d of drawn) { const on = !id || d.a === id || d.b === id; d.path.classList.toggle('dim', !on); d.chip.classList.toggle('dim', !on); }
+  const linked = new Set([id]); drawn.forEach(d => { if (d.a === id) linked.add(d.b); if (d.b === id) linked.add(d.a); });
+  for (const k in box) box[k].el.classList.toggle('dim', !!id && !linked.has(k));
+}
+for (const k in box) {
+  const el = box[k].el;
+  el.addEventListener('mouseenter', () => focus(k)); el.addEventListener('mouseleave', () => focus(null));
+  el.addEventListener('focus', () => focus(k)); el.addEventListener('blur', () => focus(null));
+}
+
+// ---------- bill of materials, from 1-parts/bom.csv ----------
+const CSV_URL = '../../1-parts/bom.csv';
+const STORE_SITES = {
+  'Robu': 'https://robu.in', 'Amazon': 'https://www.amazon.in', 'OnlyScrews': 'https://onlyscrews.in',
+};
+const inr = (v, dp) => '₹' + Number(v).toLocaleString('en-IN', {minimumFractionDigits: dp || 0, maximumFractionDigits: dp ?? 2});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i+1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i+1] === '\n') i++;
+      row.push(f); f = ''; if (row.some(x => x !== '')) rows.push(row); row = [];
+    } else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  const head = rows.shift();
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+
+const state = {scope: 'total', q: '', store: '', section: ''};
+let ITEMS = [], SECTIONS = [];
+const counted = r => r.status !== 'optional';
+const isListing = r => /price from listing/i.test(r.notes);
+
+function render() {
+  const q = state.q.trim().toLowerCase();
+  const show = ITEMS.filter(r =>
+    (state.scope === 'all' || (state.scope === 'total' ? counted(r) : !counted(r))) &&
+    (!state.store || r.store === state.store) &&
+    (!state.section || r.section === state.section) &&
+    (!q || [r.item, r.spec, r.store, r.notes, r.section].join(' ').toLowerCase().includes(q)));
+  const out = [];
+  let shownTotal = 0;
+  for (const s of SECTIONS) {
+    const rs = show.filter(r => r.section === s);
+    if (!rs.length) continue;
+    const sub = rs.filter(counted).reduce((a, r) => a + r.total, 0);
+    out.push(`<tr class="grp"><td colspan="3">${esc(s)}</td><td class="amt">${sub ? inr(Math.round(sub)) : ''}</td><td colspan="2"></td></tr>`);
+    for (const r of rs) {
+      shownTotal += counted(r) ? r.total : 0;
+      const link = r.link ? ` <a class="buy" href="${esc(r.link)}" target="_blank" rel="noopener">buy ↗</a>` : '';
+      out.push(`<tr class="${counted(r) ? '' : 'opt'}">` +
+        `<td class="c-item"><b>${esc(r.item)}</b>${r.spec ? `<div class="spec">${esc(r.spec)}</div>` : ''}${r.notes ? `<div class="nt">${esc(r.notes)}</div>` : ''}</td>` +
+        `<td class="amt c-qty">${esc(r.qty)}</td>` +
+        `<td class="amt c-unit">${r.unit ? inr(r.unit) : '–'}</td>` +
+        `<td class="amt c-total">${r.total ? inr(r.total, r.total % 1 ? 2 : 0) : '–'}</td>` +
+        `<td class="c-store">${esc(r.store)}${link}</td>` +
+        `<td class="c-status"><span class="bpill ${esc(r.status)}">${esc(r.status)}</span>${isListing(r) ? ' <span class="bpill listing">listing</span>' : ''}</td></tr>`);
+    }
+  }
+  if (!out.length) out.push('<tr><td colspan="6" class="empty">Nothing matches.</td></tr>');
+  else if (shownTotal) out.push(`<tr class="tot"><td colspan="3">${state.scope === 'total' && !q && !state.store && !state.section ? 'Robot total' : 'Total of the lines shown'}</td><td class="amt">${inr(Math.round(shownTotal))}</td><td colspan="2"></td></tr>`);
+  document.getElementById('rows').innerHTML = out.join('');
+  document.getElementById('count').textContent = `${show.length} of ${ITEMS.length} lines`;
+  document.querySelectorAll('.sub').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.section === state.section)));
+}
+
+function build(items) {
+  ITEMS = items.map(r => ({...r, qty: r.qty, unit: parseFloat(r.unit_inr) || 0, total: parseFloat(r.total_inr) || 0}));
+  SECTIONS = [...new Set(ITEMS.map(r => r.section))];
+  const grand = ITEMS.filter(counted).reduce((a, r) => a + r.total, 0);
+  document.getElementById('nlines').textContent = ITEMS.filter(counted).length;
+
+  // section subtotals (counted lines only)
+  const subs = SECTIONS.map(s => [s, ITEMS.filter(r => r.section === s && counted(r)).reduce((a, r) => a + r.total, 0)]).filter(x => x[1] > 0);
+  const max = Math.max(...subs.map(x => x[1]));
+  document.getElementById('subs').innerHTML = subs.map(([s, v]) =>
+    `<button type="button" class="sub" data-section="${esc(s)}" aria-pressed="false"><span class="n">${esc(s)}</span><b>${inr(Math.round(v))}</b><span class="bar"><i style="width:${(v / max * 100).toFixed(1)}%"></i></span></button>`).join('') +
+    `<div class="sub" style="cursor:default"><span class="n">Robot total</span><b>${inr(Math.round(grand))}</b><span class="bar"><i style="width:100%;background:var(--ink)"></i></span></div>`;
+  document.getElementById('subs').addEventListener('click', e => {
+    const b = e.target.closest('button.sub'); if (!b) return;
+    state.section = state.section === b.dataset.section ? '' : b.dataset.section;
+    if (state.section && !ITEMS.some(r => r.section === state.section && (state.scope === 'all' || (state.scope === 'total') === counted(r)))) setScope('all');
+    render();
+  });
+
+  // shop filter
+  const stores = [...new Set(ITEMS.map(r => r.store))].sort();
+  document.getElementById('store').insertAdjacentHTML('beforeend', stores.map(s => `<option>${esc(s)}</option>`).join(''));
+
+  // where to buy
+  const byStore = {};
+  for (const r of ITEMS.filter(counted)) (byStore[r.store] ??= []).push(r);
+  const order = Object.entries(byStore).map(([s, rs]) => [s, rs, rs.reduce((a, r) => a + r.total, 0)]).sort((a, b) => b[2] - a[2]);
+  document.getElementById('stores').innerHTML = order.map(([s, rs, v]) => {
+    const site = STORE_SITES[s];
+    const head = site ? `<a href="${site}" target="_blank" rel="noopener">${esc(s)}</a>` : esc(s);
+    const items = rs.map(r => `<li>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.item)}</a>` : esc(r.item)}</li>`).join('');
+    const share = grand ? Math.round(v / grand * 100) : 0;
+    return `<div class="store"><h3>${head}<small>${inr(Math.round(v))} · ${share}%</small></h3><p>${rs.length} line${rs.length > 1 ? 's' : ''}</p><ul>${items}</ul></div>`;
+  }).join('');
+  render();
+}
+
+function setScope(s) {
+  state.scope = s;
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scope === s)));
+}
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setScope(b.dataset.scope); render(); });
+document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; if (state.q && state.scope !== 'all') setScope('all'); render(); });
+document.getElementById('store').addEventListener('change', e => { state.store = e.target.value; render(); });
+
+fetch(CSV_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => build(parseCSV(t)))
+  .catch(() => {
+    document.getElementById('rows').innerHTML = `<tr><td colspan="6" class="empty">Couldn't load <a href="${CSV_URL}">bom.csv</a>. Serve the repository over HTTP (for example <code>python3 -m http.server</code> at its root) and open this page from there.</td></tr>`;
+  });
+</script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

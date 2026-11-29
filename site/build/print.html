@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reachy Mini Print Map</title>
+<meta name="description" content="Printing the low-cost Indian Reachy Mini rebuild: the test plate, slicer settings, every plate and part on the robot and on the bed, two ways to colour it, and how the prints got there.">
+<!-- The shared sheet first, so this page's own tokens (the print map's workbench look) win. -->
+<link rel="stylesheet" href="../../site/assets/site.css">
+<script src="../assets/site.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a workbench. The test plate and settings first, then two viewports side by side (on the robot / on the bed),
+   the plate queue and the parts bin, then colour (two routes and a turntable), then how the prints got here. */
+:root {
+  --bg: #eef0ee; --panel: #fafbfa; --ink: #1d2422; --muted: #5d6865; --line: #d3d9d6;
+  --accent: #2f5fd0; --ours: #237a5a; --mod: #b07510; --orig: #6a45b8; --bought: #8e9894;
+  --ours-bg: #dff0e8; --mod-bg: #f6ead2; --orig-bg: #ebe4f7; --warn: #b8452f; --warn-bg: #f6e0da;
+  --stage: #dfe3e1;
+  --f-display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151a19; --panel: #1c2321; --ink: #e5ebe8; --muted: #9aa6a2; --line: #2e3835;
+  --accent: #7ea2ff; --ours: #4fc497; --mod: #e3a840; --orig: #b49cf2; --bought: #6c7774;
+  --ours-bg: #1b3329; --mod-bg: #392c14; --orig-bg: #2a2140; --warn: #ef7a62; --warn-bg: #3d211b; --stage: #222a28; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #151a19; --panel: #1c2321; --ink: #e5ebe8; --muted: #9aa6a2; --line: #2e3835;
+  --accent: #7ea2ff; --ours: #4fc497; --mod: #e3a840; --orig: #b49cf2; --bought: #6c7774;
+  --ours-bg: #1b3329; --mod-bg: #392c14; --orig-bg: #2a2140; --warn: #ef7a62; --warn-bg: #3d211b; --stage: #222a28; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5 }
+img { max-width: 100% }
+a { color: var(--accent) }
+.page { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px }
+.pwrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 36px }
+h1, h2, h3, h4 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15 }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.01em }
+h2 { font-size: 24px; font-weight: 700 }
+h3 { font-size: 17px; font-weight: 700 }
+p { margin: 0 }
+.plede { color: var(--muted); max-width: 70ch; margin-top: 8px }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+code { font-family: var(--f-mono); font-size: 0.88em; overflow-wrap: anywhere }
+.peyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.tally { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px }
+.tally span, .tally a { font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none }
+.tally a:hover { border-color: var(--accent) }
+.tally b { font-family: var(--f-mono) }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px }
+.d-ours { background: var(--ours) } .d-mod { background: var(--mod) } .d-orig { background: var(--orig) } .d-bought { background: var(--bought) }
+
+.sec { display: grid; gap: 14px; min-width: 0 }
+.sec > header { display: grid; gap: 4px }
+.sec > header p { color: var(--muted); font-size: 14px; max-width: 80ch }
+
+.start { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start;
+  background: var(--ours-bg); border-radius: 10px; padding: 16px 18px }
+@media (max-width: 820px) { .start { grid-template-columns: minmax(0, 1fr) } }
+.start h2 { font-size: 20px }
+.start .body { display: grid; gap: 8px }
+.start b.ok { color: var(--ours) }
+
+.photo-slot { margin: 0; padding: 10px 12px; border: 1.5px dashed var(--line); border-radius: 8px; font-size: 13px; line-height: 1.45; color: var(--muted) }
+.photo-slot b { font: 600 11px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-right: 4px }
+.realpics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: start }
+figure.real { margin: 0; display: grid; gap: 4px; max-width: 380px }
+figure.real a { display: block }
+figure.real img, figure.real video { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); background: var(--stage) }
+figure.real figcaption { font-size: 13px; color: var(--muted) }
+
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+@media (max-width: 820px) { .views { grid-template-columns: 1fr } }
+.view { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0 }
+.view header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap }
+.stage { position: relative; aspect-ratio: 4 / 3.2; max-width: 100%; background: var(--stage) }
+.stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none }
+.stage .msg { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 10px; color: var(--muted); font-size: 13px; text-align: center; padding: 16px }
+.stage .msg[hidden] { display: none }
+.view footer { padding: 10px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); min-height: 44px }
+.view footer b { color: var(--ink) }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+button { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer }
+button:hover { border-color: var(--accent) }
+button:focus-visible, .pcard:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel) }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted) }
+
+.tablebox { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px }
+table { border-collapse: collapse; width: 100%; font-size: 14px }
+table.wide { min-width: 680px }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-family: var(--f-display); font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase }
+tr:last-child td { border-bottom: 0 }
+td.n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap }
+td .show { margin-top: 4px }
+.pnote { font-size: 14px; color: var(--muted); max-width: 80ch }
+.sw-c { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15) }
+
+.group { display: grid; gap: 12px }
+.group > header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap }
+.group > header p { color: var(--muted); font-size: 14px }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px }
+.pcard { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 12px 14px; cursor: pointer; display: grid; gap: 6px; text-align: left; min-width: 0 }
+.pcard:hover { border-color: var(--c) }
+.pcard.sel { box-shadow: 0 0 0 2px var(--accent) }
+.pcard[data-k="ours"] { --c: var(--ours); --wbg: var(--ours-bg) } .pcard[data-k="mod"] { --c: var(--mod); --wbg: var(--mod-bg) } .pcard[data-k="orig"] { --c: var(--orig); --wbg: var(--orig-bg) }
+.pcard .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline }
+.pcard .qty { font-family: var(--f-mono); font-size: 13px; color: var(--muted); white-space: nowrap }
+.pcard .file { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere }
+.pcard .cue { font-size: 14px }
+.pcard dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 2px 0 0; font-size: 12.5px }
+.pcard dt { color: var(--muted) } .pcard dd { margin: 0; min-width: 0 }
+.pcard .why { font-size: 13px; padding: 6px 8px; border-radius: 6px; background: var(--wbg) }
+.pcard .plate { font-family: var(--f-mono); font-size: 12px; color: var(--muted) }
+
+/* Colour: the two routes, then the turntable. */
+.routes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+@media (max-width: 820px) { .routes { grid-template-columns: 1fr } }
+.route { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start }
+.route ol, .route ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px }
+.route .tag { justify-self: start; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ours-bg); color: var(--ours) }
+.route .lesson { font-size: 14px; padding: 8px 10px; border-radius: 6px; background: var(--warn-bg) }
+.route .lesson b { color: var(--warn) }
+
+.bench { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start }
+@media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr) } }
+.turntable { position: relative; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 10px; overflow: hidden; background: #dfe4ea; transition: background .5s ease }
+@media (max-width: 860px) { .turntable { aspect-ratio: 1 / 1 } }
+.turntable canvas { display: block; width: 100%; height: 100%; touch-action: none }
+.turntable .hint { position: absolute; left: 12px; bottom: 10px; font-family: var(--f-mono); font-size: 11px; padding: 5px 8px; border-radius: 4px; background: rgba(255,255,255,.75); color: #16202b }
+.turntable .spin { position: absolute; right: 12px; bottom: 10px; padding: 6px 10px; border: 1px solid rgba(0,0,0,.15); background: rgba(255,255,255,.85); color: #16202b }
+.turntable .loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-mono); font-size: 13px; color: #44505d; text-align: center; padding: 16px }
+.turntable .loading[hidden] { display: none }
+.sheet { display: grid; gap: 16px; min-width: 0 }
+.sets { display: flex; gap: 6px; flex-wrap: wrap }
+.sheet .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted) }
+.sheet h3 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700 }
+.sheet-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
+.roles { display: grid; border-top: 1px solid var(--line) }
+.role { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: center; padding-block: 7px; border-bottom: 1px solid var(--line) }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); box-shadow: inset -4px -6px 10px rgba(0,0,0,.18), inset 3px 4px 8px rgba(255,255,255,.35) }
+.sw.sm { width: 16px; height: 16px }
+.role b { display: block; font-size: 14px }
+.role span.w { color: var(--muted); font-size: 13px }
+.shop { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px }
+.shop .line { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-variant-numeric: tabular-nums }
+.shop .g { color: var(--muted); font-size: 13px }
+.shop .pr { font-family: var(--f-mono); font-size: 13px; text-align: right; white-space: nowrap }
+.shop .tot { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 700 }
+.shop .src { color: var(--muted); font-size: 12px }
+.chipgroups { display: grid; gap: 12px }
+.chipgroups h4 { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 5px; border-radius: 999px; background: var(--panel) }
+.chip[aria-pressed="true"] { background: var(--panel); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.chip i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; flex: none }
+
+/* How we got here */
+.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 2px solid var(--line); margin-left: 6px }
+.history > li { position: relative; padding: 0 0 22px 22px; display: grid; gap: 8px; min-width: 0 }
+.history > li::before { content: ""; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--ours) }
+.history .when { font-family: var(--f-mono); font-size: 12px; color: var(--muted) }
+.history p { max-width: 75ch }
+.history figure { margin: 0; display: grid; gap: 4px; max-width: 760px }
+.history figure img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: #eef2f7 }
+.history figcaption { font-size: 13px; color: var(--muted) }
+.history figure.real { max-width: 380px }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 760px }
+footer.foot { color: var(--muted); font-size: 13px; max-width: 90ch; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 8px }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="pwrap">
+
+  <section>
+    <div class="peyebrow">Build · 2 of 5 · print</div>
+    <h1>Reachy Mini print map</h1>
+    <p class="plede">Every printed part, where it sits on the robot and how it lies on the bed. V1 was printed on a Creality Ender 3 V2 Neo (220 × 220 × 250 mm, 0.4 mm nozzle) in Cura, all in grey PLA+, about 0.9 kg. Any printer with a 220 × 220 mm bed works. Pick a part below to light it up on the robot and see it on the bed.</p>
+    <div class="tally">
+      <span><i class="dot d-ours"></i><b>17</b> parts designed for this build</span>
+      <span><i class="dot d-mod"></i><b>3</b> of Pollen's shells, repaired</span>
+      <span><i class="dot d-orig"></i><b>7</b> of Pollen's, as they are</span>
+      <span><b>14</b> plates in grey, <b>11</b> in colour</span>
+      <a href="../../2-print/README.md">2-print/README.md</a>
+      <a href="../../2-print/PRINTING.md">PRINTING.md: every orientation, with reasons</a>
+    </div>
+  </section>
+
+  <section class="start" aria-labelledby="h-start">
+    <div class="body">
+      <h2 id="h-start">Start here: the test plate</h2>
+      <p>Print <a href="../../2-print/test_plate/plate0_test_plate.stl"><code>plate0_test_plate.stl</code></a> first: three plate spacers, two antenna interfaces, the base cap and the yaw coupler, about 2 h and 18 g.</p>
+      <p><b class="ok">The check:</b> a stock MG90S horn must press into the antenna interfaces and the yaw coupler's recess (0.25 mm clearance). Too tight means less flow or more elephant's-foot compensation; too loose, the reverse. Fix your printer before anything else. If holes come out undersize, check flow and e-steps first. Don't scale the parts.</p>
+      <p>On V1 the horn fitted first time, and a real MG90S fitted plate 6's servo cradles and the antenna holders.</p>
+    </div>
+    <p class="photo-slot" data-photo-slot="The printed test plate (plate 0) with a stock MG90S horn pressed into the yaw coupler's recess."><b>Photo coming:</b> the printed test plate, a stock MG90S horn pressed into the yaw coupler's recess.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-settings">
+    <header><h2 id="h-settings">Settings</h2><p>PLA+, as V1 was printed. The load parts (Stewart plate, crank arms) get 6 walls and 50 % infill.</p></header>
+    <div class="tablebox"><table>
+      <tbody>
+        <tr><th scope="row">Layer / walls</th><td>0.2 mm / 4 walls (6 for the Stewart plate and crank arms)</td></tr>
+        <tr><th scope="row">Top / bottom</th><td>5 / 5</td></tr>
+        <tr><th scope="row">Infill</th><td>30 % gyroid (50 % for the load parts)</td></tr>
+        <tr><th scope="row">Nozzle / bed</th><td>210–220 °C / 60 °C</td></tr>
+        <tr><th scope="row">Initial layer horizontal expansion</th><td>−0.15 mm (elephant's foot): the yaw coupler's horn pocket opens on the bed</td></tr>
+        <tr><th scope="row">Hole / XY compensation</th><td>off: the screws cut their own threads</td></tr>
+        <tr><th scope="row">Z seam</th><td>back</td></tr>
+        <tr><th scope="row">Print thin walls</th><td>on (Pollen's shells have 0.45–1.0 mm ribs)</td></tr>
+        <tr><th scope="row">Supports</th><td><b>Normal supports, placement "Everywhere"</b>, overhang 55°, unless the plate says otherwise. Tree supports "touching build plate" left overhangs over the part unsupported.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pnote">PETG (plates 11, 12, C6, C7): 235–245 °C nozzle, 70–80 °C bed, fan 30–50 %, 40–50 mm/s, glue stick on the PEI as a release, no brim. TPU (plate 13): no brim, about 20 minutes. All of it in <a href="../../2-print/PRINTING.md">PRINTING.md</a>.</p>
+  </section>
+
+  <section class="views" aria-label="3D views">
+    <div class="view">
+      <header><h3>On the robot</h3>
+        <div class="btns"><button id="b-kind" type="button" aria-pressed="true">Colour by source</button><button id="b-ghost" type="button" aria-pressed="false">Hide shells</button></div>
+      </header>
+      <div class="stage" id="robot"><div class="msg" id="robot-msg"><span>The whole robot in 3D (about 15 MB).</span><button type="button" id="robot-load">Load the robot</button></div></div>
+      <footer>
+        <div class="legend"><span><i class="dot d-ours"></i>Designed for this build</span><span><i class="dot d-mod"></i>Pollen's, repaired</span><span><i class="dot d-orig"></i>Pollen's, as is</span><span><i class="dot d-bought"></i>Bought, not printed</span></div>
+      </footer>
+    </div>
+    <div class="view">
+      <header><h3>On the bed</h3>
+        <div class="btns" id="plate-btns"></div>
+      </header>
+      <div class="stage" id="bed"><div class="msg" id="bed-msg">Loading…</div></div>
+      <footer id="bed-foot"></footer>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-plates">
+    <header><h2 id="h-plates">The plates, in grey</h2><p>Each file is one 220 × 220 bed, parts already turned and spaced, in <code>2-print/plates/grey/</code>. Open it in the slicer, add supports and brims as the notes say ("Split to objects" to move a piece). Hours and grams are estimates at 0.2 mm, 4 walls, 30 % gyroid.</p></header>
+    <div class="tablebox"><table class="wide">
+      <thead><tr><th>Plate</th><th>What goes on it</th><th>Hours</th><th>Grams</th><th>Notes</th></tr></thead>
+      <tbody id="plates"></tbody>
+    </table></div>
+    <p class="pnote">Plus, from <code>parts/ours/</code>: the two eye spacer rings (black, behind the watch-glass eyes) and two printed antenna whips. <code>_x6</code> in a file name means print six. Pollen's original STLs are in metres; these are in millimetres.</p>
+  </section>
+
+  <section class="group" id="g-ours"></section>
+  <section class="group" id="g-mod"></section>
+  <section class="group" id="g-orig"></section>
+
+  <section class="sec" id="colour" aria-labelledby="h-colour">
+    <header><h2 id="h-colour">Colour</h2><p>Two ways, both fine; pick by budget and patience. <b>Most affordable and easiest: one colour.</b> Print everything in one PLA+, then prime and spray the body and head. Keep the glasses frame and lens caps black, so the eyes read as dark glass. Prices are from the time of the build.</p></header>
+    <div class="tablebox"><table class="wide">
+      <thead><tr><th></th><th>A. Spray paint (most affordable)</th><th>B. Coloured filament</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Filament</th><td>1 spool, any colour</td><td>4–5 spools</td></tr>
+        <tr><th scope="row">Extra</th><td>primer + 1–2 spray cans (~₹1,000)</td><td>none</td></tr>
+        <tr><th scope="row">Cost</th><td class="n">~₹2,300</td><td class="n">~₹6,500</td></tr>
+        <tr><th scope="row">Finish</th><td>matte, hides layer lines</td><td>shows layer lines</td></tr>
+        <tr><th scope="row">Work</th><td>sand, prime, paint, wait a day</td><td>none after printing</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="routes">
+      <div class="route">
+        <span class="tag">A. Spray paint</span>
+        <h3>What worked, and what went wrong on V1</h3>
+        <ol>
+          <li>Sand lightly (320–400 grit) and wipe the dust off.</li>
+          <li>Two <b>light</b> coats of primer surfacer (grey), 10 min apart.</li>
+          <li><b>Let the primer cure for several hours, ideally overnight.</b></li>
+          <li>Thin colour coats, 20–30 cm away, 10 min apart. Heavy coats run and crack.</li>
+          <li>Leave it 24 h before handling. Chalk-finish paints feel powdery until fully cured.</li>
+        </ol>
+        <p class="lesson"><b>The V1 lesson.</b> The top coat went on 1 h after the primer, on a cool night, in heavy coats: it crazed, with grey primer showing through the cracks.</p>
+        <p>Paint the parts you can still take off: the foot is fixed once the electronics are inside. V1: Cosmos Lac Chalk Effect "Scottish Green" on the body, black glasses frame.</p>
+        <div class="realpics"><figure class="real"><a href="../../media/photos/3-painting/03_primer-shells-top.jpg"><img src="../../media/photos/3-painting/03_primer-shells-top.jpg" alt="The grey PLA+ shells laid out on newspaper after a coat of grey primer: body, both head halves and the eye frame" width="1600" height="1200" loading="lazy"></a><figcaption>V1's shells after the grey primer.</figcaption></figure><figure class="real"><a href="../../media/photos/9-finished/01_finished-front.jpg"><img src="../../media/photos/9-finished/01_finished-front.jpg" alt="The finished V1 face on: Scottish Green body, white head, black glasses frame round the two eyes" width="1200" height="1600" loading="lazy"></a><figcaption>The painted V1: Scottish Green body, black glasses frame.</figcaption></figure></div>
+        <p class="photo-slot" data-photo-slot="Close-up of the crazed white top coat over grey primer, the paint lesson."><b>Photo coming:</b> a close-up of the crazed top coat over grey primer.</p>
+      </div>
+      <div class="route">
+        <span class="tag">B. Coloured filament</span>
+        <h3>Mint Ranger: one filament per plate</h3>
+        <p><code>2-print/plates/colour_mint_ranger/</code> is the whole robot regrouped one filament per plate (eSUN PLA+). The hidden parts stay grey. Use any colours you like: the plates only group the parts.</p>
+        <div class="tablebox"><table>
+          <thead><tr><th>Plate</th><th>Colour</th><th>Parts</th></tr></thead>
+          <tbody>
+            <tr><td class="n"><a href="../../2-print/plates/colour_mint_ranger/C1_mint_body_down.stl">C1</a>, <a href="../../2-print/plates/colour_mint_ranger/C2_mint_body_top.stl">C2</a></td><td><i class="sw-c" style="background:#9fd9c0"></i>Mint Green</td><td>body_down (no clips), body_top</td></tr>
+            <tr><td class="n"><a href="../../2-print/plates/colour_mint_ranger/C3a_milky_head_back.stl">C3a</a>, <a href="../../2-print/plates/colour_mint_ranger/C3b_milky_head_front.stl">C3b</a></td><td><i class="sw-c" style="background:#efe8da"></i>Milky White</td><td>head_back, head_front</td></tr>
+            <tr><td class="n"><a href="../../2-print/plates/colour_mint_ranger/C4a_pine_foot.stl">C4a</a>, <a href="../../2-print/plates/colour_mint_ranger/C4b_pine_glasses.stl">C4b</a></td><td><i class="sw-c" style="background:#1f4b39"></i>Pine Green</td><td>foot, glasses frame</td></tr>
+            <tr><td class="n"><a href="../../2-print/plates/colour_mint_ranger/C5a_orange_head_mic.stl">C5a</a>, <a href="../../2-print/plates/colour_mint_ranger/C5b_orange_antenna_parts.stl">C5b</a>, <a href="../../2-print/plates/colour_mint_ranger/C8_orange_antennas.stl">C8</a></td><td><i class="sw-c" style="background:#ff6410"></i>Orange</td><td>head_mic, antenna parts, antenna whips</td></tr>
+            <tr><td class="n"><a href="../../2-print/plates/colour_mint_ranger/C6_black_petg_stewart_plate_coupler_lens_caps.stl">C6</a>, <a href="../../2-print/plates/colour_mint_ranger/C7_black_petg_eye_spacers.stl">C7</a></td><td><i class="sw-c" style="background:#1b1b1d"></i>Black PETG</td><td>Stewart plate, yaw coupler, lens caps, eye spacers</td></tr>
+          </tbody>
+        </table></div>
+        <p class="pnote">C6 replaces plate 11. C3b's top curve looks best with Adaptive Layers or 0.12 mm. Colour parts can't be sanded and sprayed like grey ones, so the visible faces matter.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-ways">
+    <header><h2 id="h-ways">Try a colourway</h2><p>The robot's outside, rendered live with every colourway made during the build: filament from Robu.in, spray cans from Amazon.in, and the chalk paints in the shop where V1's Scottish Green came from. Colours are estimates from product photos and can labels: spray or print a test piece first.</p></header>
+    <div class="bench">
+      <div class="turntable" id="tt">
+        <canvas id="hero" aria-label="The robot on a turntable in the chosen colourway"></canvas>
+        <div class="loading" id="tt-loading">Loading the model…</div>
+        <span class="hint">drag to orbit</span>
+        <button class="spin" id="spin" type="button" aria-pressed="true">Pause turntable</button>
+      </div>
+      <div class="sheet">
+        <div class="sets" role="group" aria-label="Route" id="sets"></div>
+        <div class="sheet-title"><span class="n" id="pnum"></span><span class="n" id="pfinish"></span></div>
+        <h3 id="pname">…</h3>
+        <p id="pdesc"></p>
+        <div class="roles" id="roles"></div>
+        <div class="shop" id="shop"></div>
+        <div class="chipgroups" id="chips"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-history">
+    <header><h2 id="h-history">How we got here</h2><p>From the first test plate to the last reprint, in order.</p></header>
+    <ol class="history">
+      <li><span class="when">Plate 0</span><h3>The test plate first</h3>
+        <p>Plate 0 was a two-hour check of the fits before any big print: spacers, interfaces, the cap and the yaw coupler. The −0.15 mm elephant's-foot setting comes from here: the coupler's horn pocket opens on the bed with only 0.25 mm clearance.</p></li>
+      <li><span class="when">Plate 1</span><h3>Supports: normal, everywhere</h3>
+        <p>Plate 1 was sliced with tree supports touching the build plate, and the overhangs that sit over the part itself were left in the air. Normal supports with placement "Everywhere" fixed it, and became the default.</p></li>
+      <li><span class="when">Mesh</span><h3>head_back's zig-zags</h3>
+        <p>Pollen's shells are simulation meshes, and head_back looked faceted in the slicer. Smoothing the whole mesh was tried and rejected: it rounded every curve. Instead the two antenna fittings and the four rim-lip corners were rebuilt as true geometry, same size as Pollen's; outside those zones nothing moved. Then head_back was turned dome up, so about 77 cm² of supports went inside the shell, not on the face that shows.</p>
+        <figure><img src="img/print/mesh_antenna_before_after.jpg" alt="An antenna fitting of head_back: Pollen's original with jagged facets, the rejected smoothed version, and the rebuilt one with a clean round lip" loading="lazy" width="1400" height="1072"><figcaption>An antenna fitting: Pollen's original, smoothed (rejected), rebuilt.</figcaption></figure>
+        <figure><img src="img/print/mesh_rim_corner_before_after.jpg" alt="A rim-lip corner of head_back: original, smoothed and rebuilt" loading="lazy" width="1400" height="722"><figcaption>One of the four rim-lip corners, the same three steps.</figcaption></figure></li>
+      <li><span class="when">Mesh</span><h3>The glasses frame's centre hole</h3>
+        <p>Pollen's frame has a 7.5 mm hole between the eyes for their camera. Here the camera sits in the big eye, so the hole was plugged flush; size and screw holes unchanged.</p>
+        <figure><img src="img/print/mesh_glasses_before_after.jpg" alt="The glasses frame before and after: the centre hole between the eyes is closed in the repaired copy" loading="lazy" width="1100" height="825"><figcaption>Before (left) and after (right), front and back.</figcaption></figure></li>
+      <li><span class="when">Fit</span><h3>The servo-horn fit</h3>
+        <p>When the servos arrived, a stock MG90S horn pressed into the test plate's recesses, and a real MG90S sat in plate 6's cradles and the antenna holders: the servo's size needed no measuring. The horns' own holes, though, turned out too small for M2 screws, so the horn screws are M2 × 6 self-tapping.</p>
+        <p class="photo-slot" data-photo-slot="A stock MG90S horn seated in the printed yaw coupler (or an antenna interface)."><b>Photo coming:</b> a stock MG90S horn seated in the printed yaw coupler or an antenna interface.</p></li>
+      <li><span class="when">Foot</span><h3>The foot, reprinted to measured parts</h3>
+        <p>The back panel was redrawn to the USB-C board, switch and DC jack as measured. Then a ledge in the sleeve turned out to be drawn upside down: the printer started it in mid-air at layer 128. The bore became straight from floor to top. And the yaw servo's wire leaves at its shaft end, not the far end, so the wire slot moved.</p></li>
+      <li><span class="when">Grey</span><h3>Everything printed in grey</h3>
+        <p>All plates in grey PLA+, not PETG. The PLA test copies of the load parts (Stewart plate, coupler, arms) are what V1 runs on; the PETG plates stay as an upgrade.</p>
+        <figure class="real vid"><video controls playsinline preload="none" poster="../../media/video/posters/printing-grey-plate.jpg" width="960" height="1280" aria-label="The Ender printing a plate of grey PLA+ parts"><source src="../../media/video/printing-grey-plate.mp4" type="video/mp4"></video><figcaption>The Ender finishing a plate of grey PLA+ parts (10 s, no sound). Not yet photographed: all the grey prints laid out together.</figcaption></figure></li>
+      <li><span class="when">Colour</span><h3>Colour plates</h3>
+        <p>21 filament colourways were rendered on the model and Mint Ranger was picked: its parts regrouped one filament per plate. head_front was first laid on its end, with only 0.8 cm² on the bed for a 150 mm part, and was stood upright instead.</p></li>
+      <li><span class="when">Paint</span><h3>Paint: Scottish Green, and a cracked coat</h3>
+        <p>The foot was already fixed in grey, so the spray route ran on the grey prints. Scottish Green was chosen in the paint shop over the recommended Duck Egg. The first top coat went on an hour after the primer on a cool night and crazed; the chalk paint felt powdery until it cured. Hence: overnight primer, thin coats, 24 h.</p></li>
+      <li><span class="when">Reprints</span><h3>Late reprints</h3>
+        <p>Eye spacer rings: five heights printed in half an hour, 6.0 mm kept. Orange printed antenna whips, for now. And a body_down without Pollen's four cable clips: no wire runs there, and the hooks needed supports.</p></li>
+    </ol>
+  </section>
+
+  <footer class="foot">
+    <p>Grams and hours are slicer-style estimates, not weighed. On-screen colours are estimates; prices are as listed at the time of the build and change often. The robot model is this build's CAD (<code>media/robot_a.glb</code>); the colourway model shows only the outside parts.</p>
+    <p>Next: <a href="electronics.html">Electronics</a> · <a href="assembly.html">Assembly</a></p>
+  </footer>
+</div>
+</div>
+
+<script>
+/* ---------- data: parts and plates ---------- */
+var REPO = "../../2-print/";
+// k: ours = designed for this build, mod = Pollen's shell repaired, orig = Pollen's as is.
+// rx: rotation about X (deg) from the file's pose to the print pose; sink: mm pushed below the bed.
+var PARTS = [
+  { id: "plate_spacer", name: "Plate spacer", file: "parts/ours/plate_spacer_x3.stl", qty: 3, k: "ours", pl: "0", nodes: /plate_spacer_\d/,
+    cue: "Small L-shaped post, 12 mm tall. Three of them lift the servo deck onto body_down's bosses.", box: "17.5 × 9.0 × 11.8", sup: "none, tab down", g: 3, h: 0.5 },
+  { id: "base_cap_a", name: "Base cap", file: "parts/ours/base_cap_a.stl", qty: 1, k: "ours", pl: "0", nodes: /base_cap_a$/,
+    cue: "Thin 70 mm disc, 2 mm thick. Clamps the bearing's inner race onto the foot's sleeve.", box: "70.3 × 70.4 × 2.0", sup: "none", g: 5, h: 0.5 },
+  { id: "antenna_interface", name: "Antenna interface", file: "parts/ours/antenna_interface_x2.stl", qty: 2, k: "ours", pl: "0 · C5b", nodes: /antenna_interface_(left|right)/,
+    cue: "Small 17 mm round hub. Sits on each antenna servo's horn and carries the antenna.", box: "17.4 × 17.4 × 7.9", sup: "none", g: 3, h: 0.4,
+    why: "A stock MG90S horn fits its recess." },
+  { id: "antenna_holder_left", name: "Antenna holder, left", file: "parts/ours/antenna_holder_left.stl", qty: 1, k: "ours", pl: "5", nodes: /antenna_holder_left/, rx: 180, sink: 0.9,
+    cue: "Square 42 mm cradle with struts. Holds the left antenna servo inside the head, under the antenna.", box: "42.8 × 42.2 × 12.6", sup: "tree supports, 5 mm brim. Flipped so the cradle's flat back is down, sunk 0.9 mm (plate 5 is already trimmed)", g: 5, h: 0.6 },
+  { id: "antenna_holder_right", name: "Antenna holder, right", file: "parts/ours/antenna_holder_right.stl", qty: 1, k: "ours", pl: "5", nodes: /antenna_holder_right/, rx: 180, sink: 0.9,
+    cue: "Mirror of the left holder, for the right antenna servo.", box: "42.8 × 42.2 × 12.6", sup: "as the left one", g: 5, h: 0.6 },
+  { id: "bearing_adapter", name: "Bearing adapter", file: "parts/ours/bearing_adapter.stl", qty: 1, k: "ours", pl: "5", nodes: /bearing_adapter/,
+    cue: "Wide 110 mm ring. The 6012ZZ bearing presses into it, and it sits in body_down's bearing pocket.", box: "109.6 × 109.7 × 20.0", sup: "none, shoulder down", g: 29, h: 3,
+    why: "Reprint it (2–3 h) if the bearing press is loose or cracks it, rather than gluing the bearing." },
+  { id: "electronics_bay", name: "Electronics bay", file: "parts/ours/electronics_bay.stl", qty: 1, k: "ours", pl: "5", nodes: /electronics_bay/,
+    cue: "Open-topped box on the servo deck. Holds the upright header card and the RP2040; the speaker tray sits on its walls.", box: "73.2 × 86.3 × 22.0", sup: "none, floor down (check the inner ledges bridge in the preview)", g: 20, h: 2,
+    why: "The floor corner by the −Y servo-cable notch is joined by only 0.3–0.7 mm, right under the deck screw at (17, −24). Tighten that screw gently." },
+  { id: "yaw_coupler_a", name: "Yaw coupler", file: "parts/ours/yaw_coupler_a.stl", qty: 1, k: "ours", pl: "0 (PLA) · 11 / C6 (PETG)", nodes: /yaw_coupler_a/, rx: 180,
+    cue: "Round 39 mm hub in the bearing's centre. The yaw servo's horn turns it, and it turns the whole body.", box: "39.0 × 39.0 × 8.0", sup: "none once flipped: wide horn face down", g: 7, h: 0.7,
+    why: "V1 runs on the PLA test copy from plate 0. PLA creeps near warm servos, so the keeper is black PETG." },
+  { id: "stewart_plate", name: "Servo deck (Stewart plate)", file: "parts/ours/stewart_plate.stl", qty: 1, k: "ours", pl: "6 (PLA) · 11 / C6 (PETG)", nodes: /stewart_plate/,
+    cue: "The big 137 mm deck with six servo cradles round its edge. The six head servos stand in it.", box: "136.9 × 136.9 × 57.6", sup: "none, deck down; 6 walls", g: 80, h: 8,
+    why: "V1 runs on the PLA copy from plate 6; the PETG one is the upgrade." },
+  { id: "crank_arm", name: "Crank arm", file: "parts/ours/crank_arm_x6.stl", qty: 6, k: "ours", pl: "10 (PLA) · 12 (PETG)", nodes: /crank_arm_\d/,
+    cue: "53 mm arm, one on each head servo. The stock horn sits in its back; a ball at the tip takes a rod to the head.", box: "53.5 × 16.0 × 8.0", sup: "none, stud face down; 6 walls, 50 %", g: 22, h: 2.5,
+    why: "The tip's counterbore assumes a collared ball stud: measure your balls before printing the PETG arms." },
+  { id: "foot", name: "Foot", file: "parts/ours/foot.stl", qty: 1, k: "ours", pl: "9 · C4a", nodes: /basefoot$|^foot$/,
+    cue: "The 125 mm base everything turns on. Its back panel has the USB-C socket, DC jack and switch; the yaw servo stands inside.", box: "124.9 × 124.9 × 34.7", sup: "none, floor down", g: 94, h: 8,
+    why: "The panel is cut to the measured USB-C board, DC jack and KCD11 switch; the sleeve's bore is straight, so nothing overhangs." },
+  { id: "camera_holder", name: "Camera holder", file: "parts/ours/camera_holder.stl", qty: 1, k: "ours", pl: "7", nodes: /camera_holder/,
+    cue: "Upright plate behind the big eye. The OV4689 board hangs on four standoffs so its lens sits in the eye.", box: "46.5 × 81.0 × 26.6", sup: "none, plate down", g: 14, h: 1.5 },
+  { id: "hub_shelf", name: "Head tray (hub shelf)", file: "parts/ours/hub_shelf.stl", qty: 1, k: "ours", pl: "7", nodes: /hub_shelf/,
+    cue: "Flat tray on the head's floor, under the antennas. Carries the USB hub, with the amplifier on a wing.", box: "44.9 × 77.0 × 12.0", sup: "none, slab down", g: 12, h: 1.2,
+    why: "Sized from the hub's listing (41 × 33 mm); the hub that arrived is 46 × 29 mm. Zip ties hold it." },
+  { id: "speaker_tray", name: "Speaker tray", file: "parts/ours/speaker_tray.stl", qty: 1, k: "ours", pl: "8", nodes: /speaker_tray/,
+    cue: "Small 52 mm tray above the electronics bay. The round speaker's magnet sits in its ring.", box: "51.6 × 51.6 × 11.0", sup: "none, floor down", g: 10, h: 1 },
+  { id: "eye_spacer_d40", name: "Eye spacer, big eye", file: "parts/ours/eye_spacer_d40.stl", qty: 1, k: "ours", pl: "C7 (black PETG)", nodes: null,
+    cue: "Black ring, 6.0 mm tall, behind the 1 mm watch glass in the big eye.", box: "39.9 × 39.9 × 6.0", sup: "none, flat; print thin walls on", g: 1, h: 0.2 },
+  { id: "eye_spacer_d30", name: "Eye spacer, small eye", file: "parts/ours/eye_spacer_d30.stl", qty: 1, k: "ours", pl: "C7 (black PETG)", nodes: null,
+    cue: "The same for the small eye. Its wall is 0.45 mm.", box: "29.9 × 29.9 × 6.0", sup: "none, flat; print thin walls on", g: 1, h: 0.1 },
+  { id: "antenna_whip_print", name: "Antenna whip", file: "parts/ours/antenna_whip_print.stl", qty: 2, k: "ours", pl: "C8", nodes: null,
+    cue: "Printed whip, 165 mm like Pollen's. The 5.9 mm plug goes 8 mm into the antenna body's side hole with a drop of glue.", box: "165.0 × 7.5 × 5.4", sup: "none, flat, brim 5; solid", g: 6, h: 0.7 },
+  // Pollen's shells we repaired
+  { id: "body_down", name: "Body, lower shell", file: "parts/pollen_modified/body_down_no_clips.stl", qty: 1, k: "mod", pl: "1 · C1", nodes: /pollen_body_down/,
+    cue: "Pollen's 155 mm lower body bowl. Holds the bearing and carries the servo deck on three bosses.", box: "155.0 × 155.0 × 52.3", sup: "normal supports, everywhere (some overhangs sit over the part, not the bed)", g: 125, h: 11,
+    why: "This copy has Pollen's four cable clips removed: no wire runs there, and the hooks needed supports. Plate 1 still carries the original." },
+  { id: "head_back", name: "Head, back shell", file: "parts/pollen_modified/head_back_rebuilt.stl", qty: 1, k: "mod", pl: "3 · C3a", nodes: /pollen_head_back/, rx: 90,
+    cue: "Back half of the head, 150 mm wide. The antennas come out of its top.", box: "150.0 × 88.0 × 69.6", sup: "tree, touching build plate only, brim 8. Dome up, so the supports are inside", g: 90, h: 9,
+    why: "Both antenna fittings and the four rim-lip corners rebuilt as true geometry, same size as Pollen's." },
+  { id: "glasses_dolder", name: "Glasses frame", file: "parts/pollen_modified/glasses_dolder_no_centre_hole.stl", qty: 1, k: "mod", pl: "3 · C4b", nodes: /pollen_glasses_dolder/, rx: 90,
+    cue: "The 113 mm frame round both eyes, screwed to the face from inside.", box: "113.0 × 51.1 × 13.0", sup: "tree", g: 16, h: 1.5,
+    why: "Pollen's 7.5 mm centre camera hole plugged flush: the camera sits in the big eye. Size and screw holes unchanged." },
+  // Pollen's, as they are
+  { id: "body_top", name: "Body, upper shell", file: "parts/pollen_original/body_top_3dprint.stl", qty: 1, k: "orig", pl: "2 · C2", nodes: /pollen_body_top/,
+    cue: "Pollen's tall 120 mm upper body, the visible torso the head pokes out of.", box: "155.0 × 155.0 × 119.8", sup: "touching build plate, 5 mm brim, rim down", g: 155, h: 14 },
+  { id: "head_front", name: "Head, front shell", file: "parts/pollen_original/head_front_3dprint.stl", qty: 1, k: "orig", pl: "4 · C3b", nodes: /pollen_head_front/,
+    cue: "The face: the front half of the head with the two eye openings.", box: "150.0 × 26.0 × 93.5", sup: "tree, touching build plate, 5 mm brim. Stands on its rim", g: 57, h: 6 },
+  { id: "head_mic", name: "Head top (mic plate)", file: "parts/pollen_original/head_mic_3dprint.stl", qty: 1, k: "orig", pl: "4 · C5a", nodes: /pollen_head_mic/, rx: 90,
+    cue: "Flat 118 mm plate in the top of the head, with the mic holes.", box: "117.9 × 8.9 × 40.2", sup: "tree, little, 5 mm brim. On its edge", g: 15, h: 1.5 },
+  { id: "neck_reference", name: "Head base (neck)", file: "parts/pollen_original/neck_reference_3dprint.stl", qty: 1, k: "orig", pl: "4", nodes: /pollen_neck_reference/,
+    cue: "The head's underside. The six rods from the crank arms end here.", box: "103.4 × 52.3 × 28.4", sup: "tree", g: 24, h: 2.5 },
+  { id: "lens_cap_d40", name: "Big eye lens cap", file: "parts/pollen_original/lens_cap_d40_3dprint.stl", qty: 1, k: "orig", pl: "1 · C6", nodes: /pollen_lens_cap_d40/, rx: 90,
+    cue: "40 mm disc behind the big eye's glass. The camera's lens sits in its bore.", box: "40.6 × 40.0 × 6.1", sup: "tree, little", g: 4, h: 0.4 },
+  { id: "lens_cap_d30", name: "Small eye lens cap", file: "parts/pollen_original/lens_cap_d30_3dprint.stl", qty: 1, k: "orig", pl: "1 · C6", nodes: /pollen_lens_cap_d30/, rx: 90,
+    cue: "30 mm disc behind the small eye's glass.", box: "30.6 × 30.1 × 6.1", sup: "tree, little", g: 2, h: 0.3 },
+  { id: "antenna_body", name: "Antenna base", file: "parts/pollen_original/antenna_body_3dprint_x2.stl", qty: 2, k: "orig", pl: "1 · C5b", nodes: /pollen_antenna_body_\d/, rx: 90,
+    cue: "Small 22 mm piece at the foot of each antenna, on the antenna interface.", box: "22.0 × 22.0 × 13.1", sup: "pocket face down so the bore prints vertical, a Support Blocker over the pocket (its roof bridges), brim", g: 7, h: 1 },
+];
+var KIND = { ours: "Designed for this build", mod: "Pollen's, repaired", orig: "Pollen's, as is" };
+var GROUPS = {
+  ours: ["Designed for this build", "The parts that hold motors, bearing, camera and electronics: the 17 files in parts/ours/, made in code for this rebuild."],
+  mod: ["Pollen's shells, repaired", "Three of Pollen's printed shells with fixes; print these copies, not the originals."],
+  orig: ["Pollen's shells, as they are", "Unchanged, converted from metres to millimetres."],
+};
+// [plate, file, what, hours, grams, notes]
+var PLATES = [
+  ["0", "test_plate/plate0_test_plate.stl", "Test plate: plate spacer ×3, antenna interface ×2, base cap, yaw coupler (flipped)", 2, 18, "Print first. A stock horn must fit the recesses."],
+  ["1", "plates/grey/plate1_body_down.stl", "body_down, both lens caps and both antenna bases in the corners", 12.5, 138, "Antenna bases pocket face down, a Support Blocker over each pocket. For no cable clips, print parts/pollen_modified/body_down_no_clips.stl instead."],
+  ["2", "plates/grey/plate2_body_top.stl", "body_top alone", 14, 155, "5 mm brim."],
+  ["3", "plates/grey/plate3_head_back_glasses.stl", "head_back (repaired) and the glasses frame (centre hole closed)", 10.5, 106, "head_back dome up, so its supports are inside and the outside stays clean. Brim 8."],
+  ["4", "plates/grey/plate4_head_front_mic_neck.stl", "head_front in the middle, head base (neck) in front, head mic plate behind", 10, 96, "head_front stands on its rim."],
+  ["5", "plates/grey/plate5_adapter_bay_holders.stl", "Bearing adapter, electronics bay, both antenna holders", 6, 59, "Holders flipped and trimmed. Tighten the bay's deck screw at (17, −24) gently."],
+  ["6", "plates/grey/plate6_stewart_plate_pla.stl", "Stewart plate (servo deck)", 8, 80, "6 walls, deck down."],
+  ["7", "plates/grey/plate7_camera_holder_hub_shelf.stl", "Camera holder and hub shelf", 2.7, 26, ""],
+  ["8", "plates/grey/plate8_speaker_tray.stl", "Speaker tray", 1, 10, "For a round 2\" speaker."],
+  ["9", "plates/grey/plate9_foot.stl", "Foot", 8, 94, "Floor down, no supports."],
+  ["10", "plates/grey/plate10_crank_arms_pla.stl", "Crank arm ×6", 2.5, 22, "6 walls, 50 %."],
+  ["11", "plates/grey/plate11_petg_stewart_plate_yaw_coupler.stl", "PETG: Stewart plate and yaw coupler", 10.5, "89 PETG", "Optional upgrade of 6 (C6 is the same plus the lens caps)."],
+  ["12", "plates/grey/plate12_petg_crank_arms.stl", "PETG: crank arm ×6", 3, "23 PETG", "Optional upgrade of 10."],
+  ["13", "plates/grey/plate13_tpu_foot_pads.stl", "TPU: four foot pads, 12 × 3 mm", 0.3, "2 TPU", "Or buy rubber feet."],
+];
+var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+document.getElementById("plates").innerHTML = PLATES.map(function (r) {
+  return '<tr><td class="n"><a href="' + REPO + r[1] + '" title="Download the STL">' + r[0] + '</a><br><button type="button" class="show" data-p="' + r[0] + '">show</button></td>' +
+    '<td>' + esc(r[2]) + '<br><a class="mono" style="font-size:12px" href="' + REPO + r[1] + '">' + esc(r[1].split("/").pop()) + '</a></td>' +
+    '<td class="n">' + r[3] + '</td><td class="n">' + r[4] + '</td><td>' + esc(r[5]) + '</td></tr>';
+}).join("");
+
+["ours", "mod", "orig"].forEach(function (k) {
+  var list = PARTS.filter(function (p) { return p.k === k; });
+  document.getElementById("g-" + k).innerHTML = '<header><h2>' + GROUPS[k][0] + '</h2><p>' + esc(GROUPS[k][1]) + '</p></header><div class="cards">' +
+    list.map(function (p) {
+      return '<div class="pcard" role="button" tabindex="0" data-k="' + k + '" data-id="' + p.id + '" aria-label="' + esc(p.name) + ': show on the robot and on the bed">' +
+        '<div class="top"><h3>' + esc(p.name) + '</h3><span class="qty">×' + p.qty + '</span></div>' +
+        '<span class="plate">plate ' + esc(p.pl) + '</span>' +
+        '<a class="file" href="' + REPO + p.file + '">' + esc(p.file.replace("parts/", "")) + '</a>' +
+        '<p class="cue">' + esc(p.cue) + '</p>' +
+        '<dl><dt>On the bed</dt><dd class="mono">' + p.box + ' mm</dd><dt>Supports</dt><dd>' + esc(p.sup) + '</dd><dt>Estimate</dt><dd class="mono">' + p.g + ' g · ' + p.h + ' h' + (p.qty > 1 ? ' (all)' : '') + '</dd></dl>' +
+        (p.why ? '<p class="why">' + esc(p.why) + '</p>' : '') + '</div>';
+    }).join("") + '</div>';
+});
+document.getElementById("plate-btns").innerHTML = '<span style="color:var(--muted);font-size:13px">Plate</span>' +
+  PLATES.map(function (r) { return '<button type="button" data-p="' + r[0] + '" aria-pressed="' + (r[0] === "0") + '">' + r[0] + '</button>'; }).join("");
+
+/* ---------- data: colourways, from the three colourway pages made during the build ---------- */
+var lightOf = function (hex) { var n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255; return (Math.max(r, g, b) + Math.min(r, g, b)) / 2; };
+var inr = function (n) { return "₹" + n.toLocaleString("en-IN"); };
+
+/* B. Filament: eSUN spools on Robu.in */
+var SET_FIL = (function () {
+const PRINTED = ['body', 'head', 'face', 'socket', 'accent', 'base'];
+// Grams per role, from PRINTING.md, with supports and brims (~15%).
+const GRAMS = { body: 330, head: 180, face: 18, socket: 8, accent: 45, base: 100 };
+
+// eSUN 1.75 mm 1 kg spools listed on Robu.in. Hex values are estimates from the product photos.
+const LINE = { plus: ['eSUN PLA+', 1349, 'satin'], matte: ['eSUN PLA Matte', 1179, 'matte'], silk: ['eSUN Silk PLA', 1359, 'metal'], numakers: ['Numakers PLA+', 0, 'satin'] };
+const FIL = {
+  coldwhite: ['plus', 'Cold White', '#f3f5f6'], white: ['plus', 'White', '#f7f7f4'], bone: ['plus', 'Bone White', '#e9e3d3'],
+  milky: ['plus', 'Milky White', '#efe8da'], black: ['plus', 'Black', '#1b1b1d'], grey: ['numakers', 'Light Gray', '#b3b6b9', true],
+  yellow: ['plus', 'Yellow', '#f5c400'], mint: ['plus', 'Mint Green', '#9fd9c0'], jade: ['plus', 'Jade Green', '#2e8a76'],
+  coral: ['plus', 'Coral Orange', '#ff7c5a'], purple: ['plus', 'Purple', '#4b2a7f'], magenta: ['plus', 'Magenta', '#c4157c'],
+  orange: ['plus', 'Orange', '#ff6410'], darkblue: ['plus', 'Dark Blue', '#1c2e66'], matcha: ['plus', 'Matcha Green', '#a2b07c'],
+  brown: ['plus', 'Brown', '#5a3a26'], softpink: ['plus', 'Soft Pink', '#f5a8c2'], lilac: ['plus', 'Lilac', '#c2a9e0'],
+  almond: ['plus', 'Almond Yellow', '#f1d98f'], fire: ['plus', 'Fire Engine Red', '#c8102e'], beige: ['plus', 'Beige', '#dacdb0'],
+  olive: ['plus', 'Olive Green', '#646e38'], pine: ['plus', 'Pine Green', '#1f4b39'],
+  veryperi: ['plus', 'Very Peri', '#6b6fc4'], lightblue: ['plus', 'Light Blue', '#8cc4e8'],
+  silkSilver: ['silk', 'Silver', '#c3c7cd'], silkGold: ['silk', 'Gold', '#d2a33a'],
+  mDarkGrey: ['matte', 'Dark Grey', '#4a4d52'], mBlack: ['matte', 'Deep Black', '#18181a'], mKhaki: ['matte', 'Light Khaki', '#cdbf9a'],
+};
+const filName = k => LINE[FIL[k][0]][0] + ' ' + FIL[k][1];
+
+// f: the filament for each printed role; c: colours for the parts that are not printed.
+const PALETTES = [
+  { name: 'Pollen Classic', bg: '#dfe4ea', tag: 'the reference look',
+    desc: 'The way Pollen ships it: white shells, a black face band and black antennas. Clean and friendly, and the safest choice if you want it to read as a Reachy Mini at a glance.',
+    f: { body: 'coldwhite', head: 'coldwhite', face: 'black', accent: 'black', base: 'coldwhite' }, c: { antenna: '#1d1e22' } },
+  { name: 'Workshop Grey', bg: '#e3e5e7', tag: 'one spool to buy',
+    desc: 'Numakers Light Gray for the shells, with black for the face, accents and foot. A neutral build that shows off the shapes.',
+    f: { body: 'grey', head: 'grey', face: 'black', accent: 'black', base: 'black' }, c: { antenna: '#202226' } },
+  { name: 'Bumblebee', bg: '#2a2723', tag: 'high contrast',
+    desc: 'Signal yellow shells with a black face band and foot. It looks busy even when it is sitting still, which suits a robot that mostly nods.',
+    f: { body: 'yellow', head: 'yellow', face: 'black', accent: 'black', base: 'black' }, c: { antenna: '#141414' } },
+  { name: 'Mint Arcade', bg: '#f3e9e2', tag: 'soft pastel',
+    desc: 'A 1980s arcade cabinet in a toy shop: mint body, cream head, coral accents and a jade frame around the eyes. Coral heat-shrink on the antennas finishes it.',
+    f: { body: 'mint', head: 'milky', face: 'jade', accent: 'coral', base: 'jade' }, c: { antenna: '#ff7a63' } },
+  { name: 'Mint Sherbet', bg: '#f6ece2', tag: 'Mint Arcade, coral for jade',
+    desc: 'Mint Arcade with coral orange in place of the jade frame and foot: mint body, cream head, and coral frame, accents, antennas and foot. One warm colour against one cool one, like a sherbet cup.',
+    f: { body: 'mint', head: 'milky', face: 'coral', accent: 'coral', base: 'coral' }, c: { antenna: '#ff7a63' } },
+  { name: 'Synthwave Night', bg: '#1b1530', tag: 'dark and neon',
+    desc: 'Deep purple shells with magenta accents and antennas. Best under a desk lamp or an LED strip.',
+    f: { body: 'purple', head: 'purple', face: 'black', accent: 'magenta', base: 'black' }, c: { antenna: '#ff2fa0' } },
+  { name: 'Lunar Lander', bg: '#141820', tag: 'silk silver and gold',
+    desc: 'Silk silver shells with a gold face like a descent stage, on a matte gunmetal foot. Silk PLA hides layer lines well on the curved shells, but it is weaker between layers, so keep it off the load parts.',
+    f: { body: 'silkSilver', head: 'silkSilver', face: 'silkGold', accent: 'silkGold', base: 'mDarkGrey' }, c: { antenna: '#d7a83a' } },
+  { name: 'Harbour Buoy', bg: '#d7e3ea', tag: 'marine safety orange',
+    desc: 'Orange body, white head and a navy face and foot, like a channel marker. Easy to find on a cluttered bench.',
+    f: { body: 'orange', head: 'coldwhite', face: 'darkblue', accent: 'coldwhite', base: 'darkblue' }, c: { antenna: '#14294a' } },
+  { name: 'Matcha Latte', bg: '#ece6dc', tag: 'calm and soft',
+    desc: 'Matcha green body under a matte khaki head, with a brown frame and foot. It sits on a bookshelf like a piece of furniture.',
+    f: { body: 'matcha', head: 'mKhaki', face: 'brown', accent: 'mKhaki', base: 'brown' }, c: { antenna: '#5a3e2b' } },
+  { name: 'Bubblegum', bg: '#fbe9f1', tag: 'candy colours',
+    desc: 'Soft pink body, lilac head, white frame and foot, almond-yellow accents. Playful without going full toy-box.',
+    f: { body: 'softpink', head: 'lilac', face: 'white', accent: 'almond', base: 'white' }, c: { antenna: '#ffd95e' } },
+  { name: 'Stealth', bg: '#2a2d31', tag: 'all black, red accents',
+    desc: 'Matte black on matte black, with red antenna bodies and mic. Matte black hides fingerprints and print blemishes well.',
+    f: { body: 'mBlack', head: 'mBlack', face: 'mBlack', accent: 'fire', base: 'mBlack' }, c: { antenna: '#2a2b2f' } },
+  { name: 'Platinum Desk', bg: '#dcdad4', tag: 'retro computer beige',
+    desc: 'Beige body and a bone-white head, a matte charcoal face and coral accents, after the beige desktop computers of the late 1980s.',
+    f: { body: 'beige', head: 'bone', face: 'mDarkGrey', accent: 'coral', base: 'beige' }, c: { antenna: '#5b8f3a' } },
+  { name: 'Forest Ranger', bg: '#e4e2d6', tag: 'outdoor kit',
+    desc: 'Olive body, matte khaki head, pine-green face and foot, and blaze-orange accents, like a field radio. Orange heat-shrink on the antennas carries the expression.',
+    f: { body: 'olive', head: 'mKhaki', face: 'pine', accent: 'orange', base: 'pine' }, c: { antenna: '#ff6a13' } },
+  { name: 'Matcha Ranger', bg: '#e8e6da', tag: 'Forest Ranger, matcha and milk',
+    desc: 'Forest Ranger with a matcha green body and a milky white head in place of the olive and khaki. Lighter and fresher, with the pine face and orange accents standing out against the white.',
+    f: { body: 'matcha', head: 'milky', face: 'pine', accent: 'orange', base: 'pine' }, c: { antenna: '#ff6a13' } },
+  { name: 'Mint Ranger', bg: '#e4ece6', tag: 'Matcha Ranger, mint for matcha',
+    desc: 'Matcha Ranger with a mint green body: milky white head, pine-green face and foot, orange accents. Cooler and brighter than the matcha version, with the pine trim tying the greens together.',
+    f: { body: 'mint', head: 'milky', face: 'pine', accent: 'orange', base: 'pine' }, c: { antenna: '#ff6a13' } },
+  // Built around the Numakers PLA+ Light Gray already on hand.
+  { name: 'Lab Instrument', gray: true, bg: '#e2e4e6', tag: 'gray + one red spool',
+    desc: 'Light Gray everywhere except a Fire Engine Red glasses frame and accents, like a bench instrument with one red control. The most affordable new build: one spool to buy, and any gray part already printed fits.',
+    f: { body: 'grey', head: 'grey', face: 'fire', accent: 'fire', base: 'grey' }, c: { antenna: '#c8102e' } },
+  { name: 'Concrete & Coral', gray: true, bg: '#efe7e2', tag: 'warm on cool',
+    desc: 'Gray body and foot under a white head, with a coral frame and accents. The coral warms up the gray and the white head draws the eye to the face.',
+    f: { body: 'grey', head: 'coldwhite', face: 'coral', accent: 'coral', base: 'grey' }, c: { antenna: '#ff7c5a' } },
+  { name: 'Hard Hat', gray: true, bg: '#2c2d2f', tag: 'site machinery',
+    desc: 'Gray shells with a yellow frame and accents on a black foot, like a piece of site equipment. Yellow on gray reads clearly from across a room.',
+    f: { body: 'grey', head: 'grey', face: 'yellow', accent: 'yellow', base: 'black' }, c: { antenna: '#141414' } },
+  { name: 'Lavender Fog', gray: true, bg: '#ecebf3', tag: 'soft and dusky',
+    desc: 'Gray body and foot with a lilac head and a Very Peri frame. Lilac and gray share a cool undertone, so it looks calm rather than cute.',
+    f: { body: 'grey', head: 'lilac', face: 'veryperi', accent: 'lilac', base: 'grey' }, c: { antenna: '#6b6fc4' } },
+  { name: 'Graphite', gray: true, bg: '#1d2024', tag: 'monochrome, silk trim',
+    desc: 'Gray body and foot under a matte black head, with a silk silver frame and accents. Only grays, but three finishes: plain, matte and silk.',
+    f: { body: 'grey', head: 'mBlack', face: 'silkSilver', accent: 'silkSilver', base: 'grey' }, c: { antenna: '#2a2b2f' } },
+  { name: 'Seafoam', gray: true, bg: '#e3efec', tag: 'gray and green',
+    desc: 'Gray body and foot, a mint head and a jade frame and accents. It reads like weathered paint on a harbour wall.',
+    f: { body: 'grey', head: 'mint', face: 'jade', accent: 'jade', base: 'grey' }, c: { antenna: '#2e8a76' } },
+  { name: 'Night Shift', gray: true, bg: '#d9dee6', tag: 'navy, white, orange',
+    desc: 'Gray body and foot with a dark blue head, a white frame and orange accents, like an airport ground vehicle. Three colours to buy, each used sparingly.',
+    f: { body: 'grey', head: 'darkblue', face: 'coldwhite', accent: 'orange', base: 'grey' }, c: { antenna: '#ff6410' } },
+];
+// Eye sockets: black, so the clear windows look dark inside. Matte black reflects least; a palette already
+// buying PLA+ Black uses that spool instead of adding one.
+for (const p of PALETTES) {
+  const used = Object.values(p.f);
+  p.f.socket = used.includes('mBlack') ? 'mBlack' : used.includes('black') ? 'black' : 'mBlack';
+  p.c.lens = '#e8f2f6';
+  for (const r of PRINTED) p.c[r] = FIL[p.f[r]][2];
+}
+
+function shopping(p) {
+  const by = new Map();
+  for (const r of PRINTED) { const k = p.f[r]; by.set(k, (by.get(k) || 0) + GRAMS[r]); }
+  let total = 0;
+  const rows = [...by].map(([k, g]) => {
+    const owned = !!FIL[k][3], price = owned ? 0 : LINE[FIL[k][0]][1];
+    total += price;
+    return { k, g, owned, price };
+  });
+  return { rows, total };
+}
+
+
+  var GROUP = function (p) { return p.gray ? "Built around Light Gray PLA+" : "eSUN PLA+, Matte and Silk"; };
+  return {
+    id: "fil", label: "B. Filament", src: "eSUN 1 kg spools as listed on Robu.in; stock not checked.", PALETTES: PALETTES, group: GROUP,
+    finish: function (p, r) { return p.f[r] ? LINE[FIL[p.f[r]][0]][2] : null; },
+    roleText: function (p, r) { return p.f[r] ? filName(p.f[r]) + " · ~" + GRAMS[r] + " g" : null; },
+    shop: function (p) {
+      var s = shopping(p);
+      return { title: "Spools to buy, Robu.in", lines: s.rows.map(function (x) { return { hex: FIL[x.k][2], name: filName(x.k) + ", 1 kg", note: "~" + x.g + " g", price: x.owned ? "owned" : inr(x.price) }; }),
+        total: s.total, summary: s.rows.length + " colours · " + inr(s.total) };
+    },
+  };
+})();
+
+/* A. Spray paint: cans on Amazon.in */
+var SET_SPRAY = (function () {
+const PAINTED = ['body', 'head', 'face', 'accent', 'base'];
+const BRAND = {
+  ral:    ['one sixty eight', 199, '524 ratings', 'Gloss acrylic in RAL codes and named shades, about fifty colours including fluorescents and metallics.'],
+  chalk:  ['Cosmos Lac Chalk Effect', 599, '10–45 ratings per shade', 'Extreme matte, chalk-paint finish in muted designer shades. Some shades list from ₹436.'],
+  pastel: ['Cosmos Lac Easy Max Pastel', 449, 'few ratings', 'Satin acrylic pastels. Only four shades listed.'],
+  pylox:  ['Nippon Paint Pylox', 190, '2,081 ratings', 'The best-reviewed everyday range. Gloss, with a matt black and a clear lacquer.'],
+};
+// Paints: [brand, shade, hex estimate, finish]. Finish: gloss, satin, matte, chalk, chrome, metal.
+const P = {
+  r6019: ['ral', 'RAL 6019 Light Green', '#b7d0ae', 'gloss'], r5012: ['ral', 'RAL 5012 Light Blue', '#3b83bd', 'gloss'],
+  r7035: ['ral', 'RAL 7035 Light Grey', '#cbd0cc', 'gloss'], r7016: ['ral', 'RAL 7016 Anthracite', '#383e42', 'gloss'],
+  r7032: ['ral', 'RAL 7032 Pebble Grey', '#b5b0a1', 'gloss'], r1028: ['ral', '1028 JCB Yellow', '#f4a900', 'gloss'],
+  r4008: ['ral', '4008 Signal Violet', '#924e7d', 'gloss'], r6018: ['ral', '6018 Parrot Green', '#57a639', 'gloss'],
+  rIvory: ['ral', 'Ivory', '#efe6cf', 'gloss'], rOrange: ['ral', 'Pure Orange', '#ff6a13', 'gloss'],
+  rPeach: ['ral', 'Peach Red', '#ef7a5e', 'gloss'], rPink: ['ral', 'Light Pink', '#f2b5c4', 'gloss'],
+  rSky: ['ral', 'Sky Blue', '#7cc4ea', 'gloss'], rDBlue: ['ral', 'Dark Blue', '#1d2c5e', 'gloss'],
+  rDGreen: ['ral', 'Dark Green', '#1f4b39', 'gloss'], rLemon: ['ral', 'Lemon Yellow', '#f6dc3c', 'gloss'],
+  rRed: ['ral', 'PO Red', '#c1121f', 'gloss'], rWhite: ['ral', 'Gloss White', '#f5f5f2', 'gloss'],
+  rBlack: ['ral', 'Gloss Black', '#141416', 'gloss'], rMBlack: ['ral', 'Matt Black', '#1b1b1d', 'matte'],
+  rFPink: ['ral', 'Fluorescent Pink', '#ff3d9a', 'gloss'], rFGreen: ['ral', 'Fluorescent Green', '#7dff3a', 'gloss'],
+  rChrome: ['ral', 'Chrome', '#d6dadf', 'chrome'], rCopper: ['ral', 'Copper', '#b8734a', 'metal'], rGold: ['ral', 'Gold', '#c9a24a', 'metal'],
+  cWhite: ['chalk', 'Pure White', '#f2f0ea', 'chalk'], cCloud: ['chalk', 'Cloudy White', '#e6e7e3', 'chalk'],
+  cCream: ['chalk', 'Cream', '#ece2c6', 'chalk'], cVanilla: ['chalk', 'Russian Vanilla', '#e9dcc0', 'chalk'],
+  cLatte: ['chalk', 'Latte', '#c6ab8b', 'chalk'], cKhaki: ['chalk', 'Khaki Brown', '#8a7559', 'chalk'],
+  cCoral: ['chalk', 'Coral Blush', '#ec8f7b', 'chalk'], cBudapest: ['chalk', 'Budapest Pink', '#e5a2ad', 'chalk'],
+  cBubble: ['chalk', 'Bubblegum', '#f2a8c4', 'chalk'], cLilac: ['chalk', 'Dirty Lilac', '#a99bb3', 'chalk'],
+  cDuck: ['chalk', 'Duck Egg Blue', '#b8d4cd', 'chalk'], cAegean: ['chalk', 'Aegean Blue', '#4d7c99', 'chalk'],
+  cGreek: ['chalk', 'Greek Blue', '#2f5d8a', 'chalk'], cRoyal: ['chalk', 'Royal Blue', '#26408f', 'chalk'],
+  cTurq: ['chalk', 'Moroccan Turquoise', '#2c8f8a', 'chalk'], cIndian: ['chalk', 'Indian Green', '#3e7a4a', 'chalk'],
+  cScottish: ['chalk', 'Scottish Green', '#2f4a3b', 'chalk'], cShadow: ['chalk', 'Shadow Grey', '#6c6f72', 'chalk'],
+  cDolphin: ['chalk', 'Dolphin Grey', '#8f979b', 'chalk'], cSangria: ['chalk', 'Dark Sangria', '#6b2133', 'chalk'],
+  cTuscan: ['chalk', 'Tuscan Sunset', '#d9733f', 'chalk'], cBlood: ['chalk', 'Bloodstone', '#7a2a2a', 'chalk'],
+  pGreen: ['pastel', 'Pastel Green', '#b3dcc3', 'satin'], pPink: ['pastel', 'Pastel Pink', '#f5c1cf', 'satin'],
+  pYellow: ['pastel', 'Pastel Yellow', '#f5e39d', 'satin'], pMocha: ['pastel', 'Pastel Mocha', '#b39a86', 'satin'],
+  yOrange: ['pylox', 'Tang Orange', '#ff7a1a', 'gloss'], yYellow: ['pylox', 'Golden Yellow', '#f2b400', 'gloss'],
+  yPhirozi: ['pylox', 'Phirozi Blue', '#2fb3c6', 'gloss'], yIsuzu: ['pylox', 'Izuzu Blue', '#1f4fa3', 'gloss'],
+  yFresh: ['pylox', 'Fresh Green', '#3aa655', 'gloss'], yIvory: ['pylox', 'Ivory', '#efe4c8', 'gloss'],
+  ySiemens: ['pylox', 'Siemens Grey', '#8e9599', 'gloss'], yLGrey: ['pylox', 'Light Grey', '#c4c8cb', 'gloss'],
+  yRed: ['pylox', 'PO Red', '#c4161c', 'gloss'], yWhite: ['pylox', 'Glossy White', '#f6f6f3', 'gloss'],
+  yBlack: ['pylox', 'Glossy Black', '#121214', 'gloss'], yMBlack: ['pylox', 'Matt Black', '#1a1a1c', 'matte'],
+};
+const paintName = k => BRAND[P[k][0]][0] + ' ' + P[k][1];
+const price = k => BRAND[P[k][0]][1];
+const LIGHT = k => lightOf(P[k][2]) > .55 || /Yellow|Orange|Peach/.test(P[k][1]);
+
+// Prep kit, Amazon.in: filler primer, white undercoat, clear coat.
+const KIT = {
+  primer: ['APAR Primer Surfacer Grey, 2 × 200 ml', 369],
+  white: ['one sixty eight Matt White undercoat', 199],
+  matt: ['Cosmos Lac Matt Lacquer clear', 269],
+  gloss: ['Nippon Paint Pylox Clear Lacquer', 190],
+};
+
+const PALETTES = [
+  // Favourites from the filament page.
+  { g: 'fav', name: 'Mint Ranger', bg: '#e4ece6', tag: 'the filament pick',
+    desc: 'Pastel green body, a vanilla chalk head, a dark green face and foot and orange accents. Paint lets you try it over the gray parts before buying filament.',
+    f: { body: 'pGreen', head: 'cVanilla', face: 'rDGreen', accent: 'rOrange', base: 'rDGreen' }, antenna: '#ff6a13' },
+  { g: 'fav', name: 'Mint Sherbet', bg: '#f6ece2', tag: 'mint and coral',
+    desc: 'Pastel green body, cream head, and Coral Blush on the frame, accents and foot. The chalk coral is softer than the eSUN coral.',
+    f: { body: 'pGreen', head: 'cCream', face: 'cCoral', accent: 'cCoral', base: 'cCoral' }, antenna: '#ec8f7b' },
+  { g: 'fav', name: 'Matcha Ranger', bg: '#e8e6da', tag: 'muted greens',
+    desc: 'RAL 6019 Light Green body, which is greyer than the pastel, with an ivory head, dark green face and foot, and orange accents.',
+    f: { body: 'r6019', head: 'rIvory', face: 'rDGreen', accent: 'rOrange', base: 'rDGreen' }, antenna: '#ff6a13' },
+  { g: 'fav', name: 'Pollen Classic', bg: '#dfe4ea', tag: 'the reference look',
+    desc: 'Gloss white shells with matt black face, accents and foot. The most affordable colourway on the page.',
+    f: { body: 'rWhite', head: 'rWhite', face: 'rMBlack', accent: 'rMBlack', base: 'rMBlack' }, antenna: '#1d1e22' },
+  // Chalk-matte.
+  { g: 'chalk', name: 'Duck Egg', bg: '#e6eeec', tag: 'calm blue-green',
+    desc: 'Duck Egg Blue body under a white head, with an Aegean Blue frame and foot and Coral Blush accents. It looks like glazed ceramic.',
+    f: { body: 'cDuck', head: 'cWhite', face: 'cAegean', accent: 'cCoral', base: 'cAegean' }, antenna: '#ec8f7b' },
+  { g: 'chalk', name: 'Terracotta', bg: '#f1e6dc', tag: 'warm clay',
+    desc: 'Tuscan Sunset body, Russian Vanilla head, Khaki Brown frame and foot, and Moroccan Turquoise accents, like a painted clay pot.',
+    f: { body: 'cTuscan', head: 'cVanilla', face: 'cKhaki', accent: 'cTurq', base: 'cKhaki' }, antenna: '#2c8f8a' },
+  { g: 'chalk', name: 'Bubblegum Matte', bg: '#fbe9f1', tag: 'pink and lilac',
+    desc: 'Bubblegum body, a white head, a Dirty Lilac frame and foot, and pastel yellow accents. The matte finish keeps the pink from looking plastic.',
+    f: { body: 'cBubble', head: 'cWhite', face: 'cLilac', accent: 'pYellow', base: 'cLilac' }, antenna: '#f5e39d' },
+  { g: 'chalk', name: 'Lilac Haze', bg: '#ecebf3', tag: 'dusky and quiet',
+    desc: 'Dirty Lilac body, Cloudy White head, Shadow Grey frame and foot, and Budapest Pink accents.',
+    f: { body: 'cLilac', head: 'cCloud', face: 'cShadow', accent: 'cBudapest', base: 'cShadow' }, antenna: '#e5a2ad' },
+  { g: 'chalk', name: 'Highland', bg: '#e3e6df', tag: 'green and copper',
+    desc: 'Scottish Green body, a cream head, and copper on the frame and accents, over a Scottish Green foot. Copper is the gloss metallic from one sixty eight.',
+    f: { body: 'cScottish', head: 'cCream', face: 'rCopper', accent: 'rCopper', base: 'cScottish' }, antenna: '#b8734a' },
+  { g: 'chalk', name: 'Sangria', bg: '#efe2e2', tag: 'wine and gold',
+    desc: 'Dark Sangria body and foot under a Russian Vanilla head, with a gold frame and accents. Rich and formal.',
+    f: { body: 'cSangria', head: 'cVanilla', face: 'rGold', accent: 'rGold', base: 'cSangria' }, antenna: '#c9a24a' },
+  { g: 'chalk', name: 'Harbour', bg: '#e1ebef', tag: 'turquoise and royal',
+    desc: 'Moroccan Turquoise body, white head, Royal Blue frame and foot, and pastel yellow accents, like a painted fishing boat.',
+    f: { body: 'cTurq', head: 'cWhite', face: 'cRoyal', accent: 'pYellow', base: 'cRoyal' }, antenna: '#f5e39d' },
+  { g: 'chalk', name: 'Café', bg: '#efe9e1', tag: 'latte and mocha',
+    desc: 'Latte body, cream head, Pastel Mocha frame, Indian Green accents and a Khaki Brown foot. All browns with one green note.',
+    f: { body: 'cLatte', head: 'cCream', face: 'pMocha', accent: 'cIndian', base: 'cKhaki' }, antenna: '#3e7a4a' },
+  // RAL gloss and metallics.
+  { g: 'ral', name: 'Chrome Rocket', bg: '#1d2026', tag: 'chrome, white, red',
+    desc: 'Chrome body over a gloss white head, with a red frame and accents and a gloss black foot. Chrome needs a smooth gloss black base coat and no lacquer on top.',
+    f: { body: 'rChrome', head: 'rWhite', face: 'rRed', accent: 'rRed', base: 'rBlack' }, antenna: '#c1121f' },
+  { g: 'ral', name: 'Site Machine', bg: '#2c2d2f', tag: 'JCB yellow',
+    desc: 'JCB Yellow body, RAL 7016 Anthracite head and foot, and matt black trim. Reads like a small excavator.',
+    f: { body: 'r1028', head: 'r7016', face: 'rMBlack', accent: 'rMBlack', base: 'r7016' }, antenna: '#141414' },
+  { g: 'ral', name: 'Lab Grey', bg: '#e2e5e8', tag: 'RAL 7035 instrument',
+    desc: 'RAL 7035 Light Grey body, the grey of lab and electrical cabinets, a white head, a Light Blue frame, orange accents and an anthracite foot.',
+    f: { body: 'r7035', head: 'rWhite', face: 'r5012', accent: 'rOrange', base: 'r7016' }, antenna: '#ff6a13' },
+  { g: 'ral', name: 'Retro Console', bg: '#dcdad4', tag: 'pebble and ivory',
+    desc: 'RAL 7032 Pebble Grey body and foot, an ivory head, an anthracite frame and Peach Red accents, like a 1980s computer.',
+    f: { body: 'r7032', head: 'rIvory', face: 'r7016', accent: 'rPeach', base: 'r7032' }, antenna: '#ef7a5e' },
+  { g: 'ral', name: 'Synthwave', bg: '#1b1530', tag: 'violet and neon',
+    desc: 'Signal Violet shells with matt black face and foot and fluorescent pink accents. Fluorescent paint glows under a UV strip.',
+    f: { body: 'r4008', head: 'r4008', face: 'rMBlack', accent: 'rFPink', base: 'rMBlack' }, antenna: '#ff3d9a' },
+  { g: 'ral', name: 'Pool Day', bg: '#e1eff5', tag: 'Pylox blues',
+    desc: 'Pylox Phirozi Blue body, a white head, an Izuzu Blue frame and foot, and Golden Yellow accents. Bright, glossy and all from the best-reviewed brand.',
+    f: { body: 'yPhirozi', head: 'yWhite', face: 'yIsuzu', accent: 'yYellow', base: 'yIsuzu' }, antenna: '#f2b400' },
+];
+for (const p of PALETTES) {
+  p.c = { antenna: p.antenna, socket: '#18181a', lens: '#e8f2f6' };
+  for (const r of PAINTED) p.c[r] = P[p.f[r]][2];
+}
+
+function shopping(p) {
+  const cans = [...new Set(PAINTED.map(r => p.f[r]))];
+  const kit = [KIT.primer];
+  if (cans.some(LIGHT)) kit.push(KIT.white);
+  const chalky = cans.some(k => ['chalk', 'satin', 'matte'].includes(P[k][3]));
+  const glossy = cans.some(k => P[k][3] === 'gloss');
+  if (chalky) kit.push(KIT.matt);
+  if (glossy) kit.push(KIT.gloss);
+  const paint = cans.reduce((a, k) => a + price(k), 0), prep = kit.reduce((a, x) => a + x[1], 0);
+  return { cans, kit, paint, prep, total: paint + prep };
+}
+
+
+  var NAMES = { fav: "Filament favourites, in paint", chalk: "Chalk-matte pastels", ral: "RAL gloss and metallics" };
+  return {
+    id: "spray", label: "A. Spray, Amazon.in", src: "Prices from Amazon.in; one can per colour plus the prep kit.", PALETTES: PALETTES, group: function (p) { return NAMES[p.g]; },
+    finish: function (p, r) { return p.f[r] ? P[p.f[r]][3] : null; },
+    roleText: function (p, r) { return p.f[r] ? paintName(p.f[r]) : null; },
+    shop: function (p) {
+      var s = shopping(p);
+      return { title: "Cans to buy", lines: s.cans.map(function (k) { return { hex: P[k][2], name: paintName(k), price: inr(price(k)) }; })
+        .concat(s.kit.map(function (x) { return { hex: null, name: x[0], price: inr(x[1]) }; })), total: s.total, summary: s.cans.length + " cans · " + inr(s.total) };
+    },
+  };
+})();
+
+/* A. Spray paint: Cosmos Lac Chalk Effect from the paint shop (V1's Scottish Green) */
+var SET_SHOP = (function () {
+const PAINTED = ['body', 'head', 'face', 'accent', 'base'];
+const BRAND = {
+  chalk: ['Cosmos Lac Chalk Effect', 449, 'in the shop', 'Ultra-matte chalk finish, 400 ml, MRP ₹449–499 on the labels.'],
+  keep: ['Light Gray PLA+', 0, '', 'Already printed and fitted.'],
+  own: ['Black spray', 0, '', 'On hand.'],
+};
+const P = {
+  cWhite: ['chalk', 'Pure White 02', '#f3f2ee', 'chalk'], cCloud: ['chalk', 'Cloudy White 03', '#e4e5e3', 'chalk'],
+  cDolphin: ['chalk', 'Dolphin Grey', '#b7bbc2', 'chalk'], cDuck: ['chalk', 'Duck Egg Blue 07', '#9db5b0', 'chalk'],
+  cScottish: ['chalk', 'Scottish Green 08', '#8cb09d', 'chalk'], cLilac: ['chalk', 'Dirty Lilac 10', '#b4abbb', 'chalk'],
+  cBudapest: ['chalk', 'Budapest Pink 11', '#d8cdcf', 'chalk'], cBubble: ['chalk', 'Bubblegum 12', '#d6aba8', 'chalk'],
+  cVanilla: ['chalk', 'Russian Vanilla 13', '#e2dc9e', 'chalk'], cGreek: ['chalk', 'Greek Blue 14', '#7aa3d6', 'chalk'],
+  cTuscan: ['chalk', 'Tuscan Sunset 17', '#c99d3a', 'chalk'], cIndian: ['chalk', 'Indian Green 18', '#5b6a3c', 'chalk'],
+  cShadow: ['chalk', 'Shadow Grey 20', '#2d3034', 'chalk'], cCoral: ['chalk', 'Coral Blush 21', '#9c4d45', 'chalk'],
+  cBlood: ['chalk', 'Bloodstone 22', '#1f2b38', 'chalk'], cKhaki: ['chalk', 'Khaki Brown 23', '#5a3f34', 'chalk'],
+  cLatte: ['chalk', 'Latte 24', '#8d7672', 'chalk'],
+  gray: ['keep', '(stays as printed)', '#8e9295', 'satin'],
+  blk: ['own', '(on hand)', '#1c1c1e', 'matte'],
+};
+const paintName = k => BRAND[P[k][0]][0] + ' ' + P[k][1];
+const price = k => BRAND[P[k][0]][1];
+const LIGHT = k => lightOf(P[k][2]) > .55 || /Yellow|Orange|Peach/.test(P[k][1]);
+
+const KIT = {};
+const PALETTES = [
+  { g: 'head', name: 'Bubblegum Head', bg: '#f3e8e7', tag: 'buy 2 cans',
+    desc: 'Scottish Green body, Bubblegum dusty-pink head, black frame and accents. The pink face is the warmest, friendliest option.',
+    f: { body: 'cScottish', head: 'cBubble', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'head', name: 'Mustard Head', bg: '#eeece0', tag: 'buy 2 cans · boldest',
+    desc: 'Scottish Green body, Tuscan Sunset mustard head, black frame and accents. A strong, retro face.',
+    f: { body: 'cScottish', head: 'cTuscan', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'head', name: 'Coral Head', bg: '#f1e6e3', tag: 'buy 2 cans · rich',
+    desc: 'Scottish Green body, Coral Blush brick-red head, black frame and accents. Green and red-brown, like a vintage tin toy.',
+    f: { body: 'cScottish', head: 'cCoral', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'head', name: 'Greek Blue Head', bg: '#e3ebf5', tag: 'buy 3 cans',
+    desc: 'Scottish Green body, Greek Blue head, black frame, Tuscan Sunset accents. Cool and cheerful.',
+    f: { body: 'cScottish', head: 'cGreek', face: 'blk', accent: 'cTuscan', base: 'gray' }, antenna: '#c99d3a' },
+  { g: 'head', name: 'Duck Egg Head', bg: '#e6eeec', tag: 'buy 3 cans · soft',
+    desc: 'Scottish Green body, Duck Egg Blue head, black frame, Bubblegum accents. Two soft greens-blues, gentle.',
+    f: { body: 'cScottish', head: 'cDuck', face: 'blk', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'head', name: 'Vanilla Head', bg: '#eeede2', tag: 'buy 2 cans',
+    desc: 'Scottish Green body, Russian Vanilla pale-yellow head, black frame and accents.',
+    f: { body: 'cScottish', head: 'cVanilla', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'head', name: 'Latte Head', bg: '#ede7e3', tag: 'buy 3 cans · earthy',
+    desc: 'Scottish Green body, Latte mauve-brown head, black frame, Bubblegum accents.',
+    f: { body: 'cScottish', head: 'cLatte', face: 'blk', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'head', name: 'Olive Head', bg: '#e6ebe3', tag: 'buy 3 cans · tonal',
+    desc: 'Scottish Green body, Indian Green olive head, black frame, Tuscan Sunset accents. Dark face, light body.',
+    f: { body: 'cScottish', head: 'cIndian', face: 'blk', accent: 'cTuscan', base: 'gray' }, antenna: '#c99d3a' },
+  { g: 'scot', name: 'Sage & White', bg: '#e8eee9', tag: 'buy 2 cans · cleanest',
+    desc: 'Scottish Green body, Pure White head, black frame and black accents. Simple and clean.',
+    f: { body: 'cScottish', head: 'cWhite', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'scot', name: 'Sage & Mustard', bg: '#eeece0', tag: 'buy 3 cans',
+    desc: 'Scottish Green body, Cloudy White head, Tuscan Sunset mustard accents. Mid-century: green and mustard.',
+    f: { body: 'cScottish', head: 'cCloud', face: 'blk', accent: 'cTuscan', base: 'gray' }, antenna: '#c99d3a' },
+  { g: 'scot', name: 'Sage & Lilac', bg: '#ecebf0', tag: 'buy 3 cans · soft',
+    desc: 'Scottish Green body, Dirty Lilac head, Bubblegum accents. Garden colours: sage, lavender and pink.',
+    f: { body: 'cScottish', head: 'cLilac', face: 'blk', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'scot', name: 'Sage & Blush Head', bg: '#f1eaea', tag: 'buy 3 cans',
+    desc: 'Scottish Green body, Budapest Pink head (very pale pink), Coral Blush accents. Pink face, green body.',
+    f: { body: 'cScottish', head: 'cBudapest', face: 'blk', accent: 'cCoral', base: 'gray' }, antenna: '#9c4d45' },
+  { g: 'scot', name: 'Sage, Vanilla & Coral', bg: '#eeede2', tag: 'buy 3 cans · warm',
+    desc: 'Scottish Green body, Russian Vanilla head, Coral Blush accents. Creamy and vintage.',
+    f: { body: 'cScottish', head: 'cVanilla', face: 'blk', accent: 'cCoral', base: 'gray' }, antenna: '#9c4d45' },
+  { g: 'scot', name: 'Forest Tones', bg: '#e6ebe3', tag: 'buy 3 cans · all green',
+    desc: 'Scottish Green body, Pure White head, Indian Green olive accents. Tonal greens, very calm.',
+    f: { body: 'cScottish', head: 'cWhite', face: 'blk', accent: 'cIndian', base: 'gray' }, antenna: '#5b6a3c' },
+  { g: 'scot', name: 'Sage & Latte', bg: '#ede7e3', tag: 'buy 3 cans · earthy',
+    desc: 'Scottish Green body, Cloudy White head, Latte accents. Muted and natural, like pottery.',
+    f: { body: 'cScottish', head: 'cCloud', face: 'blk', accent: 'cLatte', base: 'gray' }, antenna: '#8d7672' },
+  { g: 'scot', name: 'Sage & Grey', bg: '#e6e8ea', tag: 'buy 3 cans · ties to the foot',
+    desc: 'Scottish Green body, Dolphin Grey head, Bubblegum accents. The grey head echoes the grey foot.',
+    f: { body: 'cScottish', head: 'cDolphin', face: 'blk', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'scot', name: 'All Sage & Mustard', bg: '#e8eee9', tag: 'buy 2 cans',
+    desc: 'Scottish Green body and head, Tuscan Sunset accents.',
+    f: { body: 'cScottish', head: 'cScottish', face: 'blk', accent: 'cTuscan', base: 'gray' }, antenna: '#c99d3a' },
+  { g: 'scot', name: 'All Sage', bg: '#e8eee9', tag: 'buy 1 can',
+    desc: 'Scottish Green body and head, black frame and accents. One can.',
+    f: { body: 'cScottish', head: 'cScottish', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'sage', name: 'Sage & Bubblegum', bg: '#e8eee9', tag: 'buy 3 cans',
+    desc: 'Scottish Green sage body, Pure White head, black glasses frame, Bubblegum accents. Green and dusty pink are a soft, classic pair.',
+    f: { body: 'cScottish', head: 'cWhite', face: 'blk', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'sage', name: 'Sage & Bubblegum, 2 cans', bg: '#e8eee9', tag: 'buy 2 cans',
+    desc: 'Scottish Green body and head, black frame, Bubblegum accents. The same pair without the white head.',
+    f: { body: 'cScottish', head: 'cScottish', face: 'blk', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'sage', name: 'Sage & Coral', bg: '#e8eee9', tag: 'buy 3 cans',
+    desc: 'Scottish Green body, Pure White head, black frame, Coral Blush accents. Deeper and earthier than the Bubblegum version.',
+    f: { body: 'cScottish', head: 'cWhite', face: 'blk', accent: 'cCoral', base: 'gray' }, antenna: '#9c4d45' },
+  { g: 'sage', name: 'Sage & Vanilla', bg: '#eeede2', tag: 'buy 3 cans · warmer',
+    desc: 'Scottish Green body, Russian Vanilla head, black frame, Bubblegum accents. Creamier and more vintage than the white head.',
+    f: { body: 'cScottish', head: 'cVanilla', face: 'blk', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'sage', name: 'Duck Egg & Bubblegum', bg: '#e6eeec', tag: 'buy 3 cans',
+    desc: 'Duck Egg Blue body, Pure White head, black frame, Bubblegum accents. The Duck Egg look with soft pink instead of brick red.',
+    f: { body: 'cDuck', head: 'cWhite', face: 'blk', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'sage', name: 'Bubblegum Body', bg: '#f3e8e7', tag: 'buy 3 cans · the pink one',
+    desc: 'Bubblegum body, Pure White head, black frame, Scottish Green accents. Flips the pair: a pink robot with sage details.',
+    f: { body: 'cBubble', head: 'cWhite', face: 'blk', accent: 'cScottish', base: 'gray' }, antenna: '#8cb09d' },
+  { g: 'few', name: 'Duck Egg, Black Eyes', bg: '#e6eeec', tag: 'buy 3 cans · the original, black frame',
+    desc: 'The original Duck Egg with the navy frame swapped for black: Duck Egg Blue body, Pure White head, black glasses frame, Coral Blush accents.',
+    f: { body: 'cDuck', head: 'cWhite', face: 'blk', accent: 'cCoral', base: 'gray' }, antenna: '#9c4d45' },
+  { g: 'few', name: 'Duck Egg & Coral', bg: '#e6eeec', tag: 'buy 2 cans',
+    desc: 'Duck Egg Blue body and head, black glasses frame, Coral Blush accents. Same look without the white head, one can fewer.',
+    f: { body: 'cDuck', head: 'cDuck', face: 'blk', accent: 'cCoral', base: 'gray' }, antenna: '#9c4d45' },
+  { g: 'few', name: 'Duck Egg & Black', bg: '#e6eeec', tag: 'buy 1 can · recommended',
+    desc: 'Duck Egg Blue body and head, with black on the glasses frame and accents. Soft blue-grey over a grey foot, with black for definition. Like a modern kitchen appliance.',
+    f: { body: 'cDuck', head: 'cDuck', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'few', name: 'White & Black', bg: '#e3e6ea', tag: 'buy 1 can · classic',
+    desc: 'Pure White body and head, black frame and accents. The original Reachy look. The grey foot reads as a stand.',
+    f: { body: 'cWhite', head: 'cWhite', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'few', name: 'Black & White', bg: '#e4e5e6', tag: 'buy 1 can · bold',
+    desc: 'Black body, Pure White head, black frame and accents. The white face stands out most, and the grey foot sits between the two.',
+    f: { body: 'blk', head: 'cWhite', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'few', name: 'Blue & Black', bg: '#e3ebf5', tag: 'buy 1 can · brighter',
+    desc: 'Greek Blue body and head, black frame and accents. More cheerful than Duck Egg.',
+    f: { body: 'cGreek', head: 'cGreek', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'few', name: 'Stealth', bg: '#dcdde0', tag: 'buy nothing',
+    desc: 'Everything black except the grey foot. Zero cans to buy.',
+    f: { body: 'blk', head: 'blk', face: 'blk', accent: 'blk', base: 'gray' }, antenna: '#1c1c1e' },
+  { g: 'shop', name: 'Duck Egg', bg: '#e6eeec', tag: 'recommended',
+    desc: 'Duck Egg Blue body, Pure White head, a Bloodstone navy frame and Coral Blush accents. The soft blue-grey body and the grey foot are in the same cool family, so the foot looks planned.',
+    f: { body: 'cDuck', head: 'cWhite', face: 'cBlood', accent: 'cCoral', base: 'gray' }, antenna: '#9c4d45' },
+  { g: 'shop', name: 'Nordic Blue', bg: '#e3ebf5', tag: 'blue and mustard',
+    desc: 'Greek Blue body, Pure White head, Bloodstone frame and Tuscan Sunset mustard accents. Brighter and friendlier, like Scandinavian enamelware.',
+    f: { body: 'cGreek', head: 'cWhite', face: 'cBlood', accent: 'cTuscan', base: 'gray' }, antenna: '#c99d3a' },
+  { g: 'shop', name: 'Graphite', bg: '#e4e5e6', tag: 'charcoal, 3 cans',
+    desc: 'Shadow Grey (near-black) body and frame, Cloudy White head, mustard accents. All greys, so the grey foot fits perfectly; the mustard is the only colour. Most affordable: three cans.',
+    f: { body: 'cShadow', head: 'cCloud', face: 'cShadow', accent: 'cTuscan', base: 'gray' }, antenna: '#c99d3a' },
+  { g: 'shop', name: 'Sage', bg: '#e5ece7', tag: 'calm green',
+    desc: 'Scottish Green sage body, Cloudy White head, Shadow Grey frame and mustard accents. Quiet and homely.',
+    f: { body: 'cScottish', head: 'cCloud', face: 'cShadow', accent: 'cTuscan', base: 'gray' }, antenna: '#c99d3a' },
+  { g: 'shop', name: 'Lilac Haze', bg: '#ecebf1', tag: 'dusky lilac',
+    desc: 'Dirty Lilac body, Pure White head, Bloodstone frame and Bubblegum accents. Soft and gentle; lilac-grey sits well on a grey foot.',
+    f: { body: 'cLilac', head: 'cWhite', face: 'cBlood', accent: 'cBubble', base: 'gray' }, antenna: '#d6aba8' },
+  { g: 'shop', name: 'Olive Field', bg: '#e9e9df', tag: 'olive and vanilla',
+    desc: 'Indian Green olive body, Russian Vanilla head, Khaki Brown frame and Coral Blush accents. Warm and earthy; the grey foot is the most visible here.',
+    f: { body: 'cIndian', head: 'cVanilla', face: 'cKhaki', accent: 'cCoral', base: 'gray' }, antenna: '#9c4d45' },
+  { g: 'shop', name: 'Cloud', bg: '#e9ecef', tag: 'pale and minimal',
+    desc: 'Dolphin Grey body, Pure White head, Bloodstone frame and Coral Blush accents. The body is a lighter grey than the foot, so the robot fades from grey to white.',
+    f: { body: 'cDolphin', head: 'cWhite', face: 'cBlood', accent: 'cCoral', base: 'gray' }, antenna: '#9c4d45' },
+];
+for (const p of PALETTES) {
+  p.c = { antenna: p.antenna, socket: '#18181a', lens: '#e8f2f6' };
+  for (const r of PAINTED) p.c[r] = P[p.f[r]][2];
+}
+
+function shopping(p) {
+  const cans = [...new Set(PAINTED.filter(r => r !== 'base').map(r => p.f[r]))];
+  const kit = [];
+  const paint = cans.reduce((a, k) => a + price(k), 0);
+  return { cans, kit, paint, prep: 0, total: paint };
+}
+
+
+  var NAMES = { head: "Scottish Green body, coloured head", scot: "Scottish Green body, black eyes", sage: "Scottish Green and Bubblegum", few: "One can or none, with black", shop: "Three or four cans, grey foot kept" };
+  return {
+    id: "shop", label: "A. Chalk paint, the shop", src: "Cosmos Lac Chalk Effect, ₹449 a can on the labels; shades read from shop photos. The foot stays grey: it was fixed once the electronics were in.", PALETTES: PALETTES, group: function (p) { return NAMES[p.g]; },
+    finish: function (p, r) { return p.f[r] ? P[p.f[r]][3] : null; },
+    roleText: function (p, r) { return p.f[r] ? (P[p.f[r]][0] === "keep" ? "Light Gray PLA+, as printed" : P[p.f[r]][0] === "own" ? "Black spray, on hand" : paintName(p.f[r])) : null; },
+    shop: function (p) {
+      var s = shopping(p);
+      return { title: "Cans to buy in the shop", lines: s.cans.filter(function (k) { return price(k) > 0; }).map(function (k) { return { hex: P[k][2], name: paintName(k) + ", 400 ml", price: inr(price(k)) }; }),
+        total: s.total, summary: s.cans.filter(function (k) { return price(k) > 0; }).length + " cans · " + inr(s.total) };
+    },
+  };
+})();
+
+var SETS = [SET_SHOP, SET_SPRAY, SET_FIL];
+var ROLES = ["body", "head", "face", "accent", "base", "socket", "antenna", "lens"];
+var ROLE_LABEL = { body: "Body shells", head: "Head shells", face: "Glasses frame", accent: "Accents", base: "Foot", socket: "Eye sockets", antenna: "Antennas", lens: "Eye windows" };
+var ROLE_NOTE = { socket: "lens caps, black: seen through the clear windows", antenna: "whips: printed, or heat-shrink in this colour", lens: "clear: not printed or painted" };
+</script>
+
+<script>
+/* ---------- the colourway sheet (no 3D needed) ---------- */
+var CW = { set: 0, i: 0, onChange: null };
+(function () {
+  var restored = false;
+  try { var s = JSON.parse(localStorage.getItem("reachy-print-colourway") || "null"); if (s && SETS[s.set] && SETS[s.set].PALETTES[s.i]) { CW.set = s.set; CW.i = s.i; restored = true; } } catch (e) {}
+  // Default: close to V1's own paint job, a Scottish Green body with black eyes.
+  if (!restored) { var d = SET_SHOP.PALETTES.findIndex(function (p) { return p.name === "Sage & White"; }); if (d >= 0) CW.i = d; }
+  function cur() { return SETS[CW.set].PALETTES[CW.i]; }
+  CW.current = cur;
+  CW.finish = function (r) { return SETS[CW.set].finish(cur(), r); };
+  function render() {
+    var set = SETS[CW.set], p = cur(), s = set.shop(p);
+    document.getElementById("sets").innerHTML = SETS.map(function (x, j) { return '<button type="button" data-set="' + j + '" aria-pressed="' + (j === CW.set) + '">' + x.label + ' (' + x.PALETTES.length + ')</button>'; }).join("");
+    document.getElementById("pnum").textContent = String(CW.i + 1).padStart(2, "0") + " / " + set.PALETTES.length;
+    document.getElementById("pfinish").textContent = s.summary;
+    document.getElementById("pname").textContent = p.name;
+    document.getElementById("pdesc").textContent = p.desc;
+    document.getElementById("roles").innerHTML = ROLES.map(function (r) {
+      var t = set.roleText(p, r);
+      return '<div class="role"><span class="sw" style="background-color:' + p.c[r] + '"></span><span><b>' + ROLE_LABEL[r] + '</b><span class="w">' + esc(t || ROLE_NOTE[r]) + '</span></span></div>';
+    }).join("");
+    document.getElementById("shop").innerHTML = '<b>' + s.title + '</b>' + s.lines.map(function (x) {
+      return '<div class="line">' + (x.hex ? '<span class="sw sm" style="background-color:' + x.hex + '"></span>' : '<span></span>') + '<span>' + esc(x.name) + (x.pnote ? ' <span class="g">' + x.pnote + '</span>' : '') + '</span><span class="pr">' + x.price + '</span></div>';
+    }).join("") + '<div class="line tot"><span></span><span>Total</span><span class="pr">' + inr(s.total) + '</span></div><span class="src">' + esc(set.src) + '</span>';
+    var groups = [], by = {};
+    set.PALETTES.forEach(function (q, j) { var g = set.group(q); if (!by[g]) { by[g] = []; groups.push(g); } by[g].push(j); });
+    document.getElementById("chips").innerHTML = groups.map(function (g) {
+      return '<div><h4>' + esc(g) + '</h4><div class="chips" role="group" aria-label="' + esc(g) + '">' + by[g].map(function (j) {
+        var q = set.PALETTES[j];
+        return '<button type="button" class="chip" data-i="' + j + '" aria-pressed="' + (j === CW.i) + '"><i style="background:linear-gradient(135deg,' + q.c.body + ' 50%,' + (q.c.head) + ' 50%)"></i>' + esc(q.name) + '</button>';
+      }).join("") + '</div></div>';
+    }).join("");
+    document.getElementById("tt").style.background = "radial-gradient(120% 90% at 50% 30%, " + p.bg + ", " + p.bg + " 70%)";
+    try { localStorage.setItem("reachy-print-colourway", JSON.stringify({ set: CW.set, i: CW.i })); } catch (e) {}
+    if (CW.onChange) CW.onChange();
+  }
+  CW.render = render;
+  document.getElementById("sets").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; CW.set = +b.dataset.set; CW.i = 0; render(); });
+  document.getElementById("chips").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; CW.i = +b.dataset.i; render(); });
+  render();
+})();
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+const D = Math.PI / 180;
+const $ = (s) => document.querySelector(s);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const hex = (v) => new THREE.Color(css(v));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Run fn once el is near the screen.
+function whenVisible(el, fn) {
+  if (!("IntersectionObserver" in window)) return fn();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: "300px" });
+  io.observe(el);
+}
+
+function makeView(el) {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  el.appendChild(r.domElement);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+  const ctl = new OrbitControls(cam, r.domElement);
+  ctl.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a908e, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 1.4); scene.add(sun);
+  const back = new THREE.DirectionalLight(0xffffff, 0.6); back.position.set(-1.5, 0.5, -1); scene.add(back);
+  const fit = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  new ResizeObserver(fit).observe(el); fit();
+  let on = true;
+  new IntersectionObserver((es) => { on = es[0].isIntersecting; }).observe(el);
+  r.setAnimationLoop(() => { if (!on) return; ctl.update(); r.render(scene, cam); });
+  return { scene, cam, ctl };
+}
+
+/* ---------- on the robot ---------- */
+let selected = null, byKind = true, hideShells = false, R = null;
+const robotMeshes = [];
+function loadRobot() {
+  if (R) return;
+  $("#robot-msg").innerHTML = "<span>Loading the robot…</span>";
+  R = makeView($("#robot"));
+  R.cam.position.set(330, 260, 420); R.ctl.target.set(0, 130, 0);
+  new GLTFLoader().load("../../media/robot_a.glb", (g) => {
+    const root = g.scene; root.scale.multiplyScalar(1000); // the file is in metres
+    R.scene.add(root); root.updateMatrixWorld(true);
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      let n = o, part = null;
+      while (n && !part) { part = PARTS.find((p) => p.nodes && p.nodes.test(n.name)) || null; n = n.parent; }
+      o.material = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0.05 });
+      robotMeshes.push({ mesh: o, part, shell: !!(part && /body_top|head_back|head_front|body_down/.test(part.id)) });
+    });
+    const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3());
+    R.ctl.target.copy(c); R.cam.position.set(c.x + 300, c.y + 140, c.z + 360);
+    $("#robot-msg").hidden = true;
+    paintRobot();
+  }, (e) => { if (e.total) $("#robot-msg").innerHTML = `<span>Loading the robot… ${Math.round(100 * e.loaded / e.total)} %</span>`; },
+  () => { $("#robot-msg").innerHTML = "<span>The robot model didn't load.</span>"; });
+}
+$("#robot-load").addEventListener("click", loadRobot);
+// On a wide screen, load it when it comes into view; on a phone, wait for the button.
+if (matchMedia("(min-width: 821px)").matches) whenVisible($("#robot"), loadRobot);
+
+function paintRobot() {
+  const col = { ours: hex("--ours"), mod: hex("--mod"), orig: hex("--orig") };
+  const grey = hex("--bought"), acc = hex("--accent");
+  for (const { mesh, part, shell } of robotMeshes) {
+    const m = mesh.material;
+    let c = part ? (byKind ? col[part.k] : new THREE.Color(0xd9d6cf)) : grey, op = part ? 1 : 0.35;
+    if (selected) {
+      if (part && part.id === selected.id) { c = acc; op = 1; }
+      else op = part ? 0.13 : 0.06;
+    }
+    if (hideShells && shell && !(selected && part.id === selected.id)) op = 0;
+    m.color.copy(c); m.opacity = op; m.transparent = op < 1; m.depthWrite = op >= 1; mesh.visible = op > 0;
+  }
+}
+
+/* ---------- on the bed ---------- */
+let B = null, bedMesh = null, bedWant = { plate: "0" };
+const stlCache = {};
+const loadSTL = (path) => (stlCache[path] ||= new Promise((ok, no) => new STLLoader().load(path, ok, undefined, no)));
+function bedView() {
+  if (B) return B;
+  B = makeView($("#bed"));
+  B.cam.position.set(110, 260, 330); B.ctl.target.set(110, 0, 110);
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(220, 2, 220), new THREE.MeshStandardMaterial({ color: 0x2b2f2e, roughness: 0.9 }));
+  plate.position.set(110, -1, 110); g.add(plate);
+  const grid = new THREE.GridHelper(220, 11, 0x6d7774, 0x4b5351); grid.position.set(110, 0.05, 110); g.add(grid);
+  B.scene.add(g);
+  return B;
+}
+async function showOnBed(want) {
+  bedWant = want; bedView();
+  const part = want.part || null, row = part ? null : PLATES.find((r) => r[0] === want.plate);
+  $("#bed-msg").hidden = false; $("#bed-msg").textContent = "Loading…";
+  const path = REPO + (part ? part.file : row[1]);
+  let geo;
+  try { geo = (await loadSTL(path)).clone(); } catch (e) { $("#bed-msg").textContent = "That file didn't load."; return; }
+  if (bedWant !== want) return; // a newer pick arrived meanwhile
+  if (part) {
+    if (part.rx) geo.rotateX(part.rx * D);
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox, c = bb.getCenter(new THREE.Vector3());
+    geo.translate(110 - c.x, 110 - c.y, -bb.min.z - (part.sink || 0));
+  }
+  geo.rotateX(-90 * D); // printer Z up -> scene Y up
+  geo.translate(0, 0, 220); // printer Y=0, the bed's front edge, faces the viewer
+  geo.computeVertexNormals();
+  if (bedMesh) B.scene.remove(bedMesh);
+  bedMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: part ? hex("--" + part.k) : new THREE.Color(0xa7acaa), roughness: 0.7 }));
+  B.scene.add(bedMesh);
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox, c = bb.getCenter(new THREE.Vector3()), size = bb.getSize(new THREE.Vector3()).length();
+  B.ctl.target.copy(c);
+  const d = Math.max(size * 1.6, 140);
+  B.cam.position.set(c.x + d * 0.35, c.y + d * 0.75, c.z + d * 0.75);
+  $("#bed-msg").hidden = true;
+  const link = `<a class="mono" href="${path}">${path.split("/").pop()}</a>`;
+  $("#bed-foot").innerHTML = part
+    ? `<b>${part.name}</b> ×${part.qty} · ${KIND[part.k]} · <span class="mono">${part.box} mm</span> · ${esc(part.sup)} · ${link}`
+    : `<b>Plate ${row[0]}</b> · ${esc(row[2])} · ~${row[3]} h, ${row[4]} g · ${link}`;
+  document.querySelectorAll("#plate-btns button").forEach((b) => b.setAttribute("aria-pressed", String(!part && b.dataset.p === want.plate)));
+}
+whenVisible($("#bed"), () => showOnBed(bedWant));
+
+function select(id) {
+  selected = id ? PARTS.find((p) => p.id === id) : null;
+  document.querySelectorAll(".pcard").forEach((c) => c.classList.toggle("sel", !!selected && c.dataset.id === selected.id));
+  paintRobot();
+  showOnBed(selected ? { part: selected } : { plate: "0" });
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("a")) return;
+  const card = e.target.closest(".pcard");
+  if (card) { select(selected && selected.id === card.dataset.id ? null : card.dataset.id); $(".views").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" }); return; }
+  const pb = e.target.closest("#plate-btns button, button.show");
+  if (pb) {
+    selected = null; document.querySelectorAll(".pcard").forEach((c) => c.classList.remove("sel")); paintRobot();
+    showOnBed({ plate: pb.dataset.p });
+    if (pb.classList.contains("show")) $(".views").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+  }
+});
+document.addEventListener("keydown", (e) => { const c = e.target.closest && e.target.closest(".pcard"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); c.click(); } });
+$("#b-kind").onclick = (e) => { byKind = !byKind; e.currentTarget.setAttribute("aria-pressed", String(byKind)); paintRobot(); };
+$("#b-ghost").onclick = (e) => { hideShells = !hideShells; e.currentTarget.setAttribute("aria-pressed", String(hideShells)); paintRobot(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { paintRobot(); if (bedMesh && selected) bedMesh.material.color.copy(hex("--" + selected.k)); });
+
+/* ---------- the colourway turntable ---------- */
+const FINISH = {
+  chalk: { roughness: .95, clearcoat: 0, metalness: 0 }, matte: { roughness: .82, clearcoat: 0, metalness: 0 },
+  satin: { roughness: .5, clearcoat: .15, metalness: 0 }, gloss: { roughness: .28, clearcoat: .7, metalness: 0 },
+  metal: { roughness: .28, clearcoat: .5, metalness: .5 }, chrome: { roughness: .08, clearcoat: 1, metalness: 1 },
+};
+const ROLE_OF = [
+  [/body_down|body_top/, "body"], [/head_front|head_back/, "head"], [/lens_cap/, "socket"],
+  [/glasses_dolder/, "face"], [/eye_window/, "lens"], [/fisheye_lens|ov4689_camera/, "optics"],
+  [/pollen_antenna_[01]$/, "antenna"],
+  [/antenna_body|antenna_holder|antenna_interface|head_mic|camera_holder/, "accent"],
+  [/foot|base_cap/, "base"],
+];
+whenVisible($("#tt"), () => {
+  const canvas = $("#hero"), stage = $("#tt");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0002; key.shadow.normalBias = 0.002;
+  scene.add(key); scene.add(key.target);
+  const rim = new THREE.DirectionalLight(0xdfe8ff, 0.7); scene.add(rim);
+  const camera = new THREE.PerspectiveCamera(30, 4 / 5, 1, 5000);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.enablePan = false; controls.enableZoom = false;
+  controls.autoRotate = !reduced; controls.autoRotateSpeed = 1.2;
+  const spin = $("#spin");
+  const syncSpin = () => { spin.textContent = controls.autoRotate ? "Pause turntable" : "Spin turntable"; spin.setAttribute("aria-pressed", String(controls.autoRotate)); };
+  spin.addEventListener("click", () => { controls.autoRotate = !controls.autoRotate; syncSpin(); }); syncSpin();
+
+  const mats = {};
+  for (const r of ROLES) mats[r] = new THREE.MeshPhysicalMaterial({ color: "#cccccc", clearcoatRoughness: .2 });
+  Object.assign(mats.lens, { transparent: true, opacity: .16, depthWrite: false, roughness: .02, clearcoat: 1 });
+  Object.assign(mats.socket, FINISH.matte); Object.assign(mats.antenna, FINISH.satin);
+  mats.optics = new THREE.MeshPhysicalMaterial({ color: "#0d0d0f", roughness: .35, clearcoat: .6 });
+  const apply = () => {
+    const p = CW.current();
+    for (const r of ROLES) { mats[r].color.set(p.c[r]); const f = CW.finish(r); if (f && FINISH[f]) Object.assign(mats[r], FINISH[f]); }
+  };
+  CW.onChange = apply;
+
+  const frame = { center: new THREE.Vector3(), radius: 150, front: new THREE.Vector3(0, 0, 1), up: new THREE.Vector3(0, 1, 0) };
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.load("img/print/robot_a_shell.glb", (gltf) => {
+    const model = gltf.scene;
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      let role = "accent";
+      outer: for (let n = o; n; n = n.parent) for (const [re, r] of ROLE_OF) if (re.test(n.name || "")) { role = r; break outer; }
+      o.material = mats[role]; o.castShadow = role !== "lens" && role !== "optics"; o.receiveShadow = true; o.userData.role = role;
+    });
+    const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+    const tall = ["x", "y", "z"].reduce((a, b) => size[a] >= size[b] ? a : b);
+    if (tall === "z") model.rotation.x = -Math.PI / 2; else if (tall === "x") model.rotation.z = Math.PI / 2;
+    model.updateMatrixWorld(true);
+    const groups = () => { const ant = new THREE.Box3(), eyes = new THREE.Box3(), body = new THREE.Box3();
+      model.traverse((o) => { if (!o.isMesh) return; const b = new THREE.Box3().setFromObject(o);
+        if (o.userData.role === "antenna") ant.union(b); if (o.userData.role === "lens") eyes.union(b); if (o.userData.role === "body") body.union(b); });
+      return { ant, eyes, body }; };
+    let gb = groups();
+    const center = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+    if (gb.ant.getCenter(new THREE.Vector3()).y < center.y) { model.rotation.x += Math.PI; model.updateMatrixWorld(true); }
+    const full = new THREE.Box3().setFromObject(model), c = full.getCenter(new THREE.Vector3());
+    model.position.sub(new THREE.Vector3(c.x, full.min.y, c.z)); model.updateMatrixWorld(true);
+    gb = groups();
+    const s2 = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+    frame.center.set(0, s2.y * 0.5, 0); frame.radius = s2.length() * 0.5;
+    const ec = gb.eyes.getCenter(new THREE.Vector3()).sub(gb.body.getCenter(new THREE.Vector3())); ec.y = 0;
+    if (ec.lengthSq() > 1e-9) frame.front.copy(ec.normalize());
+    scene.add(model);
+    const R0 = frame.radius;
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(R0 * 3, 64), new THREE.ShadowMaterial({ opacity: .22 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    const side = new THREE.Vector3().crossVectors(frame.up, frame.front).normalize();
+    key.position.copy(frame.center).addScaledVector(frame.front, R0 * 2).addScaledVector(side, R0 * 1.6).add(new THREE.Vector3(0, R0 * 3, 0));
+    key.target.position.copy(frame.center);
+    const sc = key.shadow.camera; sc.left = -R0 * 1.5; sc.right = R0 * 1.5; sc.top = R0 * 1.5; sc.bottom = -R0 * 1.5; sc.near = R0 * 0.05; sc.far = R0 * 8; sc.updateProjectionMatrix();
+    rim.position.copy(frame.center).addScaledVector(frame.front, -R0 * 2).addScaledVector(side, -R0).add(new THREE.Vector3(0, R0 * 1.5, 0));
+    place();
+    controls.target.copy(frame.center); controls.update();
+    $("#tt-loading").hidden = true;
+    apply(); resize();
+  }, undefined, (err) => { $("#tt-loading").textContent = "The model didn't load."; });
+
+  function place() {
+    const side = new THREE.Vector3().crossVectors(frame.up, frame.front).normalize();
+    const dir = frame.front.clone().multiplyScalar(Math.cos(0.6)).addScaledVector(side, Math.sin(0.6)).normalize();
+    const vfov = THREE.MathUtils.degToRad(camera.fov / 2), hfov = Math.atan(Math.tan(vfov) * camera.aspect);
+    const dist = frame.radius / Math.sin(Math.min(vfov, hfov)) * 1.05;
+    camera.near = frame.radius * 0.02; camera.far = frame.radius * 60;
+    camera.position.copy(frame.center).addScaledVector(dir, dist).add(new THREE.Vector3(0, frame.radius * 0.45, 0));
+    camera.lookAt(frame.center); camera.updateProjectionMatrix();
+  }
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); place();
+  }
+  new ResizeObserver(resize).observe(stage);
+  let on = true;
+  new IntersectionObserver((es) => { on = es[0].isIntersecting; }).observe(stage);
+  renderer.setAnimationLoop(() => { if (!on) return; controls.update(); renderer.render(scene, camera); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Reachy Mini</title>
+<style>
+  :root {
+    --bg: #f5f3ef; --card: #ffffff; --ink: #1d1c1a; --muted: #6b6760; --line: #e3dfd8;
+    --accent: #2f6fde; --accent-ink: #ffffff; --soft: #eef3fd; --ok: #1f8a4c; --warn: #b26b00;
+    --stop: #d92d20; --stop-ink: #ffffff; --track: #dcd7cf; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141414; --card: #1e1e1e; --ink: #f1efea; --muted: #a29d94; --line: #2f2e2c;
+      --accent: #6c9bff; --accent-ink: #0d1424; --soft: #1f2a40; --ok: #4cc47f; --warn: #f0a83a;
+      --stop: #f04438; --stop-ink: #ffffff; --track: #3a3936; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0 16px calc(110px + env(safe-area-inset-bottom));
+  }
+  main { max-width: 960px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 8px; }
+  h1 { font-size: 1.5rem; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+          background: var(--card); border: 1px solid var(--line); font-size: .9rem; white-space: nowrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--stop); } .dot.busy { background: var(--warn); }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  button { font: inherit; border: 0; cursor: pointer; border-radius: 12px; min-height: 52px; padding: 10px 14px;
+           touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+  .move { background: var(--soft); color: var(--ink); font-weight: 600; }
+  .move.running { background: var(--accent); color: var(--accent-ink); }
+  .primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; }
+  .slider label { font-weight: 600; }
+  .slider output { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 5.5em; text-align: right; }
+  .slider input { grid-column: 1 / -1; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; background: transparent; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--track); }
+  input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--track); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%;
+           background: var(--accent); border: 3px solid var(--card); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid var(--card); }
+  input[type=range]:disabled { opacity: .45; }
+  .group { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .group:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .group h3 { margin: 6px 0 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .say { display: flex; gap: 10px; }
+  .say input { flex: 1; min-width: 0; font: inherit; padding: 12px 14px; min-height: 52px; border-radius: 12px;
+               border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+  dt { color: var(--muted); } dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .pulses { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 12px; }
+  .pulse { background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+  .pulse small { display: block; color: var(--muted); font-size: .75rem; }
+  .pulse b { font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+  .stopbar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+             background: linear-gradient(transparent, var(--bg) 30%); }
+  .stop { display: block; width: 100%; max-width: 960px; margin: 0 auto; min-height: 64px; font-size: 1.2rem; font-weight: 700;
+          background: var(--stop); color: var(--stop-ink); letter-spacing: .02em; box-shadow: 0 4px 14px rgba(217,45,32,.35); }
+  .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+           background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: .95rem;
+           opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); }
+  .toast.show { opacity: 1; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tab { flex: 1; min-height: 44px; background: transparent; border: 1px solid var(--line); color: var(--ink); font-weight: 600; }
+  .tab[aria-selected=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .tab small { font-weight: 400; opacity: .8; }
+  .search { width: 100%; font: inherit; padding: 10px 14px; min-height: 48px; margin-bottom: 12px; border-radius: 12px;
+            border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .recorded { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+              max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .rec { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .rec .t { display: flex; width: 100%; justify-content: space-between; gap: 6px; }
+  .rec small { font-weight: 400; font-size: .78rem; color: var(--muted); line-height: 1.25; }
+  .rec.running small { color: inherit; opacity: .85; }
+  .rec .d { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Reachy Mini</h1>
+    <span class="pill" id="state"><span class="dot" id="state-dot"></span><span id="state-text">Connecting…</span></span>
+  </header>
+
+  <div class="grid">
+    <section class="card wide">
+      <h2>Quick moves</h2>
+      <div class="moves" id="moves"></div>
+      <p class="note" id="move-note">Tap a move. One runs at a time.</p>
+    </section>
+
+    <section class="card wide" id="rec-card">
+      <h2>Moves</h2>
+      <div class="tabs" role="tablist" id="rec-tabs">
+        <button class="tab" role="tab" data-lib="emotions" aria-selected="true">Emotions <small id="n-emotions"></small></button>
+        <button class="tab" role="tab" data-lib="dances" aria-selected="false">Dances <small id="n-dances"></small></button>
+      </div>
+      <input class="search" id="rec-search" type="search" placeholder="Search: happy, surprised, dance…" autocomplete="off" enterkeyhint="search">
+      <div class="recorded" id="recorded"></div>
+      <p class="note" id="rec-note">Pollen's recorded emotions and dances, toned down to stay clear of the body.</p>
+    </section>
+
+    <section class="card wide" id="say-card" hidden>
+      <h2>Say something</h2>
+      <form class="say" id="say-form">
+        <input id="say-text" type="text" placeholder="Hello! Nice to meet you." maxlength="500" autocomplete="off" enterkeyhint="send">
+        <button class="primary" type="submit" id="say-btn">Say</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 4px">
+        <h2 style="margin: 0">Pose</h2>
+        <button class="ghost" id="neutral">Neutral</button>
+      </div>
+      <div id="sliders"></div>
+    </section>
+
+    <section class="card">
+      <h2>Status</h2>
+      <dl>
+        <dt>Board</dt><dd id="s-port">–</dd>
+        <dt>Link</dt><dd id="s-conn">–</dd>
+        <dt>Doing</dt><dd id="s-busy">–</dd>
+        <dt>Board restarts</dt><dd id="s-resets">–</dd>
+      </dl>
+      <div class="pulses" id="pulses"></div>
+      <p class="note">Pulses are the servo signals in microseconds (about 500–2500).</p>
+    </section>
+  </div>
+</main>
+
+<div class="stopbar"><button class="stop" id="stop">Stop / hold</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const CHANNELS = ["Arm 1", "Arm 2", "Arm 3", "Arm 4", "Arm 5", "Arm 6", "Body", "Antenna R", "Antenna L"];
+const SLIDERS = [
+  ["Head position", [["x", "Forward / back", "mm"], ["y", "Left / right", "mm"], ["z", "Up / down", "mm"]]],
+  ["Head angle", [["roll", "Tilt", "°"], ["pitch", "Nod", "°"], ["yaw", "Turn", "°"]]],
+  ["Body and antennas", [["body_yaw", "Body turn", "°"], ["antenna_right", "Right antenna", "°"], ["antenna_left", "Left antenna", "°"]]],
+];
+const NAMES = { wake_up: "Wake up", goto_sleep: "Sleep", antennas_happy: "Happy", antennas_sad: "Sad", look_around: "Look around" };
+const pretty = (n) => {
+  if (n.startsWith("move:")) n = n.slice(5);
+  return NAMES[n] || n.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+};
+
+let inputs = {}, moveButtons = {}, busy = false, lastTouch = 0;
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+async function request(path, opt) {
+  const r = await fetch(path, opt);
+  let data = {}; try { data = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error(data.detail || r.statusText); err.status = r.status; throw err; }
+  return data;
+}
+const get = (path) => request(path, { cache: "no-store" });
+const api = (path, body) => request(path, body === undefined ? { method: "POST" }
+  : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+function busyMessage(err) {
+  if (err.status === 409) { const what = String(err.message).replace(/^busy:\s*/, ""); return what ? `Busy: ${pretty(what)}` : "Busy"; }
+  return `Problem: ${err.message}`;
+}
+
+// --- sliders, streamed at most every 50 ms (about 20 Hz), latest value wins ---------
+let pending = null, inFlight = false, lastSent = 0;
+function pose() { const p = {}; for (const k in inputs) p[k] = Number(inputs[k].value); return p; }
+function queuePose() { pending = pose(); lastTouch = Date.now(); pump(); }
+async function pump() {
+  if (inFlight || !pending) return;
+  const wait = 50 - (Date.now() - lastSent);
+  if (wait > 0) { clearTimeout(pump.t); pump.t = setTimeout(pump, wait); return; }
+  const p = pending; pending = null; inFlight = true; lastSent = Date.now();
+  try { await api("/api/pose", p); }
+  catch (e) { toast(busyMessage(e)); }
+  finally { inFlight = false; if (pending) pump(); }
+}
+
+function buildSliders(limits) {
+  const root = $("sliders");
+  for (const [title, items] of SLIDERS) {
+    const g = document.createElement("div"); g.className = "group";
+    g.innerHTML = `<h3>${title}</h3>`;
+    for (const [key, label, unit] of items) {
+      const [lo, hi] = limits[key];
+      const w = document.createElement("div"); w.className = "slider";
+      w.innerHTML = `<label for="sl-${key}">${label}</label><output id="out-${key}">0 ${unit}</output>
+        <input type="range" id="sl-${key}" min="${lo}" max="${hi}" step="${unit === "mm" ? 0.5 : 1}" value="0">`;
+      g.appendChild(w);
+      const inp = w.querySelector("input"), out = w.querySelector("output");
+      inp.addEventListener("input", () => { out.textContent = `${Number(inp.value).toFixed(unit === "mm" ? 1 : 0)} ${unit}`; queuePose(); });
+      inp.unit = unit; inp.out = out; inputs[key] = inp;
+    }
+    root.appendChild(g);
+  }
+}
+
+function showPose(p) {
+  if (!p || Date.now() - lastTouch < 1200) return;  // don't fight a finger
+  for (const k in inputs) {
+    const inp = inputs[k]; if (document.activeElement === inp) continue;
+    inp.value = p[k]; inp.out.textContent = `${Number(p[k]).toFixed(inp.unit === "mm" ? 1 : 0)} ${inp.unit}`;
+  }
+}
+
+// --- moves ---------------------------------------------------------------------
+function buildMoves(names) {
+  for (const n of names) {
+    if (n === "neutral") continue;  // has its own button
+    const b = document.createElement("button"); b.className = "move"; b.textContent = pretty(n);
+    b.addEventListener("click", async () => {
+      try { await api(`/api/behavior/${encodeURIComponent(n)}`); setBusy(true, n); }
+      catch (e) { toast(busyMessage(e)); }
+    });
+    $("moves").appendChild(b); moveButtons[n] = b;
+  }
+}
+
+// --- recorded moves (emotions, dances) -------------------------------------------
+let recorded = { emotions: [], dances: [] }, recLib = "emotions";
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function buildRecorded(data) {
+  recorded = data;
+  for (const lib in data) {
+    const n = $(`n-${lib}`); if (n) n.textContent = data[lib].length;
+    for (const m of data[lib]) {
+      const key = `move:${m.name}`;
+      const b = document.createElement("button"); b.className = "move rec"; b.title = m.description || m.name;
+      b.innerHTML = `<span class="t"><span>${esc(pretty(m.name))}</span><small class="d">${m.duration.toFixed(1)} s</small></span>`
+        + (m.short ? `<small>${esc(m.short)}</small>` : "");
+      b.dataset.lib = lib; b.dataset.find = `${m.name} ${m.description}`.toLowerCase().replace(/_/g, " ");
+      b.addEventListener("click", async () => {
+        try { await api(`/api/moves/${encodeURIComponent(m.name)}`); setBusy(true, key); }
+        catch (e) { toast(busyMessage(e)); }
+      });
+      b.disabled = busy;
+      $("recorded").appendChild(b); moveButtons[key] = b;
+    }
+  }
+  if (!data.emotions.length && !data.dances.length) {
+    $("rec-note").textContent = "No recorded moves on this computer yet. Run `reachy moves` once to download them.";
+  }
+  filterRecorded();
+}
+
+function filterRecorded() {
+  const q = $("rec-search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  for (const b of $("recorded").children) {
+    const searching = q.length > 0;  // a search looks in both libraries
+    b.hidden = !(searching ? q.every((w) => b.dataset.find.includes(w)) : b.dataset.lib === recLib);
+  }
+  for (const t of $("rec-tabs").children) t.setAttribute("aria-selected", String(!q.length && t.dataset.lib === recLib));
+}
+for (const t of $("rec-tabs").children) {
+  t.addEventListener("click", () => { recLib = t.dataset.lib; $("rec-search").value = ""; filterRecorded(); });
+}
+$("rec-search").addEventListener("input", filterRecorded);
+
+function setBusy(isBusy, name) {
+  busy = isBusy;
+  for (const n in moveButtons) { moveButtons[n].disabled = isBusy; moveButtons[n].classList.toggle("running", isBusy && n === name); }
+  for (const k in inputs) inputs[k].disabled = isBusy;
+  $("move-note").textContent = isBusy ? `Busy: ${pretty(name || "moving")}. Press Stop to cut it short.` : "Tap a move. One runs at a time.";
+  $("s-busy").textContent = isBusy ? pretty(name || "moving") : "Nothing (ready)";
+}
+
+$("neutral").addEventListener("click", async () => {
+  try { await api("/api/neutral"); setBusy(true, "neutral"); } catch (e) { toast(busyMessage(e)); }
+});
+$("stop").addEventListener("click", async () => {
+  pending = null;
+  try { const r = await api("/api/stop"); setBusy(false); lastTouch = 0; showPose(r.pose); toast("Stopped. Holding this pose."); }
+  catch (e) { toast("Could not reach the robot"); }
+});
+$("say-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const text = $("say-text").value.trim(); if (!text) return;
+  try { await api("/api/say", { text }); $("say-text").value = ""; toast("Speaking…"); }
+  catch (e) { toast(e.status === 409 ? "Still speaking, one moment" : busyMessage(e)); }
+});
+
+// --- status --------------------------------------------------------------------
+function showStatus(s) {
+  $("s-port").textContent = s.simulated ? "Simulated (no robot attached)" : s.port;
+  $("s-conn").textContent = s.connected ? "Connected" : "Disconnected";
+  $("s-resets").textContent = s.resets ? `${s.resets} (power dip?)` : "0";
+  const box = $("pulses"); box.innerHTML = "";
+  s.pulses.forEach((v, i) => {
+    const d = document.createElement("div"); d.className = "pulse";
+    d.innerHTML = `<small>${CHANNELS[i] || "Ch " + i}</small><b>${v}</b>`; box.appendChild(d);
+  });
+  if (s.busy !== busy || (s.busy && !moveButtons[s.behaviour]?.classList.contains("running"))) setBusy(s.busy, s.behaviour);
+  if (!s.busy) $("s-busy").textContent = s.speaking ? "Speaking" : "Nothing (ready)";
+  const dot = $("state-dot");
+  dot.className = "dot " + (!s.connected ? "bad" : s.busy ? "busy" : "ok");
+  $("state-text").textContent = !s.connected ? "Disconnected" : s.busy ? "Busy" : s.simulated ? "Ready (simulated)" : "Ready";
+  if (!s.busy) showPose(s.pose);
+}
+
+async function poll() {
+  try { showStatus(await get("/api/status")); }
+  catch (e) {
+    $("state-dot").className = "dot bad"; $("state-text").textContent = "Server offline";
+    $("s-conn").textContent = "Disconnected";
+  }
+  setTimeout(poll, 400);
+}
+
+(async function start() {
+  try {
+    const info = await get("/api/info");
+    buildSliders(info.limits); buildMoves(info.behaviors);
+    $("say-card").hidden = !info.say;
+  } catch (e) { toast("Could not reach the robot's server"); setTimeout(start, 2000); return; }
+  try { buildRecorded(await get("/api/moves")); } catch (e) { $("rec-note").textContent = "Could not load the recorded moves."; }
+  poll();
+})();
+</script>
+</body>
+</html>

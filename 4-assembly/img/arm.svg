@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 640 290" role="img" aria-label="Crank arm side view: servo, horn in the arm's recess, two M2 self-tapping screws, ball stud 40 millimetres out with its centre 7 millimetres above the horn plane"><style>svg{--sheet:#ffffff;--ink:#17202a;--muted:#5a6573;--accent:#1f62a8;--code-bg:#edf0f3;--pcb:#dcefe1;--pcb-edge:#3d8a56;--pin:#b8862a;--w-red:#d23a2e;--w-black:#1e242b;--w-orange:#e8861a;--w-brown:#7b4a24;--w-green:#2a9a4c;--w-white:#ffffff;--wedge:#8995a2;background:#fff}
+svg.dg { display: block; width: 100%; height: auto; max-width: 100%; color: var(--ink); font: 11px ui-monospace,Menlo,monospace; }
+.dg text { fill: currentColor; }
+.dg .lbl { font: 600 12px -apple-system,Segoe UI,Helvetica,Arial,sans-serif; }
+.dg .sm { font-size: 10.5px; }
+.dg .big { font: 700 20px ui-monospace,Menlo,monospace; }
+.dg .mut { fill: var(--muted); }
+.dg .acc { fill: var(--accent); }
+.dg .tr { fill: var(--w-red); font-weight: 600; }
+.dg .box { fill: var(--sheet); stroke: currentColor; stroke-width: 1.5; }
+.dg .pcb { fill: var(--pcb); stroke: var(--pcb-edge); stroke-width: 1.5; }
+.dg .pin { fill: var(--pin); }
+.dg .part { fill: var(--code-bg); stroke: currentColor; stroke-width: 1.2; }
+.dg .ln { fill: none; stroke: currentColor; stroke-width: 1; }
+.dg .ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.dg .cut { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.dg .dim { fill: none; stroke: var(--accent); stroke-width: 1; }
+.dg .dimh { fill: var(--accent); }
+.dg .dot { fill: currentColor; }
+.dg .we { fill: none; stroke: var(--wedge); stroke-linecap: round; stroke-linejoin: round; }
+.dg .w { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dg .wr { stroke: var(--w-red); } .dg .wk { stroke: var(--w-black); } .dg .wo { stroke: var(--w-orange); }
+.dg .wb { stroke: var(--w-brown); } .dg .wg { stroke: var(--w-green); } .dg .ww { stroke: var(--w-white); }
+.dg .wi { stroke: currentColor; }
+.dg .jg { fill: var(--w-green); }</style><rect width="100%" height="100%" fill="#fff"/><path d="M150 112 V200" class="ghost"/><path d="M310 112 V200" class="ghost"/><rect x="90" y="196" width="120" height="60" rx="4" class="part"/><text x="150" y="232" class="mut" text-anchor="middle">MG90S</text><rect x="144" y="186" width="12" height="10" class="part"/><rect x="118" y="154" width="226" height="26" rx="8" class="box"/><rect x="124" y="172" width="98" height="8" class="ghost"/><path d="M344 170 H376" class="ln"/><text x="382" y="174" class="sm">crank arm</text><rect x="186" y="148" width="4" height="30" class="part"/><rect x="202" y="148" width="4" height="30" class="part"/><rect x="182" y="144" width="12" height="5" class="part"/><rect x="198" y="144" width="12" height="5" class="part"/><text x="196" y="136" class="sm" text-anchor="middle">2 × M2 × 6 self-tap</text><rect x="308" y="126" width="4" height="70" class="part"/><circle cx="310" cy="152" r="12" class="box"/><rect x="302" y="120" width="16" height="8" class="part"/><rect x="300" y="180" width="20" height="8" class="part"/><path d="M318 124 H376" class="ln"/><text x="382" y="128" class="sm">M3 × 20, cut to 18</text><path d="M322 148 H376" class="ln"/><text x="382" y="152" class="sm">hollow ball</text><path d="M320 186 H376" class="ln"/><text x="382" y="190" class="sm">M3 nut in its trap</text><path d="M130 176 L70 120" class="ln"/><text x="70" y="112" class="sm" text-anchor="middle">horn, in the recess</text><path d="M282 152 V180" class="dim"/><path d="M282 152 l-3.5 -7 h7 z" class="dimh"/><path d="M282 180 l-3.5 7 h7 z" class="dimh"/><text x="276" y="170" class="acc sm" text-anchor="end">7 mm</text><path d="M150 256 V282" class="ghost"/><path d="M310 200 V282" class="ghost"/><path d="M150 274 H310" class="dim"/><path d="M150 274 l7 -3.5 v7 z" class="dimh"/><path d="M310 274 l-7 -3.5 v7 z" class="dimh"/><text x="230" y="268" class="acc sm" text-anchor="middle">40 mm crank</text></svg>

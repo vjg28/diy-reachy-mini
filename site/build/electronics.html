@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronics · Reachy Mini Off-the-Shelf Build</title>
+<meta name="description" content="How the Reachy Mini hobby build's electronics fit together: two supplies, one ground wire, one soldered header card. The pin map, soldering steps, wire routes, power, audio, the history and troubleshooting.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Page-specific styles. Shared tokens and the base come from ../assets/site.css. */
+:root {
+  --c-usb: #2f74c0; --c-pwr: #d23a2e; --c-gnd: #1e242b; --c-sig: #e8861a; --c-sig-ink: #b8650f;
+  --c-aud: #8a4fc0; --c-mic: #c0407a; --c-brown: #7b4a24;
+  --zone: #eef3f1; --zone-edge: #d3ddd9; --node: #ffffff; --halo: #f3f5f4;
+  --ok: #1f7a4a; --stop: #b0302a; --ph: #e9eeec;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-usb: #5fa2ea; --c-pwr: #f0665b; --c-gnd: #cfd6d3; --c-sig: #f0a040; --c-sig-ink: #f0a040;
+    --c-aud: #b48ae6; --c-mic: #e77aa8; --c-brown: #c08a5c;
+    --zone: #141c19; --zone-edge: #2a3732; --node: #1b2522; --halo: #0f1513;
+    --ok: #6fd19b; --stop: #f08a82; --ph: #1b2522;
+  }
+}
+:root[data-theme="dark"] {
+  --c-usb: #5fa2ea; --c-pwr: #f0665b; --c-gnd: #cfd6d3; --c-sig: #f0a040; --c-sig-ink: #f0a040;
+  --c-aud: #b48ae6; --c-mic: #e77aa8; --c-brown: #c08a5c;
+  --zone: #141c19; --zone-edge: #2a3732; --node: #1b2522; --halo: #0f1513;
+  --ok: #6fd19b; --stop: #f08a82; --ph: #1b2522;
+}
+html { scroll-padding-top: 64px; }
+/* .section's padding shorthand in site.css zeroes .wrap's side gutter: put it back */
+.wrap.section, header.wrap, footer.wrap { padding-left: 16px; padding-right: 16px; }
+header.hero { padding-top: 48px; padding-bottom: 20px; display: grid; gap: 18px; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; max-width: 18ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-top: 6px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { font: 600 13px/1 var(--body); padding: 8px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); text-decoration: none; }
+body.site .jump a { color: var(--ink); }
+.jump a:hover { border-color: var(--accent); }
+h3 { font-family: var(--display); font-stretch: 85%; }
+.section > .head p + p { margin-top: 0; }
+.prose { display: grid; gap: 12px; max-width: 72ch; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+/* ---------- the system diagram ---------- */
+.sysbox { background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+.chip { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 var(--body); padding: 9px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+.chip i { width: 18px; height: 5px; border-radius: 3px; background: currentColor; flex: none; }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--ink); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip.k-usb i { background: var(--c-usb); } .chip.k-power i { background: var(--c-pwr); } .chip.k-ground i { background: var(--c-gnd); }
+.chip.k-signal i { background: var(--c-sig); } .chip.k-audio i { background: var(--c-aud); } .chip.k-all i { background: linear-gradient(90deg, var(--c-usb), var(--c-pwr), var(--c-sig), var(--c-aud)); }
+.syswrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sys { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .sys { min-width: 760px; } .swipe { display: block !important; } }
+.swipe { display: none; font: 600 12px/1 var(--mono); color: var(--muted); padding: 8px 16px 0; }
+.sys .zone rect { fill: var(--zone); stroke: var(--zone-edge); }
+.sys .zone text { font: 700 11px var(--mono); letter-spacing: .1em; fill: var(--muted); }
+.sys .wire path { fill: none; stroke-linejoin: round; stroke-linecap: round; transition: opacity .2s; }
+.sys .wire .halo { stroke: var(--zone); stroke-width: 9; }
+.sys .wire .line { stroke-width: 3.6; }
+.sys .lead .halo { stroke-width: 5; }
+.sys .lead .line { stroke-width: 2.6; }
+.sys .w-usb .line { stroke: var(--c-usb); }
+.sys .w-power .line { stroke: var(--c-pwr); }
+.sys .w-ground .line { stroke: var(--c-gnd); }
+.sys .w-link .line { stroke-dasharray: 7 5; stroke-width: 4.5; }
+.sys .w-signal .line { stroke: var(--c-sig); }
+.sys .lead.w-ground .line { stroke: var(--c-brown); }
+.sys .w-audio .line { stroke: var(--c-aud); }
+.sys .w-mic .line { stroke: var(--c-mic); }
+.sys .wl { font: 700 12px var(--body); paint-order: stroke; stroke: var(--zone); stroke-width: 4px; stroke-linejoin: round; transition: opacity .2s; }
+.sys .wl.w-usb { fill: var(--c-usb); } .sys .wl.w-power { fill: var(--c-pwr); } .sys .wl.w-ground { fill: var(--c-gnd); }
+.sys .wl.w-signal { fill: var(--c-sig-ink); } .sys .wl.w-audio { fill: var(--c-aud); } .sys .wl.w-mic { fill: var(--c-mic); }
+.sys .node { cursor: pointer; transition: opacity .2s; }
+.sys .node rect { fill: var(--node); stroke: var(--ink); stroke-width: 1.5; }
+.sys .node .nt { font: 700 16px var(--body); fill: var(--ink); }
+.sys .node .ns { font: 400 12px var(--mono); fill: var(--muted); }
+.sys .node:hover rect, .sys .node:focus-visible rect, .sys .node.sel rect { stroke: var(--accent); stroke-width: 3; }
+.sys .node:focus { outline: none; }
+.sys.focus .wire:not(.on) { opacity: .1; }
+.sys.focus .wl:not(.on) { opacity: .15; }
+.sys.focus .node:not(.on) { opacity: .45; }
+.sys.focus .wire.on .line { stroke-width: 5; }
+.sys.focus .lead.on .line { stroke-width: 3.2; }
+.sysinfo { padding: 14px 16px 18px; border-top: 1px solid var(--rule); display: grid; gap: 4px; min-height: 96px; }
+.sysinfo b { font: 800 1.15rem/1.2 var(--display); font-stretch: 85%; }
+.sysinfo p { color: var(--muted); max-width: 80ch; }
+
+/* ---------- figures, steps, photo slots ---------- */
+.fig { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 12px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.fig img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.fig figcaption b { color: var(--ink); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: st; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; align-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; counter-increment: st; }
+.step .txt { display: grid; gap: 8px; align-content: start; }
+.step .txt h3 { font-size: 1.25rem; font-weight: 750; display: flex; gap: 10px; align-items: baseline; }
+.step .txt h3::before { content: counter(st); font: 600 13px/1 var(--mono); color: var(--sheet); background: var(--accent); border-radius: 999px; min-width: 26px; height: 26px; display: inline-grid; place-items: center; flex: none; transform: translateY(-2px); }
+.step .txt p, .step .txt li { color: var(--muted); }
+.step .txt ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.step img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); }
+.step .imgs { display: grid; gap: 10px; }
+@media (max-width: 760px) { .step { grid-template-columns: 1fr; } }
+.photo-slot { margin: 0; align-self: start; border: 1.5px dashed var(--rule); border-radius: 10px; padding: 10px 14px; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.photo-slot b { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-right: 4px; }
+.fig.real a { display: block; }
+.fig.real img { width: auto; max-width: 100%; max-height: 460px; margin-inline: auto; background: var(--ph); }
+.step .fig.real img { border: 0; }
+.step .imgs:has(> .real + .real) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.big { padding: 0; overflow: hidden; }
+.big img { border-radius: 0; }
+.big figcaption { padding: 0 14px 14px; }
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; }
+.warn { border-left: 3px solid var(--stop); background: var(--hot-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; }
+.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: r; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 34px 1fr; gap: 10px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; }
+.rules li::before { content: counter(r); font: 800 1.5rem/1 var(--display); color: var(--hot); }
+.rules b { color: var(--ink); }
+.rules span { color: var(--muted); }
+td.m, .m { font-family: var(--mono); font-size: .85em; white-space: nowrap; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.chain { display: block; width: 100%; height: auto; }
+.chain text { font: 600 13px var(--body); fill: var(--ink); }
+.chain .mut { font: 400 11.5px var(--mono); fill: var(--muted); }
+.chain rect.b { fill: var(--node); stroke: var(--ink); stroke-width: 1.4; }
+.chain .zl { font: 700 10.5px var(--mono); letter-spacing: .1em; fill: var(--muted); }
+video { display: block; width: 100%; height: auto; background: #111; }
+
+/* ---------- history ---------- */
+.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; position: relative; }
+.tl li { display: grid; grid-template-columns: 110px 1fr; gap: 18px; padding: 0 0 26px; position: relative; }
+.tl li::before { content: ""; position: absolute; left: 124px; top: 8px; bottom: -8px; width: 2px; background: var(--rule); }
+.tl li:last-child::before { display: none; }
+.tl li::after { content: ""; position: absolute; left: 119px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.tl .when { font: 600 13px/1.4 var(--mono); color: var(--muted); text-align: right; padding-right: 26px; }
+.tl .ev { padding-left: 22px; display: grid; gap: 6px; }
+.tl h3 { font-size: 1.2rem; font-weight: 750; }
+.tl p { color: var(--muted); max-width: 70ch; }
+.tl .fromto { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .92rem; }
+.tl .fromto s { color: var(--muted); }
+.tl .fromto b { color: var(--accent); }
+@media (max-width: 640px) {
+  .tl li { grid-template-columns: 1fr; gap: 4px; padding-left: 24px; }
+  .tl li::before { left: 5px; } .tl li::after { left: 0; }
+  .tl .when { text-align: left; padding: 0; } .tl .ev { padding-left: 0; }
+}
+/* ---------- troubleshooting ---------- */
+.ts { display: grid; gap: 10px; }
+.ts details { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 0 16px; }
+.ts summary { cursor: pointer; padding: 14px 0; font-weight: 700; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+.ts summary::-webkit-details-marker { display: none; }
+.ts summary::before { content: "+"; font: 700 16px/1 var(--mono); color: var(--accent); width: 14px; flex: none; }
+.ts details[open] summary::before { content: "−"; }
+.ts .a { padding: 0 0 16px 24px; display: grid; gap: 8px; color: var(--muted); }
+.ts .a b { color: var(--ink); }
+</style>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="site">
+
+<header class="wrap hero">
+  <span class="eyebrow">Build · step 3 · electronics</span>
+  <h1>Two cables in. Nine motors, an eye, ears and a voice.</h1>
+  <p class="lede">Everything electrical in the robot, from the big picture down to the hole numbers. Read the top to see how it fits together. Scroll down when you are ready to solder the one card and plug everything in.</p>
+  <div class="stats">
+    <div class="stat"><b>2</b><span>power supplies that never mix</span></div>
+    <div class="stat"><b>1</b><span>ground wire joins them</span></div>
+    <div class="stat"><b>1</b><span>small card to solder</span></div>
+    <div class="stat"><b>9</b><span>servos on 9 pins</span></div>
+  </div>
+  <nav class="jump" aria-label="On this page">
+    <a href="#map">The picture</a><a href="#pins">Pin map</a><a href="#card">Solder the card</a><a href="#where">Where it sits</a><a href="#routes">Wire routes</a><a href="#power">Power and ground</a><a href="#audio">Audio</a><a href="#history">How we got here</a><a href="#trouble">Troubleshooting</a>
+  </nav>
+</header>
+
+<main>
+<!-- ================= THE PICTURE ================= -->
+<section class="wrap section" id="map" style="padding-top:24px">
+  <div class="head">
+    <span class="eyebrow">The big picture</span>
+    <h2>How it all connects</h2>
+    <p class="lede">The laptop does the thinking. One USB cable carries everything it needs to see, hear and talk. A wall adapter carries the muscle power. Tap a colour, or any box, to follow one path.</p>
+  </div>
+  <figure class="sysbox" id="sysfig">
+    <div class="chips" role="group" aria-label="Show one kind of wire">
+      <button class="chip k-all" type="button" data-k="all" aria-pressed="true"><i></i>Everything</button>
+      <button class="chip k-usb" type="button" data-k="usb" aria-pressed="false"><i></i>USB: data + logic power</button>
+      <button class="chip k-power" type="button" data-k="power" aria-pressed="false"><i></i>Servo power, 5 V</button>
+      <button class="chip k-ground" type="button" data-k="ground" aria-pressed="false"><i></i>Ground</button>
+      <button class="chip k-signal" type="button" data-k="signal" aria-pressed="false"><i></i>Servo signals</button>
+      <button class="chip k-audio" type="button" data-k="audio" aria-pressed="false"><i></i>Audio</button>
+    </div>
+    <span class="swipe">← swipe to see the whole drawing →</span>
+    <div class="syswrap">
+<svg class="sys" viewBox="0 0 1000 636" role="img" aria-labelledby="sysT sysD">
+<title id="sysT">How the electronics connect</title>
+<desc id="sysD">The laptop USB cable enters the foot and climbs to the USB hub in the head, which feeds the camera, the sound card and, back down the neck, the RP2040-Zero in the body bay. The 5 V adapter enters the foot through a DC jack and switch and goes to the header card's screw terminal, which powers the nine servos and the amplifier. One wire joins the RP2040 ground to the servo ground.</desc>
+<g class="zone"><rect x="16" y="16" width="194" height="608" rx="14"/><text x="198" y="36" text-anchor="end">OUTSIDE THE ROBOT</text></g>
+<g class="zone"><rect x="226" y="16" width="758" height="284" rx="14"/><text x="972" y="36" text-anchor="end">HEAD</text></g>
+<g class="zone"><rect x="226" y="316" width="226" height="308" rx="14"/><text x="238" y="336" text-anchor="start">FOOT</text></g>
+<g class="zone"><rect x="464" y="316" width="520" height="308" rx="14"/><text x="972" y="336" text-anchor="end">BODY · ELECTRONICS BAY</text></g>
+<g class="wires">
+<g class="wire w-usb" data-ends="laptop usbc"><path class="halo" d="M194,105 H218 V381 H244"/><path class="line" d="M194,105 H218 V381 H244"/></g>
+<g class="wire w-usb" data-ends="usbc hub"><path class="halo" d="M339,350 V262 H446 V160 H484"/><path class="line" d="M339,350 V262 H446 V160 H484"/></g>
+<g class="wire w-usb" data-ends="hub cam"><path class="halo" d="M650,116 H676 V61 H700"/><path class="line" d="M650,116 H676 V61 H700"/></g>
+<g class="wire w-usb" data-ends="hub snd"><path class="halo" d="M650,137 H700"/><path class="line" d="M650,137 H700"/></g>
+<g class="wire w-usb" data-ends="hub rp"><path class="halo" d="M606,190 V346"/><path class="line" d="M606,190 V346"/></g>
+<g class="wire w-power" data-ends="adapter jack"><path class="halo" d="M194,498 H220 V488 H244"/><path class="line" d="M194,498 H220 V488 H244"/></g>
+<g class="wire w-ground" data-ends="adapter jack"><path class="halo" d="M194,512 H226 V500 H244"/><path class="line" d="M194,512 H226 V500 H244"/></g>
+<g class="wire w-power" data-ends="jack card"><path class="halo" d="M434,488 H484"/><path class="line" d="M434,488 H484"/></g>
+<g class="wire w-ground" data-ends="jack card"><path class="halo" d="M434,500 H484"/><path class="line" d="M434,500 H484"/></g>
+<g class="wire w-power" data-ends="card amp"><path class="halo" d="M650,478 H672 V236 H700"/><path class="line" d="M650,478 H672 V236 H700"/></g>
+<g class="wire w-ground" data-ends="card amp"><path class="halo" d="M650,490 H684 V248 H700"/><path class="line" d="M650,490 H684 V248 H700"/></g>
+<g class="wire w-ground w-link" data-ends="rp card"><path class="halo" d="M500,410 V460"/><path class="line" d="M500,410 V460"/></g>
+<g class="wire w-signal" data-ends="rp card"><path class="halo" d="M630,410 V460"/><path class="line" d="M630,410 V460"/></g>
+<g class="wire w-audio" data-ends="snd amp"><path class="halo" d="M785,166 V212"/><path class="line" d="M785,166 V212"/></g>
+<g class="wire w-audio" data-ends="amp spk"><path class="halo" d="M785,270 V392"/><path class="line" d="M785,270 V392"/></g>
+<g class="wire w-mic" data-ends="mic snd"><path class="halo" d="M884,137 H870"/><path class="line" d="M884,137 H870"/></g>
+<g class="wire lead w-signal s-o" data-ends="card srv6"><path class="halo" d="M567.0,540.0 L567.0,562.0"/><path class="line" d="M567.0,540.0 L567.0,562.0"/></g>
+<g class="wire lead w-power s-r" data-ends="card srv6"><path class="halo" d="M570.2,540.0 L570.2,562.0"/><path class="line" d="M570.2,540.0 L570.2,562.0"/></g>
+<g class="wire lead w-ground s-b" data-ends="card srv6"><path class="halo" d="M563.8,540.0 L563.8,562.0"/><path class="line" d="M563.8,540.0 L563.8,562.0"/></g>
+<g class="wire lead w-signal s-o" data-ends="card yaw"><path class="halo" d="M484.0,530.0 L458.0,530.0 L458.0,580.0 L434.0,580.0"/><path class="line" d="M484.0,530.0 L458.0,530.0 L458.0,580.0 L434.0,580.0"/></g>
+<g class="wire lead w-power s-r" data-ends="card yaw"><path class="halo" d="M484.0,533.2 L461.2,533.2 L461.2,583.2 L434.0,583.2"/><path class="line" d="M484.0,533.2 L461.2,533.2 L461.2,583.2 L434.0,583.2"/></g>
+<g class="wire lead w-ground s-b" data-ends="card yaw"><path class="halo" d="M484.0,526.8 L454.8,526.8 L454.8,576.8 L434.0,576.8"/><path class="line" d="M484.0,526.8 L454.8,526.8 L454.8,576.8 L434.0,576.8"/></g>
+<g class="wire lead w-signal s-o" data-ends="card ant"><path class="halo" d="M484.0,470.0 L466.0,470.0 L466.0,75.0 L434.0,75.0"/><path class="line" d="M484.0,470.0 L466.0,470.0 L466.0,75.0 L434.0,75.0"/></g>
+<g class="wire lead w-power s-r" data-ends="card ant"><path class="halo" d="M484.0,473.2 L462.8,473.2 L462.8,78.2 L434.0,78.2"/><path class="line" d="M484.0,473.2 L462.8,473.2 L462.8,78.2 L434.0,78.2"/></g>
+<g class="wire lead w-ground s-b" data-ends="card ant"><path class="halo" d="M484.0,466.8 L469.2,466.8 L469.2,71.8 L434.0,71.8"/><path class="line" d="M484.0,466.8 L469.2,466.8 L469.2,71.8 L434.0,71.8"/></g>
+</g><g class="wlabels">
+<text class="wl w-usb" data-ends="laptop usbc" transform="translate(204 250) rotate(-90)" text-anchor="middle">USB-C cable</text>
+<text class="wl w-usb" data-ends="usbc hub" x="345" y="330" text-anchor="start"><tspan x="345" dy="0">cut A-to-C data cable</tspan><tspan x="345" dy="14">~75 cm, up the middle</tspan></text>
+<text class="wl w-usb" data-ends="hub rp" transform="translate(598 268) rotate(-90)" text-anchor="middle">RP2040’s USB</text>
+<text class="wl w-power" data-ends="jack card" x="339" y="442" text-anchor="middle"><tspan x="339" dy="0">red / black, up through slot C</tspan></text>
+<text class="wl w-power" data-ends="card amp" transform="translate(663 360) rotate(-90)" text-anchor="middle">V + G pair up the neck</text>
+<text class="wl w-ground w-link" data-ends="rp card" x="506" y="430" text-anchor="start"><tspan x="506" dy="0">GND → G row</tspan></text>
+<text class="wl w-signal" data-ends="rp card" x="624" y="452" text-anchor="end"><tspan x="624" dy="0">GP0–GP8 → S</tspan></text>
+<text class="wl w-audio" data-ends="snd amp" x="796" y="193" text-anchor="start"><tspan x="796" dy="0">AUX, one end cut → L · G · R</tspan></text>
+<text class="wl w-audio" data-ends="amp spk" x="796" y="374" text-anchor="start"><tspan x="796" dy="0">speaker pair down the neck</tspan></text>
+<text class="wl w-signal" data-ends="card srv6 yaw ant" x="574" y="556" text-anchor="start">servo plugs: S + V + G</text>
+</g><g class="nodes">
+<g class="node" data-node="laptop" tabindex="0" role="button" aria-label="Laptop: runs the software"><rect x="34" y="74" width="160" height="62" rx="10"/><text class="nt" x="46" y="99">Laptop</text><text class="ns" x="46" y="119">runs the software</text></g>
+<g class="node" data-node="adapter" tabindex="0" role="button" aria-label="5 V 5 A adapter: servos + amp"><rect x="34" y="470" width="160" height="70" rx="10"/><text class="nt" x="46" y="495">5 V 5 A adapter</text><text class="ns" x="46" y="515">servos + amp</text></g>
+<g class="node" data-node="usbc" tabindex="0" role="button" aria-label="USB-C board: in the foot, 5.1 kΩ CC"><rect x="244" y="350" width="190" height="62" rx="10"/><text class="nt" x="256" y="375">USB-C board</text><text class="ns" x="256" y="395">in the foot, 5.1 kΩ CC</text></g>
+<g class="node" data-node="jack" tabindex="0" role="button" aria-label="DC jack → switch: in the foot"><rect x="244" y="462" width="190" height="62" rx="10"/><text class="nt" x="256" y="487">DC jack → switch</text><text class="ns" x="256" y="507">in the foot</text></g>
+<g class="node" data-node="yaw" tabindex="0" role="button" aria-label="Yaw servo: GP6 · column 7"><rect x="244" y="552" width="190" height="56" rx="10"/><text class="nt" x="256" y="577">Yaw servo</text><text class="ns" x="256" y="597">GP6 · column 7</text></g>
+<g class="node" data-node="ant" tabindex="0" role="button" aria-label="2 antenna servos: GP7 right · GP8 left"><rect x="244" y="44" width="190" height="62" rx="10"/><text class="nt" x="256" y="69">2 antenna servos</text><text class="ns" x="256" y="89">GP7 right · GP8 left</text></g>
+<g class="node" data-node="hub" tabindex="0" role="button" aria-label="USB hub: 4 ports, USB-C in"><rect x="484" y="96" width="166" height="94" rx="10"/><text class="nt" x="496" y="121">USB hub</text><text class="ns" x="496" y="141">4 ports, USB-C in</text></g>
+<g class="node" data-node="cam" tabindex="0" role="button" aria-label="Camera: OV4689, right eye"><rect x="700" y="34" width="170" height="54" rx="10"/><text class="nt" x="712" y="59">Camera</text><text class="ns" x="712" y="79">OV4689, right eye</text></g>
+<g class="node" data-node="snd" tabindex="0" role="button" aria-label="USB sound card: green out · pink in"><rect x="700" y="108" width="170" height="58" rx="10"/><text class="nt" x="712" y="133">USB sound card</text><text class="ns" x="712" y="153">green out · pink in</text></g>
+<g class="node" data-node="mic" tabindex="0" role="button" aria-label="Mic: lapel"><rect x="884" y="108" width="88" height="58" rx="10"/><text class="nt" x="896" y="133">Mic</text><text class="ns" x="896" y="153">lapel</text></g>
+<g class="node" data-node="amp" tabindex="0" role="button" aria-label="PAM8403 amp: 5 V, no knob"><rect x="700" y="212" width="170" height="58" rx="10"/><text class="nt" x="712" y="237">PAM8403 amp</text><text class="ns" x="712" y="257">5 V, no knob</text></g>
+<g class="node" data-node="rp" tabindex="0" role="button" aria-label="RP2040-Zero: servo controller"><rect x="484" y="346" width="166" height="64" rx="10"/><text class="nt" x="496" y="371">RP2040-Zero</text><text class="ns" x="496" y="391">servo controller</text></g>
+<g class="node" data-node="card" tabindex="0" role="button" aria-label="Header card: S · V · G × 9, KF301"><rect x="484" y="460" width="166" height="80" rx="10"/><text class="nt" x="496" y="485">Header card</text><text class="ns" x="496" y="505">S · V · G × 9, KF301</text></g>
+<g class="node" data-node="srv6" tabindex="0" role="button" aria-label="6 head servos: GP0–GP5 · col 1–6"><rect x="484" y="562" width="166" height="50" rx="10"/><text class="nt" x="496" y="587">6 head servos</text><text class="ns" x="496" y="607">GP0–GP5 · col 1–6</text></g>
+<g class="node" data-node="spk" tabindex="0" role="button" aria-label="Speaker: 2″ 4 Ω, on its tray"><rect x="700" y="392" width="170" height="60" rx="10"/><text class="nt" x="712" y="417">Speaker</text><text class="ns" x="712" y="437">2″ 4 Ω, on its tray</text></g>
+</g></svg>
+    </div>
+    <div class="sysinfo" aria-live="polite"><b id="infoT">Everything</b><p id="infoB">Blue is USB from the laptop: data, plus the small power the hub, camera, sound card and RP2040 need. Red and black are the adapter's 5 V and ground for the servos and the amplifier. Orange is the servo signals. Purple is sound.</p></div>
+  </figure>
+
+  <div class="grid g4">
+    <div class="card"><h3>Two supplies</h3><p>The <b>laptop's USB</b> powers the thinking parts: hub, camera, sound card, RP2040. The <b>5 V adapter</b> powers the parts that move or make noise: nine servos and the amplifier.</p></div>
+    <div class="card"><h3>One ground wire</h3><p>The RP2040's GND joins the servo ground (the G row). A servo reads its signal against ground, so without this wire the servos twitch or do nothing. It is the <b>only</b> link between the two supplies.</p></div>
+    <div class="card"><h3>One card</h3><p>The only soldering is a 15 × 5-hole card: three rows of pins (Signal, +5 V, Ground) that every servo plugs into, a screw terminal for the adapter, and the RP2040 beside it.</p></div>
+    <div class="card"><h3>Everything else plugs in</h3><p>Camera, sound card and RP2040 plug into the hub. The servos push onto the card. The cut cables are the USB lead in the foot, the AUX lead to the amp and the mic plug.</p></div>
+  </div>
+</section>
+
+<!-- ================= PARTS ================= -->
+<section class="wrap section" id="parts">
+  <div class="head">
+    <span class="eyebrow">What you need</span>
+    <h2>The electronics parts</h2>
+    <p class="lede">From <a href="../../1-parts/BOM.md">the bill of materials</a>, prices in India at the time of the build. Where a more affordable part works just as well, the more affordable one is listed and V1's own part is named beside it.</p>
+  </div>
+  <div class="scroll-x"><table class="t">
+    <thead><tr><th>Part</th><th>Qty</th><th>₹</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Waveshare RP2040-Zero</td><td>1</td><td class="m">281</td><td>Turns the laptop's targets into nine servo pulses (MicroPython).</td></tr>
+      <tr><td>TowerPro MG90S, metal gear, 180°</td><td>9 + 1 spare</td><td class="m">1,260</td><td>6 head arms, 1 body turn (yaw), 2 antennas.</td></tr>
+      <tr><td>USB 2.0 hub, 4 port (Robu R253737)</td><td>1</td><td class="m">465</td><td>In the head. The board that arrives has a <b>USB-C input</b>, although the listing shows a PH2.0 plug.</td></tr>
+      <tr><td>USB sound card, mic in + headphone out (QAJOPFN)</td><td>1</td><td class="m">267</td><td>Any affordable card with two separate jacks works. V1 runs a UGREEN 30724 (₹1,108); a Zeitel (₹487) also works.</td></tr>
+      <tr><td>Waveshare OV4689 USB camera, M12 lens</td><td>1</td><td class="m">2,449</td><td>Behind the big (right) eye. Plugs into the hub with a 90° USB-C lead.</td></tr>
+      <tr><td>PAM8403 amplifier board</td><td>1</td><td class="m">132 (3-pack)</td><td>Drives the speaker. No volume knob: the software sets the volume.</td></tr>
+      <tr><td>2″ 4 Ω 5 W speaker, round</td><td>1</td><td class="m">~250</td><td>Sits on the speaker tray over the bay.</td></tr>
+      <tr><td>Lapel mic (Humble HB-M01)</td><td>1</td><td class="m">258</td><td>Its 4-pole plug is swapped for a 3-pole one to fit the sound card.</td></tr>
+      <tr><td>5 V 5 A adapter, 5.5 × 2.1 mm plug</td><td>1</td><td class="m">649</td><td>Servo and amp power. V1 runs on 5 A; 6 A or more is safer (Mean Well GST60A05, ~₹2,230).</td></tr>
+      <tr><td>USB-C breakout with 5.1 kΩ CC resistors</td><td>1</td><td class="m">99</td><td>The robot's USB socket, in the foot. Without the resistors a laptop won't turn its 5 V on.</td></tr>
+      <tr><td>Panel DC jack 5.5 × 2.1 mm + KCD11 rocker switch</td><td>1 + 1</td><td class="m">~100</td><td>The adapter's socket and the servo power switch, in the foot.</td></tr>
+      <tr><td>Perfboard 5 × 7 cm, 1 × 40 straight header × 3, KF301 terminal</td><td></td><td class="m">~100</td><td>The header card.</td></tr>
+      <tr><td>USB-A to USB-C <b>data</b> cable ~1 m; 90° USB-A to USB-C lead, 50 cm, flat</td><td>1 + 1</td><td class="m">~290</td><td>The first is cut for the hub lead. The second fits the camera.</td></tr>
+      <tr><td>3.5 mm AUX cable; servo extension leads 30–45 cm × 2</td><td></td><td class="m">~350</td><td>Sound card to amp (one end cut); the antenna servos.</td></tr>
+      <tr><td>18–20 AWG silicone wire, red + black</td><td>1 m each</td><td class="m">269</td><td>Adapter to the header card.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= PIN MAP ================= -->
+<section class="wrap section" id="pins">
+  <div class="head">
+    <span class="eyebrow">Pin map</span>
+    <h2>Which servo goes where</h2>
+    <p class="lede">Nine columns on the card, one per servo, in the firmware's order. Every plug goes on the same way: <span class="sw" style="background:var(--c-brown)"></span>brown on G, <span class="sw" style="background:var(--c-pwr)"></span>red on V (the middle), <span class="sw" style="background:var(--c-sig)"></span>orange on S.</p>
+  </div>
+  <div class="scroll-x"><table class="t">
+    <thead><tr><th>Column</th><th>Card hole</th><th>RP2040 pin</th><th>Servo</th><th>Where it is</th><th>How its lead gets to the card</th></tr></thead>
+    <tbody>
+      <tr><td class="m">1</td><td class="m">2</td><td class="m">GP0</td><td>head arm</td><td>body, front-left pair</td><td>front-left notch of the bay</td></tr>
+      <tr><td class="m">2</td><td class="m">3</td><td class="m">GP1</td><td>head arm</td><td>body, front-left pair</td><td>front-left notch</td></tr>
+      <tr><td class="m">3</td><td class="m">4</td><td class="m">GP2</td><td>head arm</td><td>body, back pair</td><td>back-left notch</td></tr>
+      <tr><td class="m">4</td><td class="m">5</td><td class="m">GP3</td><td>head arm</td><td>body, back pair</td><td>back-right notch</td></tr>
+      <tr><td class="m">5</td><td class="m">6</td><td class="m">GP4</td><td>head arm</td><td>body, front-right pair</td><td>front-right notch</td></tr>
+      <tr><td class="m">6</td><td class="m">7</td><td class="m">GP5</td><td>head arm</td><td>body, front-right pair</td><td>front-right notch</td></tr>
+      <tr><td class="m">7</td><td class="m">8</td><td class="m">GP6</td><td>body turn (yaw)</td><td>foot, under the coupler</td><td>its whole lead comes up through slot C</td></tr>
+      <tr><td class="m">8</td><td class="m">9</td><td class="m">GP7</td><td>right antenna</td><td>head, back right</td><td>30–45 cm extension up the neck</td></tr>
+      <tr><td class="m">9</td><td class="m">10</td><td class="m">GP8</td><td>left antenna</td><td>head, back left</td><td>30–45 cm extension up the neck</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout prose">
+    <p><b>Which head arm sits on which of columns 1–6 doesn't matter.</b> <code>5-software/calibration.json</code> has a <code>channel_of</code> map from each arm to its pin, and the drive test finds out which is which. On V1 the labels came out mirrored against the CAD (GP0 drives the CAD's <code>stewart_6</code>, GP5 drives <code>stewart_1</code>): fixed in that file, no rewiring. Column 1 is the one farthest from the screw terminal, at the RP2040's USB end.</p>
+  </div>
+</section>
+
+<!-- ================= HEADER CARD ================= -->
+<section class="wrap section" id="card">
+  <div class="head">
+    <span class="eyebrow">Step by step · first-time soldering is fine</span>
+    <h2>Solder the header card</h2>
+    <p class="lede">Hobby servos have a 3-pin plug each, and a ready-made 3-row servo header isn't sold in India. So we make one: three strips of pins through a small piece of perfboard, two bare wires to join the power pins, a screw terminal for the adapter. About an hour, 40 joints.</p>
+  </div>
+
+  <figure class="fig big">
+    <a href="../../3-electronics/header_card.svg"><img src="../../3-electronics/header_card.svg" width="1000" height="720" alt="Hole-by-hole drawing of the header card's copper side: header pins in rows B, C, D at holes 2 to 10; the V bus along row C from hole 2 to 12; the G bus along row D from hole 1 to 14 with a link to C14; the KF301 terminal on holes 12 and 14; the RP2040-Zero bridged to the S row by a header strip, and its GND wired to D1." loading="lazy"></a>
+    <figcaption>The finished card, copper side. Keep this open while you solder. Rows: <b>S</b> = B, <b>V</b> = C, <b>G</b> = D.</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li class="step">
+      <div class="txt"><h3>Lay out the kit</h3>
+        <p>Soldering iron (330–350 °C), thin solder with flux inside (0.6–0.8 mm), a damp sponge, flush cutters, the perfboard, a 1 × 40 straight header, the KF301 terminal, the RP2040-Zero, a few jumper wires, and a multimeter with a beep (continuity) setting.</p>
+        <p>The small numbers are Robu's bag codes.</p></div>
+      <img src="img/electronics/solder-1-kit.svg" width="800" height="500" alt="The kit laid out: iron, solder, sponge, cutters, perfboard, header strip, KF301 terminal, RP2040-Zero, jumpers." loading="lazy">
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Tin the tip</h3>
+        <p>Wipe the hot tip on the damp sponge, then touch fresh solder to it until it has a shiny silver coat. A shiny tip carries heat. Re-tin whenever it looks dull.</p></div>
+      <img src="img/electronics/solder-2-tin.svg" width="800" height="500" alt="Iron tip being tinned above a damp sponge." loading="lazy">
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Make one joint</h3>
+        <ul><li>Touch the tip to the pad <b>and</b> the pin together. Count one, two.</li><li>Feed solder into the joint, not onto the iron.</li><li>Pull the solder away, then lift the iron. Don't move the board for a few seconds.</li><li>3–4 seconds in all. Much longer can lift the copper pad off this brown board.</li></ul></div>
+      <img src="img/electronics/solder-3-joint.svg" width="800" height="500" alt="Cross-section of a solder joint: pin through the board, pad on the copper side, a cone of solder." loading="lazy">
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Know a good joint</h3>
+        <p><b>Good:</b> a small shiny cone that hugs the pin. <b>Ball on top:</b> the pad never got hot; reheat the pad and add a little solder. <b>Bridge:</b> solder joins two pins; drag the clean tip between them. On the S row a bridge must never happen.</p></div>
+      <img src="img/electronics/solder-4-good-bad.svg" width="800" height="500" alt="Three joints: a good cone, a ball sitting on top, and a bridge joining two pins." loading="lazy">
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Cut the board and the header</h3>
+        <p>Score and snap the perfboard to <b>15 × 5 holes</b> (about 38.5 mm): snap off the end with the mounting holes, count 15, snap again, sand both edges flat. Hole 1 is the end where the mounting holes were. A longer card hits the bay's wall.</p>
+        <p>Snap the 1 × 40 header into three 9-pin strips, one each for S, V and G.</p></div>
+      <div class="imgs">
+        <img src="img/electronics/card-1-trim.svg" width="800" height="500" alt="Perfboard trimmed to 15 holes, about 38.5 mm." loading="lazy">
+        <img src="img/electronics/solder-5-cut-header.svg" width="800" height="500" alt="A 40-pin header snapped into 9-pin strips." loading="lazy">
+      </div>
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Fit the three strips</h3>
+        <p>From the plain side, push the short ends of the three strips through <b>rows B, C and D, holes 2 to 10</b>. Plastic flat on the board, long pins pointing out of the plain side: the servo plugs push on there later, from behind.</p>
+        <p>Hold them with tape, flip the board, solder only the two end pins of each strip, check they stand straight, then solder the other 21.</p></div>
+      <img src="img/electronics/card-2-layout.svg" width="800" height="500" alt="The trimmed card's copper side with the header strips in rows B, C, D at holes 2 to 10, the bus wires and the screw terminal." loading="lazy">
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Join the V row and the G row</h3>
+        <ul><li>Strip a jumper (or the 18–20 AWG wire) to bare copper and tin it.</li><li><b>V bus:</b> along row C from hole 2 to hole 12, soldered at every pin.</li><li><b>G bus:</b> along row D from hole 1 to hole 14. Hole 1 is where the RP2040's ground lands.</li><li>A short link from D14 to C14.</li><li>The S row stays separate: each S pin carries one servo's signal.</li></ul></div>
+      <img src="../../3-electronics/header_card.svg" width="1000" height="720" alt="The bus wires on the copper side of the card." loading="lazy">
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Fit the screw terminal</h3>
+        <p>The KF301 goes on the <b>copper side</b> (the front), legs in <b>C12</b> and <b>C14</b>, standing about 1.5 mm off the board so you can solder each leg to its pad. Screws face forward, wire openings face up. C12 sits on the V bus: that is <b>+</b>. C14 is on the link to G: that is <b>−</b>. Solder the wires first, the terminal last.</p>
+        <p>Why the front: on the back, the terminal hits the bay's wall.</p></div>
+      <img src="img/electronics/bay-2-posts.svg" width="800" height="500" alt="Top view of the bay: the card in its two posts, the screw terminal on the front face." loading="lazy">
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Join the RP2040</h3>
+        <ul><li>Lay the RP2040 flat in front of the card, its GP0–GP8 edge facing the S tails. The gap is under 1 mm and the pads are 2.54 mm apart, like the pins.</li><li>Lay a 9-pin header strip across: each pin touches one S tail and one GP pad. Solder both ends. (V1 did this; it is sturdier than nine loose wires.)</li><li>One wire from the RP2040's <b>GND</b> pad to the G bus at <b>D1</b>.</li><li>Leave the RP2040's <b>5V</b> and <b>3V3</b> pads empty. It runs from its own USB, and the adapter's 5 V must never meet the laptop's.</li><li>Flash MicroPython and copy <code>5-software/firmware/main.py</code> onto the board before the card goes into the robot.</li></ul></div>
+      <div class="imgs">
+        <figure class="fig real"><a href="../../media/photos/4-electronics/01_header-card-on-rp2040.jpg"><img src="../../media/photos/4-electronics/01_header-card-on-rp2040.jpg" alt="The finished header card held in hand: the RP2040-Zero bridged onto the header rows, the blue KF301 terminal at the end" width="900" height="1600" loading="lazy"></a><figcaption><b>On V1.</b> The finished card and RP2040.</figcaption></figure>
+        <figure class="fig real"><a href="../../media/photos/4-electronics/04_header-card-side.jpg"><img src="../../media/photos/4-electronics/04_header-card-side.jpg" alt="The header card and RP2040 seen edge on, the long header pins standing up behind the board" width="1200" height="1600" loading="lazy"></a><figcaption><b>On V1.</b> The same card from the side: the strips of long pins.</figcaption></figure>
+      </div>
+    </li>
+    <li class="step">
+      <div class="txt"><h3>Beep test, before any power</h3>
+        <ul><li>Meter on the beep setting. One probe on V, one on G. <b>No beep is good.</b> A beep means a bridge somewhere: find it before any power goes on.</li><li>Each GP pad to its S pin: <b>should beep</b>. Check all nine.</li><li>Neighbouring S pins: no beep.</li><li>RP2040 GND to G: beep.</li></ul>
+        <p>Then on the bench: one servo on column 1, the adapter on, <code>uv run tools/bench.py --sweep 0</code>.</p></div>
+      <img src="img/electronics/bay-3-rp2040.svg" width="800" height="500" alt="Top view: the RP2040 on its pad, its GP edge against the card, nine servo plugs pushed on from behind." loading="lazy">
+    </li>
+  </ol>
+</section>
+
+<!-- ================= WHERE ================= -->
+<section class="wrap section" id="where">
+  <div class="head">
+    <span class="eyebrow">Placement</span>
+    <h2>Where everything sits</h2>
+    <p class="lede">Two places hold the electronics. The <b>bay</b> in the body holds the card and the RP2040, next to the seven servos they drive. The <b>head</b> holds the hub, camera, sound card, amplifier and antennas. The foot holds only sockets: USB-C, the DC jack and the switch.</p>
+  </div>
+  <div class="grid g2">
+    <figure class="fig"><img src="img/electronics/bay-1-where.svg" width="800" height="500" alt="Side sketch of the robot: the electronics bay sits on the Stewart plate under the speaker tray." loading="lazy"><figcaption><b>The bay</b> is a printed tray on the deck the six head servos hang from, right under the speaker tray. Only the antenna leads, the amp pair, the speaker pair and USB go up the neck.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/bay-4-side.svg" width="800" height="500" alt="Side view of the bay: card 13 mm tall, RP2040 on a 3 mm pad, speaker tray above at 22 mm." loading="lazy"><figcaption><b>From the side.</b> The card stands 13 mm tall in two slotted posts, header pins pointing back, copper side forward. The RP2040 rides 3 mm up on its pad, on foam tape over a layer of electrical tape. Nothing may stick up past 22 mm: the speaker tray sits there.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/bay-5-connects.svg" width="800" height="500" alt="Top view of the bay with everything connected: servo leads from behind, the 5 V pair into the terminal, USB rising toward the head." loading="lazy"><figcaption><b>What plugs in.</b> The red/black pair comes up through the deck's slot into the terminal. Seven servo plugs (GP0–GP6) push on from behind; GP7 and GP8 go up to the antennas. The RP2040's USB-C points to −Y and its cable rises beside the speaker tray to the hub.</figcaption></figure>
+    <figure class="fig real"><a href="../../media/photos/6-assembly-drive/03_deck-wired.jpg"><img src="../../media/photos/6-assembly-drive/03_deck-wired.jpg" alt="The deck from above: the header card standing in the triangular bay with every servo lead plugged in" width="1200" height="1600" loading="lazy"></a><figcaption><b>On V1.</b> The real bay on the deck, every servo lead plugged in.</figcaption></figure>
+  </div>
+  <h3 style="font-size:1.5rem">In the head</h3>
+  <div class="grid g2">
+    <figure class="fig"><img src="img/electronics/head-1-inside.svg" width="800" height="500" alt="The head cut down the middle: antenna servos in the back corners, camera behind the big eye, sound card on the holder's back, hub on the tray, amp on the tray's wing." loading="lazy"><figcaption><b>Inside the head.</b> Camera behind the big eye (the robot's right), sound card zip-tied to the camera holder's back, hub on the tray on the head's floor, PAM8403 on the tray's left wing, antenna servos in the upper back corners.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/head-4-hub.svg" width="800" height="500" alt="Top view of the hub: socket 1 camera, 2 sound card, 3 RP2040 lead down the neck, 4 spare; USB input from the laptop." loading="lazy"><figcaption><b>The hub's sockets.</b> Any socket works; this order keeps the camera lead shortest: 1 camera (90° lead), 2 sound card, 3 the RP2040's lead down the neck, 4 spare. The hub's own DC-5V jack stays empty.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/head-5-sound-card.svg" width="800" height="500" alt="The sound card on the camera holder's back: green out to the PAM8403, pink in from the mic, USB to hub socket 2." loading="lazy"><figcaption><b>The sound card</b>, flat on the holder's back with two zip ties: green out → PAM8403, pink in ← mic. The hub measured 46 × 29 mm against the tray's 41 × 33; zip ties still hold it.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/head-7-neck.svg" width="800" height="500" alt="Side view of the neck bundle: USB up, RP2040 lead down, 5 V and ground up, speaker pair down, two antenna leads up." loading="lazy"><figcaption><b>Through the neck</b>, one bundle: laptop USB up to the hub, the RP2040's USB down, the amp's 5 V + GND up, the speaker pair down, two antenna leads up. Leave slack: the head tilts and turns on six arms. USB goes through the head base's centre hole, the thin wires through its back slot.</figcaption></figure>
+    <figure class="fig real"><a href="../../media/photos/7-assembly-head/03_head-open-inside.jpg"><img src="../../media/photos/7-assembly-head/03_head-open-inside.jpg" alt="The open head from the front on top of the green body: antenna servos in the upper corners, the USB and servo leads bundled through the middle" width="1200" height="1600" loading="lazy"></a><figcaption><b>On V1.</b> The head open: antenna servos in the corners, the neck bundle up the middle. The hub, amp and sound card ride on head_front, out of shot.</figcaption></figure>
+    <figure class="fig"><video controls muted playsinline loop preload="none" poster="img/electronics/electronics-cad.jpg" width="960" height="786"><source src="img/electronics/electronics-cad.mp4" type="video/mp4"></video><figcaption><b>The CAD.</b> The robot as see-through shells, with the electronics bay isolated (10 s).</figcaption></figure>
+  </div>
+</section>
+
+<!-- ================= ROUTES ================= -->
+<section class="wrap section" id="routes">
+  <div class="head">
+    <span class="eyebrow">Wire routes</span>
+    <h2>Where each wire runs</h2>
+    <p class="lede">The CAD has no wires, so these routes are drawn by hand on the real parts. What matters more than the exact path: the right column, brown on G, nothing where an arm swings, and slack wherever something turns.</p>
+  </div>
+  <div class="grid g2">
+    <figure class="fig"><img src="img/electronics/route-2-columns.svg" width="800" height="500" alt="The bay zoomed in: column 1 GP0 at the RP2040's USB end up to column 9 GP8 near the screw terminal." loading="lazy"><figcaption><b>Which column is which.</b> Column 1 (GP0) sits at the RP2040's USB end, column 9 (GP8) next to the screw terminal. Brown on G, every plug.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/route-1-overview.svg" width="800" height="500" alt="Top view of the deck: six head servos numbered 1 to 6 around the bay." loading="lazy"><figcaption><b>Six head servos</b> hang under the deck in three pairs; their leads enter the bay through the notches at the foot of its walls.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/route-3-behind-card.svg" width="800" height="500" alt="Behind the card: the leads cross each other between the notches and the plugs." loading="lazy"><figcaption><b>Behind the card</b> the leads cross each other. That's fine electrically. Fold the spare length (each MG90S lead is ~25 cm, most need ~10) into a flat zigzag and zip-tie it to the deck near its servo, never in the bay.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/route-6-tidy.svg" width="800" height="500" alt="All six leads tidied, the dashed arm-swing zones kept clear." loading="lazy"><figcaption><b>Keep out of the dashed holes.</b> The crank arms swing down through the deck's two rectangular holes and the gaps at its edge. A lead lying there gets cut. Then test: <code>uv run tools/bench.py --demo</code>.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/route-4-yaw.svg" width="800" height="500" alt="Side view: the yaw servo in the foot, its lead rising beside the coupler and through the deck slot to column 7." loading="lazy"><figcaption><b>The yaw servo</b> sits in the foot; its whole lead rises beside the coupler and through the deck's slot C to column 7. Leave a loose half-turn of slack so it can't pull out as the body turns.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/route-5-antennas.svg" width="800" height="500" alt="Side view: antenna leads from columns 8 and 9 up the neck to the antenna servos, with a slack loop under the neck." loading="lazy"><figcaption><b>The antennas</b> use servo extension leads (V1: 30 cm; 45 cm in the parts list) from columns 8 (right) and 9 (left): out of the bay's open front corner, up beside the speaker tray, a slack loop under the neck.</figcaption></figure>
+  </div>
+  <h3 style="font-size:1.5rem">From the foot to the bay: one slot, four wires</h3>
+  <p class="prose" style="color:var(--muted)">The body turns on a bearing over the foot. Four wires must cross that joint: the braided USB lead, red +5 V, black GND and the yaw servo's lead. They all rise through the <b>short slot C</b> at the back on the robot's right, in a 5 mm ring between the coupler and the sleeve. On V1 the first route locked the body's turn: stiff braided USB can't curl in a 5 mm gap.</p>
+  <div class="grid g2">
+    <figure class="fig"><img src="img/electronics/yaw-1-photo.svg" width="2140" height="1600" alt="The owner's photo looking down into the body, each part named: the braided USB cable, red and black wires, the yaw servo lead, the 49 mm hole, the bearing and the tabs." loading="lazy"><figcaption><b>The real thing</b> on V1, looking down into the body with every part named. Before the coupler goes in, push all four wires to the side of the hole under slot C.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/yaw-2-slot.svg" width="520" height="540" alt="Top view of the deck: four curved slots; slot C, the short one at the back right, takes all four wires." loading="lazy"><figcaption><b>Which slot.</b> Slot C is about a third as long as the others, and one of the coupler's screws points straight at it. A, B and D are not for wires.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/yaw-4-side.svg" width="560" height="470" alt="Side cut through slot C: the wires leave the foot's tunnel, rise in the 5 mm gap beside the coupler and pass through slot C into the bay." loading="lazy"><figcaption><b>The path.</b> Out of the foot's tunnel, straight up beside the coupler (never through it), flat in the narrow part, up through slot C. Don't tape the wires into a round bundle in the gap.</figcaption></figure>
+    <figure class="fig"><img src="img/electronics/yaw-3-bay.svg" width="760" height="600" alt="Top view of the bay: the four wires rise behind the header card on the robot's right; red and black go round to the screw terminal, the yaw lead to column 7, USB on up to the head." loading="lazy"><figcaption><b>In the bay.</b> Red and black go round the card's end to the KF301. The yaw lead plugs into column 7. USB carries on up past the speaker to the hub. Leave a loose 5–6 cm loop in the bay and tie the wires only well away from the slot. Turn the body a quarter turn each way by hand: the wires should slide a little in the slot.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ================= POWER & GROUND ================= -->
+<section class="wrap section" id="power">
+  <div class="head">
+    <span class="eyebrow">Power, ground and safety</span>
+    <h2>Two supplies, one ground</h2>
+    <p class="lede">The 5 V adapter goes into the foot's DC jack (centre +), through the rocker switch (on the red wire only), and up a red/black 18–20 AWG pair to the KF301 on the card. The laptop's USB feeds the hub, and through it the camera, sound card and RP2040.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>How much current</h3>
+      <table class="t">
+        <thead><tr><th>Servos doing</th><th>Current</th></tr></thead>
+        <tbody>
+          <tr><td>At rest, holding a pose</td><td class="m">1–2 A</td></tr>
+          <tr><td>Everyday motion</td><td class="m">bursts of 4.5–5 A</td></tr>
+          <tr><td>All nine starting at once</td><td class="m">8–10 A</td></tr>
+        </tbody>
+      </table>
+      <p>V1 runs on a 5 V <b>5 A</b> adapter (a 10 A one was ordered; 5 A arrived). The firmware starts the servos one at a time, <b>150 ms apart</b>, so the power-on surge never adds up. A 6 A or larger adapter is safer.</p>
+      <p>The laptop side is light: hub, camera (~250 mA), sound card (~100 mA) and RP2040 (~30 mA) take about 0.4 A from one USB port.</p>
+    </div>
+    <div class="card">
+      <h3>Where ground goes</h3>
+      <svg class="chain" viewBox="0 0 520 300" role="img" aria-label="Ground paths: the laptop's ground reaches the hub, camera, sound card and RP2040 through the USB cables; the adapter's ground reaches the servos and amp through the black wire and the G row; one wire from RP2040 GND to the G row joins the two.">
+        <text class="zl" x="10" y="18">LAPTOP SIDE (USB)</text>
+        <text class="zl" x="300" y="18">ADAPTER SIDE</text>
+        <rect class="b" x="10" y="30" width="120" height="36" rx="8"/><text x="22" y="53">Laptop</text>
+        <rect class="b" x="10" y="100" width="120" height="36" rx="8"/><text x="22" y="123">USB hub</text>
+        <rect class="b" x="160" y="70" width="110" height="30" rx="8"/><text x="170" y="90">camera</text>
+        <rect class="b" x="160" y="110" width="110" height="30" rx="8"/><text x="170" y="130">sound card</text>
+        <rect class="b" x="10" y="180" width="120" height="36" rx="8"/><text x="22" y="203">RP2040</text>
+        <rect class="b" x="300" y="30" width="200" height="36" rx="8"/><text x="312" y="53">5 V adapter (−)</text>
+        <rect class="b" x="300" y="180" width="200" height="36" rx="8"/><text x="312" y="203">G row on the card</text>
+        <rect class="b" x="300" y="250" width="95" height="36" rx="8"/><text x="310" y="273">9 servos</text>
+        <rect class="b" x="405" y="250" width="95" height="36" rx="8"/><text x="415" y="273">amp</text>
+        <path d="M70 66 V100 M130 118 H145 V85 H160 M145 118 V125 H160 M70 136 V180" fill="none" stroke="var(--c-usb)" stroke-width="3"/>
+        <path d="M400 66 V180 M350 216 V250 M452 216 V250" fill="none" stroke="var(--c-gnd)" stroke-width="3"/>
+        <path d="M130 198 H300" fill="none" stroke="var(--c-gnd)" stroke-width="4" stroke-dasharray="8 5"/>
+        <text x="215" y="190" text-anchor="middle" style="font-weight:700">the one wire</text>
+        <text class="mut" x="215" y="236" text-anchor="middle">RP2040 GND → D1</text>
+        <text class="mut" x="80" y="160">USB cables carry ground</text>
+        <text class="mut" x="408" y="128">black wire</text>
+      </svg>
+      <p>The laptop side is already one ground: every USB cable carries it. The adapter side is one ground: the black wire and the G row. <b>One</b> wire joins them, so a servo can read its signal. A second wire anywhere would make a loop.</p>
+    </div>
+  </div>
+
+  <div class="warn prose">
+    <p><b>Why there's no extra ground wire.</b> On the bench, the amplifier was powered for a while from an Arduino's 5 V, and a wire was added from the Arduino's GND to the RP2040's GND to "help". Both boards were already grounded through the laptop's USB, so that wire closed a <b>ground loop</b>: noise on the speaker, the hub's light flickering, and the sound card resetting whenever the AUX cable went in. Removing the wire fixed all of it. Rule: never add a second ground wire between two boards that are both on USB.</p>
+  </div>
+
+  <h3 style="font-size:1.5rem">Rules learned the hard way</h3>
+  <ol class="rules">
+    <li><div><b>Change wires only with everything unplugged.</b> <span>A wire touched 5 V while the amp's input wires were being swapped live, and the first sound card got hot and dropped off USB.</span></div></li>
+    <li><div><b>No second ground wire</b> <span>between two boards that are both on USB: it makes a ground loop (buzz, and the sound card resets).</span></div></li>
+    <li><div><b>Use a USB data cable for the hub lead.</b> <span>A charge-only cable has 2 wires, not 4. Test it with <code>bench.py --find</code> before you cut it. Inside: red VBUS, black GND, green D+, white D−.</span></div></li>
+    <li><div><b>Unplug 5 V, then replug USB</b> <span>if the RP2040 stops answering. It has no power LED, so "no lights" means nothing.</span></div></li>
+    <li><div><b>Never join the RP2040's 5V pad to the V row.</b> <span>The adapter's 5 V and the laptop's 5 V must never meet. Leave 5V and 3V3 empty.</span></div></li>
+    <li><div><b>Beep before power.</b> <span>V to G must not beep. Nothing on the amp's input may beep to its VCC.</span></div></li>
+  </ol>
+  <div class="grid g2">
+    <p class="photo-slot" data-photo-slot="The foot's back panel from outside: USB-C socket, DC jack and KCD11 switch."><b>Photo coming:</b> the foot's back panel from outside: USB-C socket, DC jack and KCD11 switch.</p>
+    <figure class="fig real"><a href="../../media/photos/4-electronics/06_hub-feed-cable-stripped.jpg"><img src="../../media/photos/4-electronics/06_hub-feed-cable-stripped.jpg" alt="The cut end of a USB-A to C cable held in hand, stripped to its red, black and data wires" width="1200" height="1600" loading="lazy"></a><figcaption><b>On V1.</b> The cut hub lead stripped, before it went onto the USB-C board. Not yet photographed: the wires soldered in the foot.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ================= AUDIO ================= -->
+<section class="wrap section" id="audio">
+  <div class="head">
+    <span class="eyebrow">Audio</span>
+    <h2>Ears and a voice</h2>
+    <p class="lede">The laptop sees one USB sound card. Its mic input hears the room; its headphone output feeds a tiny amplifier, which drives the speaker in the body.</p>
+  </div>
+  <figure class="fig">
+    <svg class="chain" viewBox="0 0 1000 250" role="img" aria-label="Audio chain: lapel mic into the sound card's pink jack; the sound card's green jack through a cut AUX cable into the PAM8403's L, G and R pads; the PAM8403's L OUT plus and minus to the speaker; the PAM8403 powered from the card's V and G rows.">
+      <text class="zl" x="20" y="22">HEAD</text><text class="zl" x="760" y="22">BODY</text>
+      <rect class="b" x="20" y="40" width="150" height="56" rx="10"/><text x="34" y="64">Lapel mic</text><text class="mut" x="34" y="83">3-pole plug</text>
+      <rect class="b" x="240" y="40" width="190" height="56" rx="10"/><text x="254" y="64">USB sound card</text><text class="mut" x="254" y="83">pink in · green out</text>
+      <rect class="b" x="520" y="40" width="190" height="56" rx="10"/><text x="534" y="64">PAM8403</text><text class="mut" x="534" y="83">L · G · R in, no knob</text>
+      <rect class="b" x="790" y="40" width="190" height="56" rx="10"/><text x="804" y="64">Speaker</text><text class="mut" x="804" y="83">2″ 4 Ω 5 W</text>
+      <path d="M170 68 H240" stroke="var(--c-mic)" stroke-width="4"/>
+      <path d="M430 68 H520" stroke="var(--c-aud)" stroke-width="4"/>
+      <path d="M710 62 H790 M710 74 H790" stroke="var(--c-aud)" stroke-width="3"/>
+      <rect class="b" x="520" y="170" width="190" height="56" rx="10"/><text x="534" y="194">Header card V · G</text><text class="mut" x="534" y="213">servo 5 V rail</text>
+      <path d="M605 170 V96" stroke="var(--c-pwr)" stroke-width="3"/><path d="M625 170 V96" stroke="var(--c-gnd)" stroke-width="3"/>
+      <rect class="b" x="240" y="170" width="190" height="56" rx="10"/><text x="254" y="194">USB hub</text><text class="mut" x="254" y="213">power + data</text>
+      <path d="M335 170 V96" stroke="var(--c-usb)" stroke-width="3"/>
+      <text class="mut" x="475" y="60" text-anchor="middle">AUX, cut</text>
+      <text class="mut" x="750" y="114" text-anchor="middle">L OUT + / −</text>
+      <text class="mut" x="635" y="140">5 V pair up the neck</text>
+      <text class="mut" x="205" y="60" text-anchor="middle">pink</text>
+    </svg>
+  </figure>
+  <div class="grid g2">
+    <div class="card prose">
+      <h3>Wiring it</h3>
+      <ul>
+        <li><b>Sound card green → AUX cable, one end cut → PAM8403 L / G / R pads.</b> Budget AUX cables use non-standard colours. V1's was red = tip (L), white = ring (R), black = sleeve (G). The usual guess, white = left and red = right, was wrong. Beep each wire to the plug with a multimeter before soldering.</li>
+        <li><b>PAM8403 L OUT + and − → speaker.</b> Never connect a speaker wire to ground: the outputs are bridged, so L− is not ground. R OUT stays empty.</li>
+        <li><b>PAM8403 power from the V and G rows</b>, a pair up the neck.</li>
+        <li><b>Mic → the sound card's pink jack.</b> The card needs a 3-pole plug. V1 cut the lapel mic's 4-pole plug off and soldered a 3-pole one on (the splitter it first used was too big for the head). Push it fully home: a half-in plug records silence.</li>
+        <li><b>Volume</b> is set in software: around 50–66 % is clean. macOS likes to reset the mic input to 0 or 33 %; the software sets it back to 100 % every minute.</li>
+      </ul>
+    </div>
+    <div class="card prose">
+      <h3>The known buzz</h3>
+      <p>A faint buzz comes from the speaker while the head servos hold a pose. A mute test showed it isn't the sound card: it enters at the amplifier, which shares the servo 5 V rail. It is much quieter in the rest pose.</p>
+      <p><b>Fixes to try</b> (none fitted yet):</p>
+      <ul><li>power the amp from the hub's free USB port instead,</li><li>a 1000 µF capacitor across the servo rail,</li><li>a ground-loop isolator on the AUX line.</li></ul>
+      <p>A PAM8403 with nothing plugged into its input hisses loudly. That's normal: it stops once the AUX cable is connected.</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <figure class="fig real"><a href="../../media/photos/4-electronics/08_amp-wired.jpg"><img src="../../media/photos/4-electronics/08_amp-wired.jpg" alt="The small green PAM8403 amplifier board on the desk with red and black leads soldered on and jumper plugs on the ends" width="1200" height="1600" loading="lazy"></a><figcaption><b>On V1.</b> The PAM8403 with its power and speaker leads soldered on.</figcaption></figure>
+    <p class="photo-slot" data-photo-slot="The lapel mic with its new 3-pole plug, and the sound card's pink and green jacks."><b>Photo coming:</b> the lapel mic's new 3-pole plug, and the sound card's pink (mic) and green (out) jacks.</p>
+  </div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="wrap section" id="history">
+  <div class="head">
+    <span class="eyebrow">How we got here</span>
+    <h2>The electronics, one iteration at a time</h2>
+    <p class="lede">The design above is what's in V1 and works. It started somewhere else. In order, this is what changed.</p>
+  </div>
+  <ol class="tl">
+    <li><span class="when">Plan</span><div class="ev"><h3>No computer in the robot</h3>
+      <div class="fromto"><s>Raspberry Pi; ESP32 + battery + Wi-Fi</s> → <b>one USB-C cable to the laptop</b></div>
+      <p>The first idea was "TowerPro motors and a Raspberry Pi". An ESP32 with a battery and Wi-Fi was explored and dropped: USB webcams don't work well on it. Pollen's own software runs its daemon on a host and talks to the Lite over USB, so the robot needs no computer of its own. Owner: "Lets go with USB and wired version. But only one connector to the laptop."</p></div></li>
+    <li><span class="when">Controller</span><div class="ev"><h3>The servo controller</h3>
+      <div class="fromto"><s>ESP32-S3-Zero, PCA9685 servo board</s> → <b>RP2040-Zero</b></div>
+      <p>"How will I separate each wire?" Only the signal wires go to the controller: 9, not 27. The RP2040-Zero has 16 hardware PWM channels and is ₹281. It sits in the body's bay, because 7 of the 9 servos are there and each hobby servo needs its own wire.</p></div></li>
+    <li><span class="when">Power</span><div class="ev"><h3>The power split</h3>
+      <div class="fromto"><s>one supply, a 1000 µF capacitor and a fuse</s> → <b>two supplies, one ground wire, no capacitor</b></div>
+      <p>"What is my power chip?" There is none: the adapter is the supply. Owner: "I am not adding a capacitor and stuff. Use some simpler power source." So the servos run straight from the 5 V adapter, the logic from the laptop's USB, and the RP2040's 5V pad stays empty. The switch was kept.</p></div></li>
+    <li><span class="when">Card</span><div class="ev"><h3>The header card</h3>
+      <div class="fromto"><s>3-row right-angle servo header</s> → <b>upright perfboard card with three 1 × 9 strips</b></div>
+      <p>Right-angle 3-row headers aren't sold in India, and two single-row right-angle strips can't make a servo block. So straight pins go through a small card that stands upright: its pins point back like a right-angle header.</p></div></li>
+    <li><span class="when">Soldering</span><div class="ev"><h3>The card meets the bay</h3>
+      <div class="fromto"><s>19-hole card, terminal on the back, nine loose wires to the RP2040</s> → <b>15 holes, terminal on the front, a header-strip bridge</b></div>
+      <p>The first soldering walkthrough drew a 19-hole card. Sliced against the bay's STL, it overlapped the wall, and so did a terminal on the back. Trimmed to 15 holes, the terminal moved to the copper side. With under 1 mm between the S tails and the RP2040's pads, the owner bridged them with a header strip, sturdier than wires. The first photo was missing the RP2040 GND wire: "Is it okay if I don't connect the ground?" No. Added.</p></div></li>
+    <li><span class="when">Power</span><div class="ev"><h3>A smaller adapter</h3>
+      <div class="fromto"><s>5 V 10 A</s> → <b>5 V 5 A + a staggered start</b></div>
+      <p>A 10 A adapter was ordered and a 5 A one arrived. Fine for 1–2 A at rest and 4.5–5 A bursts, but not for nine servos jumping at power-on (8–10 A). The firmware now wakes them one at a time, 150 ms apart.</p></div></li>
+    <li><span class="when">Hub</span><div class="ev"><h3>The hub has a USB-C socket</h3>
+      <div class="fromto"><s>JST-PH lead into the hub's PH2.0 input</s> → <b>cut USB-A-to-C data cable, ~75 cm</b></div>
+      <p>The Robu listing showed a PH2.0 input; the board that arrived has USB-C. Cutting a USB-A-to-C cable and keeping the C end (its plug already has the right resistor) feeds it from the foot's breakout. A C-to-C cable would have needed an extra resistor.</p></div></li>
+    <li><span class="when">Bench</span><div class="ev"><h3>The bench test: audio and grounds</h3>
+      <div class="fromto"><s>amp on an Arduino's 5 V, an extra GND wire</s> → <b>amp on the servo rail, the extra wire removed</b></div>
+      <p>Everything on the desk at once: hub, camera, sound card, amp, speaker, mic. Speech came out with "crazy noise" (the amp was borrowing a noisy Arduino's 5 V, and has no knob). The AUX cable's colours were wrong. A live rewire overheated the sound card. macOS had the mic at 0. Then the extra Arduino-to-RP2040 ground wire made a loop; removing it made "everything perfect". Four of the six rules above come from this one bench test.</p></div></li>
+    <li><span class="when">Assembly</span><div class="ev"><h3>Wires locked the body</h3>
+      <div class="fromto"><s>yaw servo powered in the foot, wires coiled round the coupler</s> → <b>whole yaw lead up through slot C, straight, untied</b></div>
+      <p>The design spliced the yaw servo's power in the foot and sent only its signal up. As built, its whole lead goes up with the others. The stiff braided USB couldn't curl in the 5 mm ring and stopped the body turning; the four wires were re-routed straight up through slot C with the slack in the bay.</p></div></li>
+    <li><span class="when">Audio</span><div class="ev"><h3>Mic and sound card</h3>
+      <div class="fromto"><s>Y-splitter; ₹199 C-Media card</s> → <b>3-pole plug on the mic; a new card</b></div>
+      <p>The splitter that turned the mic's 4-pole plug into a 3-pole one didn't fit in the head, so the plug was swapped. The first card kept dropping off USB (it had been overheated in the bench test). V1 now runs a UGREEN 30724, but a ₹267 QAJOPFN card (the one in the parts list) with separate mic and headphone jacks does the same job.</p></div></li>
+    <li><span class="when">Audio</span><div class="ev"><h3>Chasing the buzz</h3>
+      <div class="fromto"><s>"the sound card is noisy"</s> → <b>the amp shares the servo rail</b></div>
+      <p>The buzz stayed with the sound card muted, so it enters at the amp. It was loudest with the head awake and nearly gone in the sleep pose: servo holding current on the shared 5 V. Still open; the fixes to try are in the Audio section.</p></div></li>
+  </ol>
+</section>
+
+<!-- ================= TROUBLESHOOTING ================= -->
+<section class="wrap section" id="trouble">
+  <div class="head">
+    <span class="eyebrow">When it doesn't work</span>
+    <h2>Troubleshooting</h2>
+    <p class="lede">Every one of these happened on V1. Unplug both supplies before you touch a wire.</p>
+  </div>
+  <div class="ts">
+    <details><summary>The servos twitch, jitter or don't move at all</summary><div class="a">
+      <p><b>Missing ground link.</b> Check the wire from the RP2040's GND to the G row (D1): it must beep to G.</p>
+      <p><b>No servo power.</b> Is the adapter in and the switch on? Measure V to G at the KF301: about 5 V.</p>
+      <p><b>Plug the wrong way round.</b> Brown must be on G. Red is in the middle, so a reversed plug doesn't swap the supply: the servo just doesn't move.</p>
+      <p><b>Wrong column.</b> Run <code>bench.py --sweep N</code> one column at a time and watch which servo moves.</p></div></details>
+    <details><summary>The laptop doesn't see the RP2040 (or anything)</summary><div class="a">
+      <p><b>Charge-only cable.</b> The hub lead must be a 4-wire data cable. Test any cable with <code>bench.py --find</code> before cutting it.</p>
+      <p><b>The laptop gives no 5 V.</b> The foot's USB-C board needs its 5.1 kΩ CC resistors, or a USB-C laptop won't turn its 5 V on.</p>
+      <p><b>RP2040 stuck.</b> Unplug the 5 V adapter, then unplug and replug USB. It has no power LED, so "no lights" tells you nothing. The serial port name can change after a replug (<code>usbmodem1101</code> → <code>2101</code>).</p>
+      <p><b>Nothing at first.</b> On V1 the hub's devices sometimes appeared only after a reconnect.</p></div></details>
+    <details><summary>The RP2040 resets when the servos start</summary><div class="a">
+      <p>A stalled servo can pull a current spike. The firmware's staggered start (150 ms apart) keeps the power-on surge down; if one servo feels stiff (V1's column 9 did), swap it for the spare or give it the lightest job.</p></div></details>
+    <details><summary>The voice is very quiet, on one side only, or silent</summary><div class="a">
+      <p><b>AUX colours.</b> Beep each cut wire to the plug: tip = L, ring = R, sleeve = G. V1's red was tip and white was ring.</p>
+      <p><b>Speaker on the wrong pads.</b> L OUT + and −, never ground.</p>
+      <p><b>Volume.</b> The amp has no knob; set it in the software (50–66 %).</p></div></details>
+    <details><summary>The speaker buzzes or hisses</summary><div class="a">
+      <p><b>Loud hiss with nothing playing:</b> the amp's input is open. Plug in the AUX cable.</p>
+      <p><b>Faint buzz while the head holds a pose:</b> the known issue, servo current on the shared 5 V rail. Quieter at rest. See the fixes to try under Audio.</p>
+      <p><b>Buzz, flickering hub light, sound card resetting when the AUX goes in:</b> a ground loop. Look for any extra ground wire between two USB-powered boards and remove it.</p></div></details>
+    <details><summary>The sound card gets hot or drops off USB</summary><div class="a">
+      <p>Unplug everything at once. On V1 a wire touched 5 V during a live rewire and the card overheated; it came back after a few minutes unplugged, but later kept dropping and was replaced. Rewire only unpowered, and beep the amp's input wires against its VCC before power.</p></div></details>
+    <details><summary>The mic records silence or only noise</summary><div class="a">
+      <p><b>Input volume.</b> macOS resets the sound card's mic to 0 or 33 %. Set it to 100 % (the robot's software does this every minute).</p>
+      <p><b>Plug not home.</b> Push the mic plug fully into the pink jack.</p>
+      <p><b>4-pole plug in a 3-pole jack.</b> A phone-style lapel mic needs a 3-pole plug for a USB sound card.</p></div></details>
+    <details><summary>The body won't turn, or springs back</summary><div class="a">
+      <p>Wires trapped in the 5 mm gap round the yaw coupler. All four must rise flat and straight up through slot C, untied at the joint, with a 5–6 cm loop in the bay. If the servo still struggles, the USB cable is too stiff: use a thinner, softer one.</p></div></details>
+    <details><summary>A head arm moves the wrong way, or the wrong arm moves</summary><div class="a">
+      <p>Not a wiring fault. Set <code>channel_of</code> and the signs in <code>5-software/calibration.json</code> with the drive test. V1's arms came out mirrored and were fixed there.</p></div></details>
+  </div>
+</section>
+</main>
+
+<footer class="wrap site-foot">
+  <p>The source of truth for pins and power is <a href="../../3-electronics/WIRING.md">3-electronics/WIRING.md</a>. Drawings: <a href="../../3-electronics/wiring.svg">wiring.svg</a>, <a href="../../3-electronics/header_card.svg">header_card.svg</a>. Firmware: <a href="../../5-software/firmware/main.py">5-software/firmware/main.py</a>.</p>
+</footer>
+
+<script>
+(function () {
+  var fig = document.getElementById("sysfig");
+  var svg = fig.querySelector("svg.sys");
+  var wires = svg.querySelectorAll(".wire, .wl");
+  var nodes = svg.querySelectorAll(".node");
+  var T = document.getElementById("infoT"), B = document.getElementById("infoB");
+  var KINDS = {
+    all: ["Everything", B.textContent],
+    usb: ["USB: data and logic power", "One USB-C cable from the laptop goes into the foot. From the foot's USB-C board, a cut USB-A-to-C data cable (~75 cm) climbs through the bearing, the body and the neck to the hub in the head. The hub feeds the camera, the sound card, and the RP2040, whose own USB cable goes back down the neck to the bay. Its 5 V powers all four; nothing else does."],
+    power: ["Servo power, 5 V", "The wall adapter plugs into the foot's DC jack. The rocker switch is on the red wire only. A red/black 18–20 AWG pair rises through slot C into the KF301 terminal on the header card. The V row gives every servo its +5 V through its plug, and a pair goes up the neck to the amplifier."],
+    ground: ["Ground", "The adapter's ground (black) reaches the G row, every servo's brown wire and the amp. The laptop's ground reaches everything on USB through the cables. The dashed wire from the RP2040's GND to the G row is the only link between the two, and it must be the only one."],
+    signal: ["Servo signals", "The RP2040's GP0–GP8 pads are bridged straight onto the card's S row. Columns 1–6 go to the six head servos in the body, column 7 to the yaw servo in the foot, columns 8 and 9 up the neck to the antennas on 30 cm extensions."],
+    audio: ["Audio", "Mic into the sound card's pink jack. The sound card's green jack feeds a cut AUX cable into the PAM8403's L / G / R pads. The amp's L OUT pair goes down the neck to the speaker on the tray over the bay."]
+  };
+  var NODES = {
+    laptop: "Runs the robot's software. Its one USB-C cable carries all the data and powers everything on the hub.",
+    adapter: "5 V 5 A wall adapter, 5.5 × 2.1 mm plug. Powers the nine servos and the amp. 6 A or more is safer.",
+    usbc: "The robot's USB socket, in the foot: an Upside Down Labs breakout with 5.1 kΩ CC resistors. The cut hub lead is soldered to its edge holes: red VBUS, black GND, green D+, white D−.",
+    jack: "Panel DC jack (centre +) and KCD11 rocker switch in the foot. The switch breaks the red wire only.",
+    yaw: "MG90S that turns the body, in the foot under the coupler. Its whole lead comes up through slot C to column 7 (GP6).",
+    ant: "Two MG90S in the head's upper back corners. Column 8 (GP7) right, column 9 (GP8) left, on 30–45 cm extension leads up the neck.",
+    hub: "4-port USB 2.0 hub on the tray on the head's floor. USB-C input; its DC-5V jack stays empty. Sockets: camera, sound card, RP2040, spare.",
+    cam: "Waveshare OV4689 behind the big (right) eye, rotated 90°. Plugs into the hub with a 90° USB-C lead.",
+    snd: "USB sound card on the camera holder's back. Pink = mic in, green = headphone out to the amp. Any ₹200–300 card with both jacks works.",
+    mic: "Lapel mic with a 3-pole plug, into the sound card's pink jack.",
+    amp: "PAM8403 on the tray's left wing. Power from the card's V and G rows; input L / G / R from the cut AUX cable; L OUT + / − to the speaker. No volume knob.",
+    rp: "RP2040-Zero on its pad in the bay, running MicroPython. Powered by its own USB from the hub; its 5V and 3V3 pads stay empty. GP0–GP8 bridged to the S row, GND wired to the G row.",
+    card: "The one soldered part: 15 × 5 holes, three 1 × 9 header strips (S, V, G), two bare bus wires, a KF301 terminal for the adapter's pair.",
+    srv6: "Six MG90S hanging under the deck, driving the head through six rods. Columns 1–6 (GP0–GP5); which is which is set in calibration.json.",
+    spk: "2″ 4 Ω 5 W speaker on the speaker tray over the bay. Driven by the PAM8403's L OUT pair; never to ground."
+  };
+  var chips = fig.querySelectorAll(".chip");
+  var sel = null;
+  function clear() {
+    svg.classList.remove("focus");
+    svg.querySelectorAll(".on").forEach(function (e) { e.classList.remove("on"); });
+    nodes.forEach(function (n) { n.classList.remove("sel"); });
+  }
+  function showKind(k) {
+    clear(); sel = null;
+    chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.k === k)); });
+    T.textContent = KINDS[k][0]; B.textContent = KINDS[k][1];
+    if (k === "all") return;
+    var cls = k === "audio" ? ["w-audio", "w-mic"] : ["w-" + k];
+    svg.classList.add("focus");
+    wires.forEach(function (w) {
+      if (cls.some(function (c) { return w.classList.contains(c); })) {
+        w.classList.add("on");
+        var ends = (w.dataset.ends || "").split(" ");
+        nodes.forEach(function (n) { if (ends.indexOf(n.dataset.node) >= 0) n.classList.add("on"); });
+      }
+    });
+  }
+  function showNode(n, sticky) {
+    clear();
+    var id = n.dataset.node;
+    svg.classList.add("focus");
+    n.classList.add("on", "sel");
+    wires.forEach(function (w) {
+      var ends = (w.dataset.ends || "").split(" ");
+      if (ends.indexOf(id) >= 0) {
+        w.classList.add("on");
+        nodes.forEach(function (m) { if (ends.indexOf(m.dataset.node) >= 0) m.classList.add("on"); });
+      }
+    });
+    // labels follow their wire: a label is "on" if it shares a wire class with a lit wire of the same ends
+    T.textContent = n.querySelector(".nt").textContent; B.textContent = NODES[id] || "";
+    if (sticky) sel = id;
+  }
+  chips.forEach(function (c) { c.addEventListener("click", function () { showKind(c.dataset.k); }); });
+  nodes.forEach(function (n) {
+    n.addEventListener("mouseenter", function () { if (!sel) showNode(n, false); });
+    n.addEventListener("mouseleave", function () { if (!sel) { var p = fig.querySelector('.chip[aria-pressed="true"]'); showKind(p ? p.dataset.k : "all"); } });
+    n.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (sel === n.dataset.node) { sel = null; showKind("all"); } else { showNode(n, true); chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); }); }
+    });
+    n.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); n.dispatchEvent(new MouseEvent("click")); } });
+    n.addEventListener("focus", function () { if (!sel) showNode(n, false); });
+  });
+  svg.addEventListener("click", function () { if (sel) { sel = null; showKind("all"); } });
+})();
+</script>
+</body>
+</html>
