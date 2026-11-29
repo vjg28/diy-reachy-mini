@@ -53,7 +53,7 @@ No custom circuit board. One USB cable from your laptop runs the camera, the sou
 
 Everything runs on your laptop, in the app: emotions, dances, face tracking and an AI mode that listens, looks and talks back. The camera feeds both face tracking and the AI, so the AI can see who it's talking to. This makes development on the robot extremely fast, and you can do all your testing on the laptop even when the robot isn't connected.
 
-<p align="center"><img src="docs/how_it_works/software.svg" alt="How the software works, a work in progress. The camera feeds face tracking and AI mode. The mic goes through speech to text into AI mode. AI mode picks moves and speaks through the voice to the speaker. Moves go over USB to the RP2040, which drives the servos." width="90%"></p>
+<p align="center"><img src="docs/how_it_works/software.svg" alt="How the software works, a work in progress. Pick a mode: in auto mode the robot listens, looks and decides; in manual you tap a move, type words or switch the camera or mic on. Either one picks moves and what to say. Moves go over USB to the RP2040, which drives the servos; the voice goes to the speaker." width="90%"></p>
 
 It's also a great playground for building your own robot harness: the code that decides when to look, listen, speak and move. Getting that right for a fully autonomous AI mode is hard, full of small nuances, and that's where the real learning is.
 

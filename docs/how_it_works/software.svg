@@ -1,18 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title>How the software works</title>
-  <rect width="900" height="470" fill="#ffffff"/>
+  <rect width="1040" height="470" fill="#ffffff"/>
 
   <!-- regions: the robot's parts on the sides, the laptop in the middle -->
   <g fill="#f5f4f1" stroke="#dedbd4">
     <rect x="15" y="30" width="170" height="370" rx="14"/>
-    <rect x="215" y="30" width="470" height="370" rx="14"/>
-    <rect x="715" y="30" width="170" height="370" rx="14"/>
+    <rect x="215" y="30" width="635" height="370" rx="14"/>
+    <rect x="875" y="30" width="150" height="370" rx="14"/>
   </g>
   <g font-size="15" font-weight="700" fill="#8a877f" text-anchor="middle">
     <text x="100" y="54">On the robot</text>
-    <text x="450" y="54">On your laptop, in the app</text>
-    <text x="800" y="54">On the robot</text>
+    <text x="532" y="54">On your laptop, in the app</text>
+    <text x="950" y="54">On the robot</text>
   </g>
+
+  <!-- the two modes, one at a time -->
+  <rect x="440" y="140" width="200" height="176" rx="12" fill="none" stroke="#a9a59b" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="540" y="158" font-size="12" font-weight="700" fill="#8a877f" text-anchor="middle">PICK A MODE</text>
 
   <!-- arrows (drawn under the boxes) -->
   <defs>
@@ -21,26 +25,27 @@
     </marker>
   </defs>
   <g fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a)">
-    <!-- camera to face tracking, and to the AI -->
+    <!-- camera to face tracking, and to auto mode -->
     <path d="M170 100 H236"/>
-    <path d="M170 125 H200 V215 H466"/>
-    <!-- mic to speech to text, speech to text to the AI -->
+    <path d="M170 125 H200 V186 H446"/>
+    <!-- mic to speech to text, speech to text to auto mode -->
     <path d="M170 335 H236"/>
-    <path d="M410 335 H435 V235 H466"/>
-    <!-- face tracking to moves, the AI to moves -->
-    <path d="M410 100 H466"/>
-    <path d="M565 180 V134"/>
-    <!-- the AI to the voice, the voice to the speaker -->
-    <path d="M565 250 V306"/>
-    <path d="M660 335 H736"/>
-    <!-- moves to the RP2040 -->
-    <path d="M660 100 H736"/>
+    <path d="M410 335 H432 V208 H446"/>
+    <!-- face tracking to moves -->
+    <path d="M410 100 H656"/>
+    <!-- the modes to moves and to the voice -->
+    <path d="M640 175 H720 V134"/>
+    <path d="M640 285 H720 V306"/>
+    <!-- moves to the RP2040, the voice to the speaker -->
+    <path d="M830 100 H881"/>
+    <path d="M830 335 H881"/>
   </g>
   <g font-size="12.5" font-weight="600" fill="#555">
-    <text x="296" y="208">what it sees</text>
-    <text x="427" y="290" transform="rotate(-90 427 290)" text-anchor="middle">what you said</text>
-    <text x="573" y="162">picks a move</text>
-    <text x="667" y="90">USB</text>
+    <text x="262" y="178">what it sees</text>
+    <text x="420" y="258" transform="rotate(-90 420 258)" text-anchor="middle">what you said</text>
+    <text x="728" y="160">picks a move</text>
+    <text x="728" y="300">what to say</text>
+    <text x="836" y="90">USB</text>
   </g>
 
   <!-- boxes -->
@@ -49,33 +54,37 @@
     <rect x="30" y="310" width="140" height="50" rx="8"/>
     <rect x="240" y="75" width="170" height="50" rx="8"/>
     <rect x="240" y="310" width="170" height="50" rx="8"/>
-    <rect x="470" y="70" width="190" height="60" rx="8"/>
-    <rect x="470" y="310" width="190" height="50" rx="8"/>
-    <rect x="740" y="70" width="135" height="60" rx="8"/>
-    <rect x="740" y="310" width="135" height="50" rx="8"/>
+    <rect x="660" y="70" width="170" height="60" rx="8"/>
+    <rect x="660" y="310" width="170" height="50" rx="8"/>
+    <rect x="885" y="70" width="130" height="60" rx="8"/>
+    <rect x="885" y="310" width="130" height="50" rx="8"/>
   </g>
-  <rect x="470" y="180" width="190" height="70" rx="8" fill="#eef3fb" stroke="#2f6fc0" stroke-width="2"/>
+  <rect x="450" y="166" width="180" height="62" rx="8" fill="#eef3fb" stroke="#2f6fc0" stroke-width="2"/>
+  <rect x="450" y="242" width="180" height="62" rx="8" fill="#eef7f1" stroke="#2f8a5a" stroke-width="2"/>
 
   <g font-size="15" font-weight="700" fill="#1f1f1f">
     <text x="46" y="100">Camera</text>
     <text x="46" y="340">Mic</text>
     <text x="256" y="105">Face tracking</text>
     <text x="256" y="340">Speech to text</text>
-    <text x="486" y="96">Moves</text>
-    <text x="486" y="206">AI mode</text>
-    <text x="486" y="340">Voice</text>
-    <text x="756" y="96">RP2040</text>
-    <text x="756" y="340">Speaker</text>
+    <text x="676" y="96">Moves</text>
+    <text x="464" y="188">Auto mode</text>
+    <text x="464" y="264">Manual</text>
+    <text x="676" y="340">Voice</text>
+    <text x="899" y="96">RP2040</text>
+    <text x="899" y="340">Speaker</text>
   </g>
   <g font-size="12.5" fill="#666">
     <text x="46" y="120">in the right eye</text>
-    <text x="486" y="116">emotions and dances</text>
-    <text x="486" y="226">listens, looks, and decides</text>
-    <text x="486" y="242">what to say and do</text>
-    <text x="756" y="116">drives the servos</text>
+    <text x="676" y="116">emotions and dances</text>
+    <text x="464" y="206">listens, looks, and decides</text>
+    <text x="464" y="221">what to say and do</text>
+    <text x="464" y="282">tap a move, type words,</text>
+    <text x="464" y="297">switch camera or mic on</text>
+    <text x="899" y="116">drives the servos</text>
   </g>
 
   <!-- work in progress marker -->
-  <rect x="215" y="418" width="470" height="38" rx="8" fill="#fff4d6" stroke="#e0a91e" stroke-width="1.6" stroke-dasharray="6 4"/>
-  <text x="450" y="442" font-size="14" font-weight="700" fill="#8a5a00" text-anchor="middle">Work in progress</text>
+  <rect x="215" y="418" width="635" height="38" rx="8" fill="#fff4d6" stroke="#e0a91e" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="532" y="442" font-size="14" font-weight="700" fill="#8a5a00" text-anchor="middle">Work in progress</text>
 </svg>
