@@ -120,4 +120,6 @@ This build is based on [Reachy Mini](https://github.com/pollen-robotics/reachy_m
 
 The new parts were designed with Claude Code and [text-to-cad](https://github.com/earthtojake/text-to-cad), open-sourced by Jake Fitzgerald.
 
+From the bottom of my heart, thank you to Pollen Robotics, Hugging Face and Jake Fitzgerald for open-sourcing your work. This build wouldn't exist without it.
+
 Hardware **CC BY-NC-SA 4.0** (every printed part derives from Pollen's), software **Apache-2.0**. See [LICENSE.md](LICENSE.md).
