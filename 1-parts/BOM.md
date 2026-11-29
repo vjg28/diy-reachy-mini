@@ -97,7 +97,7 @@ I found two online shops that sell screws by the piece: OnlyScrews and Omrook. I
 | --- | --- | --- | --- | --- | --- |
 | <a href="https://www.amazon.in/dp/B0BQR54WRB"><img src="../media/bom/bearing-6012zz.jpg" alt="6012ZZ ball bearing, 60 x 95 x 18 mm" width="80"></a> | 6012ZZ ball bearing, 60 x 95 x 18 mm | 1 | 449 | [Amazon](https://www.amazon.in/dp/B0BQR54WRB) | 6012-2RS works too |
 | <a href="https://www.amazon.in/dp/B07QC24362"><img src="../media/bom/rc-ball-links.jpg" alt="M3 RC ball links + balls" width="80"></a> | M3 RC ball links + balls | 12 + 12 | 560 | [Amazon](https://www.amazon.in/dp/B07QC24362), [Flyrobo](https://www.flyrobo.in/6x15-m3-nylon-metal-ball-head-buckle-linkage-rod-tie) | Flyrobo is the cheaper one |
-| <img src="../media/bom/m3-threaded-rod.jpg" alt="M3 threaded rod, 1 m" width="80"> | M3 threaded rod, 1 m | 1 | 100* | hardware shop, [Amazon](https://www.amazon.in/dp/B0D4QQ7M3B) | *the hardware-shop price (₹50-100 a metre). Online you pay a premium: the cheapest is ~₹1,256 on Amazon (uxcell, 8 x M3 x 80 mm), and nothing cheaper is sold online. Make all six rods the same length |
+| <img src="../media/bom/m3-threaded-rod.jpg" alt="M3 threaded rod, 1 m" width="80"> | M3 threaded rod, 1 m | 1 | 100* | hardware shop, [Amazon](https://www.amazon.in/dp/B0D4QQ7M3B) | *the hardware-shop price (₹50-100 a metre). Online you pay a premium: the cheapest is \~₹1,256 on Amazon (uxcell, 8 x M3 x 80 mm), and nothing cheaper is sold online. Make all six rods the same length |
 | <a href="https://onlyscrews.in/products/no-22-2mm-x-6-5mm-phillips-pan-head-self-tapping-wood-screw-mild-steel-with-zinc-plating"><img src="../media/bom/self-tapping-no2.jpg" alt="No.2 (2.2 mm) x 6.5 self-tapping, Phillips pan head" width="80"></a> | No.2 (2.2 mm) x 6.5 self-tapping, Phillips pan head | 20 | 20 | [OnlyScrews](https://onlyscrews.in/products/no-22-2mm-x-6-5mm-phillips-pan-head-self-tapping-wood-screw-mild-steel-with-zinc-plating) | horns (18 needed) |
 | <a href="https://onlyscrews.in/products/m2-x-8mm-phillips-pan-head-ss-304-screw"><img src="../media/bom/m2x8-pan-head.jpg" alt="M2 x 8 Phillips pan head, SS304" width="80"></a> | M2 x 8 Phillips pan head, SS304 | 10 | 22 | [OnlyScrews](https://onlyscrews.in/products/m2-x-8mm-phillips-pan-head-ss-304-screw) | 8 needed |
 | <a href="https://onlyscrews.in/products/m2-5-x-8mm-phillips-pan-head-ss-304-screw"><img src="../media/bom/m2-5x8-pan-head.jpg" alt="M2.5 x 8 Phillips pan head, SS304" width="80"></a> | M2.5 x 8 Phillips pan head, SS304 | 50 | 70 | [OnlyScrews](https://onlyscrews.in/products/m2-5-x-8mm-phillips-pan-head-ss-304-screw) | every M2.5 joint (43 needed) |
@@ -112,7 +112,7 @@ Print everything in one colour of PLA+.
 <!--bom:Body-->
 | | Item | Qty | ₹ | Where | Notes |
 | --- | --- | --- | --- | --- | --- |
-| <a href="https://robu.in/product/numakers-pla-filament-light-gray-1-75-mm-1-kg/"><img src="../media/bom/pla-plus-light-gray.jpg" alt="PLA+ filament, 1 kg, one colour (Numakers, Light Gray)" width="80"></a> | PLA+ filament, 1 kg, one colour (Numakers, Light Gray) | 1 | 780 | [Robu](https://robu.in/product/numakers-pla-filament-light-gray-1-75-mm-1-kg/) | the robot takes ~870 g: one spool is tight, buy a second if a big print fails |
+| <a href="https://robu.in/product/numakers-pla-filament-light-gray-1-75-mm-1-kg/"><img src="../media/bom/pla-plus-light-gray.jpg" alt="PLA+ filament, 1 kg, one colour (Numakers, Light Gray)" width="80"></a> | PLA+ filament, 1 kg, one colour (Numakers, Light Gray) | 1 | 780 | [Robu](https://robu.in/product/numakers-pla-filament-light-gray-1-75-mm-1-kg/) | the robot takes \~870 g: one spool is tight, buy a second if a big print fails |
 |  | Eye glass: two flat watch glasses, Ø39 and Ø29.5 mm | 2 | 200 | watch repair shop | not sold online. Any watch repair shop has them (the glass on top of a watch). The big one is 39 mm, the small one 29.5 mm |
 | <a href="https://www.amazon.in/dp/B08GKPWLB9"><img src="../media/bom/zip-ties.jpg" alt="Zip ties, small" width="80"></a> | Zip ties, small | 1 (pack of 100) | 79 | [Amazon](https://www.amazon.in/dp/B08GKPWLB9) |  |
 <!--/bom-->
@@ -127,10 +127,10 @@ Print everything in one colour of PLA+.
 | Cables | <!--var:cost_inr_cables-->₹333<!--/var--> |
 | Hardware | <!--var:cost_inr_hardware-->₹1,264<!--/var--> |
 | Body | <!--var:cost_inr_body-->₹1,059<!--/var--> |
-| **Robot** | **<!--var:cost_inr-->~₹8,800<!--/var-->** |
+| **Robot** | **<!--var:cost_inr-->\~₹8,800<!--/var-->** |
 
 **Want spares?** Many rows already include a few extra, like the screws, but there's no spare servo. One more MG90S is only ₹126, so order it if that gives you peace of mind, and a few extra screws too. Plan your spares before you order.
 
 ## Rods
 
-Pollen's head geometry uses 85 mm between ball centres. Threaded rods with ball links are hard to make exactly 85 mm, so the software takes **any** length: make all six equal (within ~0.5 mm), measure, and set `rod_mm` in `5-software/calibration.json`. Longer rods lift the head: 105 mm rods lift it 22.6 mm and still reach the full range of moves.
+Pollen's head geometry uses 85 mm between ball centres. Threaded rods with ball links are hard to make exactly 85 mm, so the software takes **any** length: make all six equal (within \~0.5 mm), measure, and set `rod_mm` in `5-software/calibration.json`. Longer rods lift the head: 105 mm rods lift it 22.6 mm and still reach the full range of moves.

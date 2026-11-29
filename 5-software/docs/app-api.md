@@ -2,7 +2,7 @@
 
 The browser app (`src/reachy/dashboard/static/`) talks only to these endpoints. Backend: `src/reachy/dashboard/app.py` + modules. Existing endpoints keep working unchanged: `GET /api/limits`, `GET /api/info`, `POST /api/pose`, `POST /api/behavior/{name}`, `POST /api/neutral`, `POST /api/stop`, `POST /api/say {text}`, `GET /api/moves`, `POST /api/moves/{name}?speed=&sound=`.
 
-## Status (polled every ~1 s)
+## Status (polled every \~1 s)
 
 `GET /api/status` (existing fields stay) adds:
 
@@ -18,9 +18,9 @@ The browser app (`src/reachy/dashboard/static/`) talks only to these endpoints. 
 }
 ```
 
-`POST /api/power/check` probes now; returns `{"power": ..., "ratio": 9100.0, "checked_at": ..., "skipped": false}` (`skipped`: a move or the speaker was busy, nothing measured; `ratio`: how strongly the tone was heard, ~2-9 off, 80-140 on at 19 kHz amp 0.1; threshold 30; `null` when the probe failed). One call can confirm on, but not off (that takes probes over a minute). `POST /api/wake`, `POST /api/sleep`: wake up / go to sleep (behaviours); each stops whatever runs first. The power reading never blocks them. In simulation (`reachy dashboard --sim`) the monitor does not probe by itself (`power` stays `"unknown"` until `POST /api/power/check`).
+`POST /api/power/check` probes now; returns `{"power": ..., "ratio": 9100.0, "checked_at": ..., "skipped": false}` (`skipped`: a move or the speaker was busy, nothing measured; `ratio`: how strongly the tone was heard, \~2-9 off, 80-140 on at 19 kHz amp 0.1; threshold 30; `null` when the probe failed). One call can confirm on, but not off (that takes probes over a minute). `POST /api/wake`, `POST /api/sleep`: wake up / go to sleep (behaviours); each stops whatever runs first. The power reading never blocks them. In simulation (`reachy dashboard --sim`) the monitor does not probe by itself (`power` stays `"unknown"` until `POST /api/power/check`).
 
-Power monitor: display only by default (owner). Every ~20 s, when no move or behaviour runs, the speaker is free and neither has been in use for 5 s, play a 0.25 s 19 kHz tone (amplitude 0.1) on the robot's card and listen on its mic; tone heard = power on. Each probe is on (ratio >= 30), off (< 10) or unknown: a failed probe (an exception or PortAudio error, an empty, short, all-zero or near-silent recording, a ratio of 0) and an ambiguous ratio (10-30) are unknown and never count. Going on takes 2 on probes in a row; going off takes 3 or more consecutive off probes spanning at least 60 s and, while the robot is awake, no move in the last 60 s and no speech or move sound in the last 10 s. Three failed probes in a row reopen the sound card's streams. The reading sets `power` in the status and the pill; it does not move the robot. Only with the setting `power_actions` (default false, experimental) does a confirmed off send the robot to its sleep pose at `goto_sleep`'s own pace (never while a move runs, nor within 60 s of one) and an off -> on wake it up (when `auto_wake` is on).
+Power monitor: display only by default (owner). Every \~20 s, when no move or behaviour runs, the speaker is free and neither has been in use for 5 s, play a 0.25 s 19 kHz tone (amplitude 0.1) on the robot's card and listen on its mic; tone heard = power on. Each probe is on (ratio >= 30), off (< 10) or unknown: a failed probe (an exception or PortAudio error, an empty, short, all-zero or near-silent recording, a ratio of 0) and an ambiguous ratio (10-30) are unknown and never count. Going on takes 2 on probes in a row; going off takes 3 or more consecutive off probes spanning at least 60 s and, while the robot is awake, no move in the last 60 s and no speech or move sound in the last 10 s. Three failed probes in a row reopen the sound card's streams. The reading sets `power` in the status and the pill; it does not move the robot. Only with the setting `power_actions` (default false, experimental) does a confirmed off send the robot to its sleep pose at `goto_sleep`'s own pace (never while a move runs, nor within 60 s of one) and an off -> on wake it up (when `auto_wake` is on).
 
 ## Settings (first-run pop-up and Settings page)
 
@@ -34,12 +34,12 @@ Power monitor: display only by default (owner). Every ~20 s, when no move or beh
 
 ## Camera
 
-`GET /api/camera.mjpg`: multipart MJPEG of the robot's eye, upright, ~10 fps, 640 px wide (503 with a JSON error if no camera: `{"error": "no_camera", "detail": "..."}`). `GET /api/camera.jpg`: one frame. Use the MJPEG URL directly as an `<img src>`.
+`GET /api/camera.mjpg`: multipart MJPEG of the robot's eye, upright, \~10 fps, 640 px wide (503 with a JSON error if no camera: `{"error": "no_camera", "detail": "..."}`). `GET /api/camera.jpg`: one frame. Use the MJPEG URL directly as an `<img src>`.
 
 ## Listen (no AI needed)
 
 `WS /api/listen`: server pushes JSON messages:
-- `{"type": "audio", "rate": 16000, "pcm16": "<base64 mono int16>"}` every ~100 ms (play in the browser with Web Audio)
+- `{"type": "audio", "rate": 16000, "pcm16": "<base64 mono int16>"}` every \~100 ms (play in the browser with Web Audio)
 - `{"type": "level", "rms": 0.02}`
 - `{"type": "transcript", "text": "...", "final": true}` (local whisper, per utterance)
 - `{"type": "error", "code": "no_mic" | "no_stt", "message": "..."}` (`no_stt`: audio keeps flowing, only transcripts stop) Closing the socket stops listening. The page sends nothing.

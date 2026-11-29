@@ -45,7 +45,8 @@ def photo(r: dict) -> str:
 def table(rows: list) -> str:
     lines = ["| | Item | Qty | ₹ | Where | Notes |", "| --- | --- | --- | --- | --- | --- |"]
     for r in rows:
-        cells = [photo(r), r["item"], r["qty"], money(r["total_inr"]) + r.get("mark", ""), where(r), r["notes"]]
+        text = lambda s: s.replace("~", "\\~")  # GitHub reads text between two "~" as strikethrough
+        cells = [photo(r), text(r["item"]), r["qty"], money(r["total_inr"]) + r.get("mark", ""), where(r), text(r["notes"])]
         lines.append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
     return "\n".join(lines) + "\n"
 

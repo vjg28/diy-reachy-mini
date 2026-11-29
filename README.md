@@ -10,7 +10,7 @@
 
 **What it is: a desktop AI companion.** It talks with you, tracks your face, plays emotions, dances and goes to sleep when you're done. Drive it from the app on your laptop, or build your own apps on it in Python.
 
-Reachy Mini comes from [Pollen Robotics](https://www.pollen-robotics.com/) and [Hugging Face](https://huggingface.co/) ([website](https://pollen-robotics.com/reachy-mini/) · [GitHub](https://github.com/pollen-robotics/reachy_mini)), who open-sourced its design and software so anyone can learn from it, hack on it and make their own. Their kit starts at $399 and costs ~₹55,000 in India, out of reach for most people here. This project takes the idea all the way: build the whole robot yourself, at home, for **<!--var:cost_inr-->~₹8,800<!--/var--> (<!--var:cost_usd-->~$93<!--/var-->)**.
+Reachy Mini comes from [Pollen Robotics](https://www.pollen-robotics.com/) and [Hugging Face](https://huggingface.co/) ([website](https://pollen-robotics.com/reachy-mini/) · [GitHub](https://github.com/pollen-robotics/reachy_mini)), who open-sourced its design and software so anyone can learn from it, hack on it and make their own. Their kit starts at $399 and costs \~₹55,000 in India, out of reach for most people here. This project takes the idea all the way: build the whole robot yourself, at home, for **<!--var:cost_inr-->\~₹8,800<!--/var--> (<!--var:cost_usd-->\~$93<!--/var-->)**.
 
 > [!WARNING]
 > **🚧 Work in progress. Expect daily updates.**
@@ -64,11 +64,11 @@ More detail, and why it's built this way: [How it works →](docs/HOW_IT_WORKS.m
     <td align="center" width="20%"><a href="5-software/SETUP.md"><img src="media/readme/step5.jpg" alt="The finished robot with its app" width="100%"></a></td>
   </tr>
   <tr>
-    <td align="center"><b>1 · <a href="1-parts/BOM.md">Get the parts</a></b><br><sub>2-7 days of delivery</sub></td>
-    <td align="center"><b>2 · <a href="2-print/README.md">Print</a></b><br><sub>~4 days of printing</sub></td>
-    <td align="center"><b>3 · <a href="3-electronics/WIRING.md">Solder &amp; test</a></b><br><sub>an evening</sub></td>
-    <td align="center"><b>4 · <a href="4-assembly/ASSEMBLY.md">Assemble</a></b><br><sub>2-3 evenings</sub></td>
-    <td align="center"><b>5 · <a href="5-software/SETUP.md">Set up &amp; run</a></b><br><sub>an evening</sub></td>
+    <td align="center"><b>1 · <a href="1-parts/BOM.md">Get the parts</a></b></td>
+    <td align="center"><b>2 · <a href="2-print/README.md">Print</a></b></td>
+    <td align="center"><b>3 · <a href="3-electronics/WIRING.md">Solder &amp; test</a></b></td>
+    <td align="center"><b>4 · <a href="4-assembly/ASSEMBLY.md">Assemble</a></b></td>
+    <td align="center"><b>5 · <a href="5-software/SETUP.md">Set up &amp; run</a></b></td>
   </tr>
 </table>
 

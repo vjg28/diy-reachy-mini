@@ -23,7 +23,7 @@ What to print, in what order, on the owner's Creality Ender 3 V2 Neo with grey P
 | Nozzle / bed | 210-220 C / 60 C | 210-220 C / 60 C | 225-235 C / 45-50 C |
 | Speed | 50-60 mm/s, first layer 20 | same | 15-20 mm/s (the Neo's extruder is Bowden) |
 | Fan | 100% from layer 3 | same | 30-50% |
-| Retraction | Creality default (~5 mm) | same | 0-1 mm, slow |
+| Retraction | Creality default (\~5 mm) | same | 0-1 mm, slow |
 
 - Supports: tree supports, "touching build plate" first. Only where the table says so.
 - Brim: 5 mm on body_top (120 mm tall on a thin rim) and on anything that stands on a small footprint (antenna holders, antenna bodies). Nothing else needs one.
@@ -62,7 +62,7 @@ Option A prints every file here but `pp01102_arducam_carter` (option B only: A's
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `body_down_3dprint` | 1 | 155.0 x 155.0 x 52.3 | as file | 155.0 x 155.0 x 52.3 | Y | normal supports, everywhere: some overhangs sit over the part, not the bed (Cura preview) | 125 | 11 | **Printed** (plate 1) |
 | `body_top_3dprint` | 1 | 155.0 x 155.0 x 119.8 | as file (rim down) | 155.0 x 155.0 x 119.8 | Y | touching build plate (the flange inside the rim), 5 mm brim | 155 | 14 | **Printed** (plate 2) |
-| `head_back_3dprint` | 1 | 150.0 x 69.6 x 88.0 | the file's -Y face down: dome up, standing on its two side ends | 150.0 x 88.0 x 69.6 | Y | tree, touching buildplate only, brim 8: ~80 cm2 of overhang, all inside the shell; outside only the 1.5 mm rim step at the two ends (a joint face head_front covers) | 90 | 9 | **Ready now**: print the rebuilt copy (plate 3) |
+| `head_back_3dprint` | 1 | 150.0 x 69.6 x 88.0 | the file's -Y face down: dome up, standing on its two side ends | 150.0 x 88.0 x 69.6 | Y | tree, touching buildplate only, brim 8: \~80 cm2 of overhang, all inside the shell; outside only the 1.5 mm rim step at the two ends (a joint face head_front covers) | 90 | 9 | **Ready now**: print the rebuilt copy (plate 3) |
 | `head_front_3dprint` | 1 | 150.0 x 26.0 x 93.5 | as file, standing on its rim (216 mm2 on the bed, half the overhang of lying on the face, and no support scars on the face) | 150.0 x 26.0 x 93.5 | Y | tree, touching build plate, 5 mm brim | 57 | 6 | **Printed** (plate 4) |
 | `glasses_dolder_3dprint` | 1 | 113.0 x 13.0 x 51.1 | the file's -Y face down | 113.0 x 51.1 x 13.0 | Y | tree | 16 | 1.5 | **Ready now**: print the copy without the centre hole (plate 3) |
 | `head_mic_3dprint` | 1 | 117.9 x 40.2 x 8.9 | on its edge, the file's -Y face down (132 mm2 on the bed; lying flat leaves 44 cm2 of overhang under it) | 117.9 x 8.9 x 40.2 | Y | tree, little, 5 mm brim | 15 | 1.5 | **Printed** (plate 4) |
@@ -86,7 +86,7 @@ Notes:
 
 Fill each plate in this order, ready parts first. Hours are estimates.
 
-Plates 0-13 are single STLs in `STL/plates/` (gitignored, like every export): each part turned as the tables say, at least 5 mm apart, inside 5-215 mm of the 220 x 220 bed. The antenna holders on plate 5 are flipped and already trimmed 0.9 mm, so they sit flat with no sinking in the slicer. Each file opens as one object of several pieces; add supports and brims in the slicer as the tables say ("Split to objects" or "Split model" to move a piece). Re-make a plate if a part on it changes. Plates 6-13 hold what is left, one material each, every part in its table's orientation (scored against the other five axis turns). A **blocked** plate waits on the measurement named: do not print it before. PETG's h and g are at 1.27 g/cm3 and ~20% slower.
+Plates 0-13 are single STLs in `STL/plates/` (gitignored, like every export): each part turned as the tables say, at least 5 mm apart, inside 5-215 mm of the 220 x 220 bed. The antenna holders on plate 5 are flipped and already trimmed 0.9 mm, so they sit flat with no sinking in the slicer. Each file opens as one object of several pieces; add supports and brims in the slicer as the tables say ("Split to objects" or "Split model" to move a piece). Re-make a plate if a part on it changes. Plates 6-13 hold what is left, one material each, every part in its table's orientation (scored against the other five axis turns). A **blocked** plate waits on the measurement named: do not print it before. PETG's h and g are at 1.27 g/cm3 and \~20% slower.
 
 | # | Plate (220 x 220) | h | g | When |
 | --- | --- | --- | --- | --- |
@@ -105,7 +105,7 @@ Plates 0-13 are single STLs in `STL/plates/` (gitignored, like every export): ea
 | 12 | **PETG:** `crank_arm` x6 | 3 | 23 | **Blocked**: PETG; plate 10's arms fit the balls and horns |
 | 13 | **TPU:** four foot pads, 12 x 3 mm cylinders | 0.3 | 2 | **Ready now** (the pockets are 12.4 x 1 mm whatever the panel becomes) |
 
-- **PETG (11, 12):** the load-part column's walls and infill (6 walls, 6 / 6, 50% gyroid). 235-245 C nozzle, 70-80 C bed, fan 30-50%, 40-50 mm/s (first layer 20). Glue stick on the PEI as a release: PETG can pull flakes out of bare PEI. Z offset ~0.05 mm higher than for PLA. Bowden retraction 5-6 mm at 30-40 mm/s with wipe on; if it strings, drop 5 C before adding more. No brim; keep the elephant's foot compensation for the coupler's horn pocket.
+- **PETG (11, 12):** the load-part column's walls and infill (6 walls, 6 / 6, 50% gyroid). 235-245 C nozzle, 70-80 C bed, fan 30-50%, 40-50 mm/s (first layer 20). Glue stick on the PEI as a release: PETG can pull flakes out of bare PEI. Z offset \~0.05 mm higher than for PLA. Bowden retraction 5-6 mm at 30-40 mm/s with wipe on; if it strings, drop 5 C before adding more. No brim; keep the elephant's foot compensation for the coupler's horn pocket.
 - **TPU (13):** the TPU column; no brim. About 20 minutes; seat the pads once the foot is printed.
 
 **Batch 0 checks** (the day-1 tolerance test, 2 h):
@@ -136,8 +136,8 @@ Every part is printed once in grey PLA+. The Mint Ranger colourway (the "Sherbet
 | C2 | Mint: `body_top` | 155 | 14 | as plate 2, brim 5 |
 | C3a | Milky: `head_back` dome up, alone | 90 | 9 | tree supports touching buildplate (all inside the shell); brim 8 |
 | C3b | Milky: `head_front` upright, as plate 4, alone | 60 | 6-10 | tree supports touching buildplate; brim 5; the owner sets the layer height (Adaptive Layers or 0.12 mm) for the top curve; Z seam at the back |
-| C4a | Pine: `foot` alone | ~85 | ~7 | no supports |
-| C4b | Pine: `glasses_dolder` alone | ~25 | ~2.5 | tree supports |
+| C4a | Pine: `foot` alone | \~85 | \~7 | no supports |
+| C4b | Pine: `glasses_dolder` alone | \~25 | \~2.5 | tree supports |
 | C5a | Orange: `head_mic` (the head's top) on its edge, alone in the bed's middle | 15 | 1.5 | see below: brim, glue, support blocks |
 | C5b | Orange: `antenna_body` x2, `antenna_interface` x2 | 10 | 1.5 | antenna bodies as plate 1 (Support Blocker in the pocket) |
 | C6 | Black PETG: `stewart_plate` (deck down), `yaw_coupler_a` (flipped), both lens caps in the free corners | 95 | 11 | plate 11 plus the caps: print this instead of plate 11. PETG settings as plate 11; the caps' tree supports at 0.2 mm Z distance, or PETG welds them on |
@@ -167,11 +167,11 @@ Colour parts cannot be sanded and sprayed like the grey ones, so the visible fac
 
 | | g (estimated) |
 | --- | --- |
-| Ready now (Pollen's shells, base cap, spacers, interfaces, holders, adapter, bay, test coupler), supports included | ~570 |
-| Waiting parts, in PLA+ (foot, camera holder, hub shelf, speaker tray, PLA tests of the plate and crank arms) | ~220 |
-| Brims, purge, one failed print's worth (~10%) | ~80 |
-| **PLA+ total** | **~870** |
-| PETG finals (plate, six crank arms, coupler) | ~105 |
-| TPU pads | ~2 |
+| Ready now (Pollen's shells, base cap, spacers, interfaces, holders, adapter, bay, test coupler), supports included | \~570 |
+| Waiting parts, in PLA+ (foot, camera holder, hub shelf, speaker tray, PLA tests of the plate and crank arms) | \~220 |
+| Brims, purge, one failed print's worth (\~10%) | \~80 |
+| **PLA+ total** | **\~870** |
+| PETG finals (plate, six crank arms, coupler) | \~105 |
+| TPU pads | \~2 |
 
-**One 1 kg grey spool is enough for every ready-now batch (~630 g with waste), but it is tight for the whole build.** About 870 g leaves room for one failed shell or a tray reprint, not both. Order a second grey spool, or PETG (a 1 kg spool covers its ~112 g many times), before batch 6. Nothing printed here is option B's.
+**One 1 kg grey spool is enough for every ready-now batch (\~630 g with waste), but it is tight for the whole build.** About 870 g leaves room for one failed shell or a tray reprint, not both. Order a second grey spool, or PETG (a 1 kg spool covers its \~112 g many times), before batch 6. Nothing printed here is option B's.

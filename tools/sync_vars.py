@@ -55,6 +55,12 @@ def render(key: str) -> str:
     return str(v)
 
 
+def md_safe(value: str, m: re.Match) -> str:
+    # GitHub turns text between two "~" into strikethrough, so escape it in Markdown text; raw HTML lines are left as is.
+    line = m.string[m.string.rfind("\n", 0, m.start()) + 1:]
+    return value if line.lstrip().startswith("<") else value.replace("~", "\\~")
+
+
 def main() -> int:
     check, stale = "--check" in sys.argv, []
     costs = bom_costs()
@@ -70,7 +76,7 @@ def main() -> int:
         if SKIP & set(md.relative_to(ROOT).parts):
             continue
         text = md.read_text()
-        new = MARK.sub(lambda m: m[1] + render(m[2]) + m[4], text)
+        new = MARK.sub(lambda m: m[1] + md_safe(render(m[2]), m) + m[4], text)
         if new != text:
             stale.append(md.relative_to(ROOT))
             if not check:

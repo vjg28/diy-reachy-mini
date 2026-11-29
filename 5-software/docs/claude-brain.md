@@ -33,7 +33,7 @@ The robot wakes up when the server starts and goes to sleep when the client disc
    uv run --extra moves reachy moves     # downloads Pollen's emotions and dances once
    ```
 
-   The first `listen` downloads the whisper model (~150 MB) and the first `people` the face detector (230 kB); do one of each in a test session before opening the shop.
+   The first `listen` downloads the whisper model (\~150 MB) and the first `people` the face detector (230 kB); do one of each in a test session before opening the shop.
 
 2. Try it in simulation first (no motors move, but the speaker, mic and camera are real): use `reachy mcp-config --sim` below instead of `reachy mcp-config`.
 

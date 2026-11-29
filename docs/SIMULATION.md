@@ -64,7 +64,7 @@ Pollen's head runs on Dynamixel smart servos; ours on MG90S hobby servos, which 
 - **Channel map.** The bench labels run the other way round from the CAD: GP n drives CAD arm `stewart_(6-n)`. That is `channel_of` in `calibration.json`, so nothing was rewired. GP6 is the body's yaw servo, GP7/GP8 the antennas.
 - **No feedback.** The "present position" is the last command (`get_current_head_pose`). Because nothing tells the software that the head touched the body, every pose is checked against the shells *before* it is sent (`collision.py`), and a pose that would come too close is lifted or refused.
 - **Limits the software owns.** Each arm at most ±45° from level (`Limits.joint`), head within pitch ±30°, roll ±25°, yaw ±40° of the body, z ±20 mm.
-- **Motion.** The RP2040 in the body holds nine pulses at 50 Hz (`T us0 .. us8` lines over USB; it holds the last pose after 0.5 s of silence). The laptop's control loop eases towards each target with a speed cap (3000 µs/s, ~270°/s) and acceleration cap, and slows the six head servos *together* when one would exceed the cap, so the head keeps its shape on the way.
+- **Motion.** The RP2040 in the body holds nine pulses at 50 Hz (`T us0 .. us8` lines over USB; it holds the last pose after 0.5 s of silence). The laptop's control loop eases towards each target with a speed cap (3000 µs/s, \~270°/s) and acceleration cap, and slows the six head servos *together* when one would exceed the cap, so the head keeps its shape on the way.
 
 ## How it was checked
 
@@ -120,7 +120,7 @@ Pitch and roll together:
 
 Of the pitch/roll square ±50°, the 85 mm head reaches 2 % at rest height (23 % if it may lift); the 105 mm head 30 % (63 %).
 
-> **Why so little at 85 mm?** In the CAD, with the arms level and 85 mm rods, the bottom of the head's shell hangs inside the body's top opening with about 7 mm to spare, so any tilt over ~10° brings an edge to the rim. Our robot's software lifts the head to clear it. We have not checked how Pollen's own software handles this (its rest pose may sit higher than the arms-level pose); this study only looks at the CAD.
+> **Why so little at 85 mm?** In the CAD, with the arms level and 85 mm rods, the bottom of the head's shell hangs inside the body's top opening with about 7 mm to spare, so any tilt over \~10° brings an edge to the rim. Our robot's software lifts the head to clear it. We have not checked how Pollen's own software handles this (its rest pose may sit higher than the arms-level pose); this study only looks at the CAD.
 
 ### Arm angles for everyday poses
 
@@ -224,7 +224,7 @@ uv run --no-project --python 3.12 --with numpy --with scipy --with matplotlib --
 
 It prints, in about half a minute, for your length next to 85 and 105 mm: the rest height, the reachable ranges, the arm angles for the everyday poses, and what happens if the software is set to 85 or 105 instead of your length. Then set `"rod_mm"` in `5-software/calibration.json` and re-check `clearance_offset_mm` there: drive the head slowly toward the rim (`reachy pose --pitch 15`, `reachy pose --z -10`, ...) and note where it really touches.
 
-To regenerate everything on this page (tables in `study.json`, the plots, the videos and the GIF), see [`tools/sim_study/README.md`](../tools/sim_study/README.md): `study.py` (~7 min), then `videos.py` (~5 min, needs `ffmpeg`).
+To regenerate everything on this page (tables in `study.json`, the plots, the videos and the GIF), see [`tools/sim_study/README.md`](../tools/sim_study/README.md): `study.py` (\~7 min), then `videos.py` (\~5 min, needs `ffmpeg`).
 
 The videos are rendered with MuJoCo from `media/robot_a.glb`: the body fixed, each arm turned by the IK's angle about its servo shaft, each rod a rigid body from arm ball to head ball with its threaded shaft stretched to the chosen length, the head placed at its pose. It is kinematic playback (no physics): the poses come straight from `kinematics.ik` / `fk`. In the side-by-side, each robot clears its own body the way the software does, by lifting the head; on 85 mm rods it has to lift on most of the motion (up to 19 mm), on 105 mm never.
 

@@ -7,8 +7,8 @@ Try every colourway from the build on a turntable: [site/build/print.html#colour
 | | A. Spray paint (most affordable) | B. Coloured filament |
 | --- | --- | --- |
 | Filament | 1 spool, any colour | 4-5 spools |
-| Extra | primer + 1-2 spray cans (~₹1,000) | |
-| Cost | ~₹2,300 | ~₹6,500 |
+| Extra | primer + 1-2 spray cans (\~₹1,000) | |
+| Cost | \~₹2,300 | \~₹6,500 |
 | Finish | matte, hides layer lines | shows layer lines |
 | Work | sand, prime, paint, wait a day | none after printing |
 
