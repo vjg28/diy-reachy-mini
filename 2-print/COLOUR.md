@@ -2,7 +2,7 @@
 
 Two ways. Both work; pick by budget and patience.
 
-Try every colourway from the build on a turntable: [site/build/print.html#colour](../site/build/print.html#colour).
+Every colourway I tried, rendered on the robot with what to buy for each: **[Colour library](COLOURWAYS.md)**.
 
 | | A. Spray paint (most affordable) | B. Coloured filament |
 | --- | --- | --- |
