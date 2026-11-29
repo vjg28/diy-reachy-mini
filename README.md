@@ -55,7 +55,7 @@ Everything runs on your laptop, in the app: emotions, dances, face tracking and 
 
 <p align="center"><img src="docs/how_it_works/software.svg" alt="How the software works, a work in progress. Pick a mode: in auto mode the robot listens, looks and decides; in manual you tap a move, type words or switch the camera or mic on. Either one picks moves and what to say. Moves go over USB to the RP2040, which drives the servos; the voice goes to the speaker." width="90%"></p>
 
-It's also a great playground for building your own robot harness: the code that decides when to look, listen, speak and move. Getting that right for a fully autonomous AI mode is hard, full of small nuances, and that's where the real learning is.
+It's also a great playground for building your own robot harness: the code that decides when to look, listen, speak and move. Getting that right for a fully autonomous AI mode is hard and full of small nuances. And I believe there is a lot to be learnt in the process.
 
 More detail, and why it's built this way: [How it works →](docs/HOW_IT_WORKS.md)
 
