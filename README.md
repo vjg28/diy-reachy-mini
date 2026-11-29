@@ -37,15 +37,21 @@ Reachy Mini comes from [Pollen Robotics](https://www.pollen-robotics.com/) × [H
 
 **The robot has no computer of its own.** It plugs into your laptop with one USB cable: the laptop does the thinking, and the robot moves, sees, hears and speaks.
 
-**Hardware.** Six servos in the body push six rods that tilt and turn the head. A seventh in the foot turns the whole body on a bearing, and two more move the antennas.
+### Hardware
+
+Six servos in the body push six rods that tilt and turn the head. A seventh in the foot turns the whole body on a bearing, and two more move the antennas.
 
 <p align="center"><img src="docs/how_it_works/inside.svg" alt="What sits where. Head: camera, USB hub, sound card, mic, two antenna servos. Neck: six rods. Body: speaker, the RP2040 and header card, the amplifier, six head servos. Foot: the body servo, the bearing, the USB-C socket, the DC jack and the switch." width="90%"></p>
 
-**Electronics.** No custom circuit board. One USB cable from your laptop runs the camera, the sound and a small RP2040 board that drives the servos. A 5 V adapter powers the servos and the amplifier.
+### Electronics
+
+No custom circuit board. One USB cable from your laptop runs the camera, the sound and a small RP2040 board that drives the servos. A 5 V adapter powers the servos and the amplifier.
 
 <p align="center"><img src="docs/how_it_works/electronics.svg" alt="How the electronics connect: laptop USB up to the hub in the head (camera, sound card, RP2040); the 5 V adapter up to the header card in the body (servos, amplifier); the sound card's AUX cable down the neck to the amplifier and speaker." width="90%"></p>
 
-**Software.** Everything runs on your laptop, in the app: emotions, dances, face tracking and an AI mode that listens, looks and talks back. The camera feeds both face tracking and the AI, so the AI can see who it's talking to. This makes development on the robot extremely fast, and you can do all your testing on the laptop even when the robot isn't connected.
+### Software
+
+Everything runs on your laptop, in the app: emotions, dances, face tracking and an AI mode that listens, looks and talks back. The camera feeds both face tracking and the AI, so the AI can see who it's talking to. This makes development on the robot extremely fast, and you can do all your testing on the laptop even when the robot isn't connected.
 
 <p align="center"><img src="docs/how_it_works/software.svg" alt="How the software works, a work in progress. The camera feeds face tracking and AI mode. The mic goes through speech to text into AI mode. AI mode picks moves and speaks through the voice to the speaker. Moves go over USB to the RP2040, which drives the servos." width="90%"></p>
 
