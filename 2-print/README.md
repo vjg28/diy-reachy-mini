@@ -1,7 +1,7 @@
 # Print
 
-<h3 align="center">11 plates · about 0.85 kg of filament · about 80 hours</h3>
-<p align="center"><sub>Any printer with a 220 x 220 mm bed. Mine was a Creality Ender 3 V2 Neo, sliced in Cura.</sub></p>
+<h3 align="center">11 plates · about 0.85 kg of filament</h3>
+<p align="center"><sub>Any printer with a 220 x 220 mm bed. Mine was a Creality Ender 3 V2 Neo, sliced in Cura. The hours and grams below are my slicer's estimates: a faster printer can take about a quarter of the time.</sub></p>
 
 Every plate is one ready-to-slice bed, with the parts already turned and spaced. The parts you see on the robot (the body and head shells) each get a plate of their own, so you can give them your best settings. The rest is grouped by colour. Click a picture to download its STL.
 
