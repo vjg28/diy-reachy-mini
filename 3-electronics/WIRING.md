@@ -142,5 +142,3 @@ A faint buzz from the speaker while the head servos hold a pose: the amplifier s
 - **The first desk test**: the AUX colours, the overheated sound card, and the ground loop from an extra ground wire (removed). Rules 1 and 2 above.
 - **Mic plug and sound card**: the splitter was swapped for a 3-pole plug; the first sound card was replaced.
 - **The buzz** traced to the amp sharing the servo rail: see Known issue.
-
-There's also an older [electronics web page](../site/build/electronics.html) with more drawings; it's optional and may be out of date.

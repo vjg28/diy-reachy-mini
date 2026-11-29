@@ -1,11 +1,9 @@
-# Publishes the website (site/) to GitHub Pages on every push to main.
-# Turn it on once: repo Settings -> Pages -> Source: GitHub Actions.
+# Publishes the website (site/) to GitHub Pages. Manual only for now: the site isn't ready.
+# To use it: repo Settings -> Pages -> Source: GitHub Actions, then run it from the Actions tab.
 # The site keeps the repo's folder layout, so its relative links to media/, 1-parts/
 # and 2-print/ work the same locally (python3 -m http.server) and online.
 name: Pages
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

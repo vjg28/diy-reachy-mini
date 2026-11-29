@@ -2,7 +2,7 @@
 
 Every new part of this robot is Python code. It was written by Claude, working through [text-to-cad](https://github.com/earthtojake/text-to-cad) (`cadgen`, with [build123d](https://github.com/gumyr/build123d) underneath), from plain-language requests. Pollen's own model was read as data, so every part sits on Pollen's real joint axes, and every change was checked against Pollen's meshes before anything was printed.
 
-This page covers the setup, the workflow, real example prompts with the code they produced, the scripts, and how to rebuild. The story around it is in [HOW_IT_WAS_MADE.md](HOW_IT_WAS_MADE.md), and the interactive version is the website's [How it was made](../site/story/index.html) page.
+This page covers the setup, the workflow, real example prompts with the code they produced, the scripts, and how to rebuild. The story around it is in [HOW_IT_WAS_MADE.md](HOW_IT_WAS_MADE.md).
 
 
 <p align="center">

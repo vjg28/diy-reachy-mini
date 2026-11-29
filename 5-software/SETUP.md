@@ -173,7 +173,7 @@ You should see your length and the neutral head height (85 mm gives 149.6; 105 m
 
 4. Fit the rods, re-check `level`, and sweep each arm again (`sweep N --amp 100`) with the rods on. Move plans are cached by rod length, so the first `reachy play` after a change re-plans.
 
-What the rod length does to reach and safety, and the simulation behind it: [`docs/SIMULATION.md`](../docs/SIMULATION.md) and the site's [Simulation page](../site/story/simulation.html).
+What the rod length does to reach and safety, and the simulation behind it: [`docs/SIMULATION.md`](../docs/SIMULATION.md).
 
 ## 8. Body yaw and antennas
 

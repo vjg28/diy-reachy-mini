@@ -240,5 +240,3 @@ Screws: 2 x M2.5 x 8.
 <p><a href="../media/video/just-born-first-words.mp4"><img src="../media/video/posters/just-born-first-words.jpg" alt="Video: first power-on, the headless drive moving and speaking" width="150"></a> <a href="../media/video/moves-from-app.mp4"><img src="../media/video/posters/moves-from-app.jpg" alt="Video: the robot playing moves picked in the app" width="150"></a></p>
 
 *Mine: first power-on and first words (video), then moves from the app (video).*
-
-The full web version of this guide, with more drawings, is [site/build/assembly.html](../site/build/assembly.html). It's optional and may be out of date. The pictures here come from `tools/print_art/render_steps.mjs`.
