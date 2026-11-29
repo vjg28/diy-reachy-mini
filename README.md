@@ -87,8 +87,7 @@ More detail, and why it's built this way: [How it works →](docs/HOW_IT_WORKS.m
 **You need:** a 220 × 220 mm FDM printer, a soldering iron, a multimeter, small screwdrivers and a laptop.
 
 > [!TIP]
-> **Your rods won't be 85 mm, and that's fine.** Pollen's design uses 85 mm rods; ours came out at
-> 105. Make all six the same, measure ball centre to ball centre, and set `rod_mm` in `calibration.json`. Every pose follows it. [See the simulation →](docs/SIMULATION.md)
+> **Your build doesn't have to match mine exactly.** Generic parts vary: the six rods that lift the head may come out a different length, or a servo may sit a few degrees off. That's fine. You measure them once, write the numbers in a settings file, and the software adapts. See [set up and first run](5-software/SETUP.md) and [why the rod length matters](docs/SIMULATION.md).
 
 ## How it was built
 
