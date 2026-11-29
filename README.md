@@ -6,7 +6,7 @@
   <img src="media/readme/banner.png" alt="Build your own Reachy Mini. Redesigned around generic parts you can buy in India and around the world, and made as affordable as possible. No custom PCBs or electronics, no kit to buy. Order parts, 3D print, assemble." width="100%">
 </p>
 
-**This is a DIY [Reachy Mini](https://pollen-robotics.com/reachy-mini/), redesigned around parts you can buy in India.** Affordable, off-the-shelf motors and sensors, no PCB and no custom electronics. Order the parts, 3D print the body and put it together.
+**This is a DIY [Reachy Mini](https://pollen-robotics.com/reachy-mini/), built from generic parts you can buy in India and around the world.** Affordable motors and sensors, no custom PCBs or electronics, and no kit to buy. Just order the parts, 3D print the body and put it together.
 
 **What it is: a desktop AI companion.** It talks with you, tracks your face, plays emotions, dances and goes to sleep when you're done. Drive it from the app on your laptop, or build your own apps on it in Python.
 
