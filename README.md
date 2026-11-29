@@ -37,8 +37,6 @@ Reachy Mini comes from [Pollen Robotics](https://www.pollen-robotics.com/) × [H
   </tr>
 </table>
 
-<p align="center"><b><!--var:cost_inr-->~₹8,800<!--/var--> (<!--var:cost_usd-->~$93<!--/var-->)</b> &nbsp;·&nbsp; <b>Open source</b> &nbsp;·&nbsp; <b>Experiment</b> with it however you like</p>
-
 ## How it works
 
 **The robot has no computer of its own.** It plugs into your laptop with one USB cable: the laptop does the thinking, and the robot moves, sees, hears and speaks.
