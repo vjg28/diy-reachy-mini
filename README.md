@@ -3,7 +3,7 @@
      Keep each paragraph on one line: a line that starts with a var marker breaks the paragraph. -->
 
 <p align="center">
-  <img src="media/readme/banner.png" alt="Build your own Reachy Mini. Redesigned around parts you can get in India, and made as affordable as possible. No PCBs, no custom electronics, no hardware kit. Order parts, 3D print, assemble." width="100%">
+  <img src="media/readme/banner.png" alt="Build your own Reachy Mini. Redesigned around generic parts you can get in India (and worldwide), and made as affordable as possible. No PCBs, no custom electronics, no hardware kit. Order parts, 3D print, assemble." width="100%">
 </p>
 
 **This is a DIY [Reachy Mini](https://pollen-robotics.com/reachy-mini/), redesigned around parts you can buy in India.** Affordable, off-the-shelf motors and sensors, no PCB and no custom electronics. Order the parts, 3D print the body and put it together.
