@@ -229,7 +229,7 @@ def video_wrong(fps=FPS, assumed=85.0, real=105.0, out=M.OUT / "wrong_rod_settin
     return out
 
 
-def gif(src: Path, out: Path, start=0.0, seconds=None, width=480, fps=12):
+def gif(src: Path, out: Path, start=0.0, seconds=None, width=800, fps=12):
     """A small looping GIF from a video (two-pass palette)."""
     trim = ["-ss", str(start)] + (["-t", str(seconds)] if seconds else [])
     vf = f"fps={fps},scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4"
