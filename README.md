@@ -3,14 +3,20 @@
      Keep each paragraph on one line: a line that starts with a var marker breaks the paragraph. -->
 
 <p align="center">
-  <img src="media/readme/banner.png" alt="Build your own Reachy Mini. Redesigned around generic parts you can buy in India and around the world, and made as affordable as possible. No custom PCBs or electronics, no kit to buy. Order parts, 3D print, assemble." width="100%">
+  <img src="media/readme/banner.png" alt="Build your own Reachy Mini. Order parts, 3D print, assemble." width="100%">
 </p>
 
-**This is a DIY [Reachy Mini](https://pollen-robotics.com/reachy-mini/), built from generic parts you can buy in India and around the world.** Affordable motors and sensors, no custom PCBs or electronics, and no kit to buy. Just order the parts, 3D print the body and put it together.
+**A DIY [Reachy Mini](https://pollen-robotics.com/reachy-mini/) made from generic parts you can buy in India and around the world.** No custom PCBs, no kit to buy: order the parts, 3D print the body and put it together.
 
 **What it is: a desktop AI companion.** It talks with you, tracks your face, plays emotions, dances and goes to sleep when you're done. Drive it from the app on your laptop, or build your own robot harness, apps and more.
 
-Reachy Mini comes from [Pollen Robotics](https://www.pollen-robotics.com/) × [Hugging Face](https://huggingface.co/) ([website](https://pollen-robotics.com/reachy-mini/) · [GitHub](https://github.com/pollen-robotics/reachy_mini)), who open-sourced its design and software so anyone can learn from it, hack on it and make their own. Their hardware kits start from $399 (\~₹55,000 in India). Recreating their kit and PCBs yourself, as some alternatives do, costs significantly more, often more than the kit itself. **I redesigned it completely around generic parts available in India, so the whole robot comes to <!--var:cost_inr-->\~₹8,800<!--/var--> (<!--var:cost_usd-->\~$93<!--/var-->).**
+Reachy Mini comes from [Pollen Robotics](https://www.pollen-robotics.com/) × [Hugging Face](https://huggingface.co/) ([website](https://pollen-robotics.com/reachy-mini/) · [GitHub](https://github.com/pollen-robotics/reachy_mini)), who open-sourced its design and software so anyone can learn from it, hack on it and make their own.
+
+| | Cost |
+| --- | --- |
+| Pollen's hardware kit | from $399 (\~₹55,000 in India) |
+| Rebuilding their kit and PCBs yourself | often more than the kit |
+| **This build: redesigned around generic parts** | **<!--var:cost_inr-->\~₹8,800<!--/var--> (<!--var:cost_usd-->\~$93<!--/var-->)** |
 
 > [!WARNING]
 > **🚧 Work in progress. Expect daily updates.**
