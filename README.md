@@ -10,7 +10,7 @@
 
 **What it is: a desktop AI companion.** It talks with you, tracks your face, plays emotions, dances and goes to sleep when you're done. Drive it from the app on your laptop, or build your own apps on it in Python.
 
-Reachy Mini is open source, from [Pollen Robotics](https://www.pollen-robotics.com/) and [Hugging Face](https://huggingface.co/) ([GitHub](https://github.com/pollen-robotics/reachy_mini)). Their kit costs $399 (\~₹55,000 in India), and rebuilding it with custom PCBs costs about the same. This one uses generic parts instead, for **<!--var:cost_inr-->\~₹8,800<!--/var--> (<!--var:cost_usd-->\~$93<!--/var-->)**.
+Reachy Mini is open source, from [Pollen Robotics](https://www.pollen-robotics.com/) and [Hugging Face](https://huggingface.co/) ([GitHub](https://github.com/pollen-robotics/reachy_mini)), but their kit costs $399 (\~₹55,000 in India), and rebuilding it with custom PCBs costs about the same. So I redesigned everything inside it around generic parts: new mounts for hobby servos and an off-the-shelf bearing, one small soldered card instead of custom boards, and my own software that still runs Pollen's moves. The whole robot comes to **<!--var:cost_inr-->\~₹8,800<!--/var--> (<!--var:cost_usd-->\~$93<!--/var-->)**.
 
 > [!WARNING]
 > **🚧 Work in progress. Expect daily updates.**
