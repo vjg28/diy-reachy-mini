@@ -79,7 +79,7 @@ More detail, and why it's built this way: [How it works →](docs/HOW_IT_WORKS.m
 </table>
 
 1. **Get the parts.** Every part, screws included, with real prices and online Indian shops: [BOM](1-parts/BOM.md).
-2. **Print.** The most affordable finish is one spool of PLA+, plus primer and spray paint. If you'd rather spend more, print in coloured filament: the plates work both ways. [Print guide](2-print/README.md) · [test plate](2-print/README.md#1-print-the-test-plate-first) · [print plates](2-print/README.md#2-the-plates) · [3D view of the plates](site/build/print.html) · [colour](2-print/COLOUR.md).
+2. **Print.** The most affordable finish is one spool of PLA+, plus primer and spray paint. If you'd rather spend more, print in coloured filament: the plates work both ways. [Print guide](2-print/README.md).
 3. **Solder and test the electronics.** One small header card, the power and the sound, then everything tested together on the desk before you build anything ([electronics](3-electronics/WIRING.md)).
 4. **Assemble.** Base → drive → head → close up ([assembly](4-assembly/ASSEMBLY.md)).
 5. **Set up and run.** Install the app, flash the board, measure your rods, level the arms and set home ([set up and first run](5-software/SETUP.md)).
