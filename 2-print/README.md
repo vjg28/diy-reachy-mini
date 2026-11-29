@@ -6,7 +6,7 @@
 Every plate is one ready-to-slice bed, with the parts already turned and spaced. The parts you see on the robot (the body and head shells) each get a plate of their own, so you can give them your best settings. The rest is grouped by colour. Click a picture to download its STL.
 
 > [!TIP]
-> **One colour or many?** One colour of PLA+ for everything, with optional sanding, primer and paint, is the most affordable. If you'd rather print in colours, the plates are already grouped by colour, so each plate is one filament. [Where every part goes, in 3D](../site/build/parts3d.html).
+> **One colour or many?** One colour of PLA+ for everything, with optional sanding, primer and paint, is the most affordable. If you'd rather print in colours, the plates are already grouped by colour, so each plate is one filament. To see colour ideas, with the filaments and paints for each, open the [colour library](COLOURWAYS.md). [Where every part goes, in 3D](../site/build/parts3d.html).
 
 ## Settings
 
