@@ -38,7 +38,7 @@ IF_FRONT = 4.9  # just under antenna_body's floor (Pollen's interface reached 5.
 HORN_HUB_R = 3.9
 HORN_TRIM_R = 7.5  # cut the double-arm horn down to 15 mm across
 HORN_ARM_HALF_W = 2.6
-HORN_SCREW_R = 5.5  # drill the horn's arms here (1.5 mm) through the interface: M2 x 6
+HORN_SCREW_R = 5.5  # the horn arm's hole sits here, through the interface: M2 x 6
 BODY_POCKET = (2.9, 7.7, 2.0)  # antenna_body's tube: inner r, outer r, pocket floor
 BODY_PILOT = 2.2
 

@@ -84,7 +84,7 @@ More detail, and why it's built this way: [How it works →](docs/HOW_IT_WORKS.m
 4. **Assemble.** Base → drive → head → close up ([assembly](4-assembly/ASSEMBLY.md)).
 5. **Set up and run.** Install the app, flash the board, measure your rods, level the arms and set home ([set up and first run](5-software/SETUP.md)).
 
-**You need:** a 220 × 220 mm FDM printer, a soldering iron, a multimeter, small screwdrivers, a drill with 1.6-2.7 mm bits, and a laptop.
+**You need:** a 220 × 220 mm FDM printer, a soldering iron, a multimeter, small screwdrivers and a laptop.
 
 > [!TIP]
 > **Your rods won't be 85 mm, and that's fine.** Pollen's design uses 85 mm rods; ours came out at

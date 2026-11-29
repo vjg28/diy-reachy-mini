@@ -12,7 +12,7 @@ image's bottom edge, so it points down. The holder screws into the two glasses_d
 Pollen's Arducam carrier used (the Arducam leaves): a plate behind the camera, four standoffs
 forward from it to the base's back. Waveshare's four short screws come out; four M2 x 20 go in
 from behind, through the plate, a standoff, the base and the board, a nut on the board's front
-(its corners are clear of the lens seat). The holes are 2.0 mm: drill board and base to 2.2 mm
+(its corners are clear of the lens seat). The holes are 2.0 mm
 first. The lens is fixed-focus and its length is on
 Waveshare's drawing, so the standoffs set the ring's place (a washer under the base if it stands
 short).
@@ -53,7 +53,7 @@ LENS_FRONT_X = 35.0  # the ring's front, 0.6 mm behind the d40 glass (lens_cap_d
 PCB, PCB_T = 25.0, 1.6
 BASE_T = 4.4  # the white base behind the board (measured; the drawing's 22.1 overall gave 4.5)
 HOLE_PITCH = 21.0
-HOLE_D = 2.0  # drilled to 2.2 for the M2 screws
+HOLE_D = 2.0  # M2 screws
 SEAT = (13.0, 3.0)  # the M12 lens seat: square, height off the board
 SEAT_EARS = (20.0, 4.0, 1.2)  # its two screw lugs across Y: span, height, thickness (thickness from the photos)
 LENS_THREAD_D = 11.0

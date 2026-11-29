@@ -31,7 +31,7 @@ I found two online shops that sell screws by the piece: OnlyScrews and Omrook. I
 | Speaker tray onto the bay | M2.5 x 8 | 4 |
 | Electronics bay onto the deck | M2.5 x 8 | 3 |
 | Deck onto the spacers | M2.5 x 8 | 3 |
-| Camera holder onto the glasses frame (holder holes drilled to 2.7 mm) | M2.5 x 8 | 2 |
+| Camera holder onto the glasses frame | M2.5 x 8 | 2 |
 | Antenna holders into head_back | M2.5 x 8 | 6 |
 | Glasses frame onto head_front | M2.5 x 8 | 4 |
 | head_back onto the head base | M2.5 x 8 | 2 |

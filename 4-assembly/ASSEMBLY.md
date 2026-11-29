@@ -4,7 +4,7 @@ Step by step, in the order I built mine. In each picture, **orange is what you a
 
 **Before you start:** every part printed ([print](../2-print/README.md)), and all the electronics soldered and tested on the desk ([electronics](../3-electronics/WIRING.md)). Don't start until every box on the electronics page is ticked.
 
-**You'll need:** a Phillips screwdriver, a small flat screwdriver for the M3 slotted screws, pliers, flush cutters, a 1.5 mm and a 2.7 mm drill bit, superglue (CA), zip ties. Screws are listed per step; the full list is in [screws](../1-parts/screws.md). Machine screws cut their own thread in the plastic: snug, not tight.
+**You'll need:** a Phillips screwdriver, a small flat screwdriver for the M3 slotted screws, pliers, flush cutters, superglue (CA), zip ties. Screws are listed per step; the full list is in [screws](../1-parts/screws.md). Machine screws cut their own thread in the plastic: snug, not tight.
 
 ## 1. Base
 
@@ -150,7 +150,7 @@ Screws: 4 x M2.5 x 8.
 
 - [ ] Camera board onto the holder.
 - [ ] The 90° USB-C lead into the camera, cable pointing back.
-- [ ] Drill the holder's two holes to 2.7 mm, then screw it to the glasses frame, lens in the big eye.
+- [ ] Screw the holder to the glasses frame, lens in the big eye.
 
 Screws: camera 4 x M2 x 8; holder 2 x M2.5 x 8.
 
@@ -169,10 +169,10 @@ Screws: tray 2 x M2 x 8.
 
 <img src="../media/assembly/4-5_antennas.jpg" alt="The antenna servos in their holders on head_back" width="420">
 
-<img src="img/horn.svg" alt="The double-arm horn trimmed to 15 mm across, a 1.5 mm hole 5.5 mm from the centre in each arm" width="420">
+<img src="img/horn.svg" alt="The double-arm horn trimmed to 15 mm across, keeping the hole 5.5 mm from the centre in each arm" width="420">
 
 - [ ] Each antenna servo into its holder.
-- [ ] Trim each double-arm horn to 15 mm across, then drill a 1.5 mm hole in each arm, 5.5 mm from the centre.
+- [ ] Trim each double-arm horn to 15 mm across, keeping the hole 5.5 mm from the centre in each arm.
 - [ ] Horn on the spline, the antenna interface onto it.
 - [ ] Holders into head_back.
 

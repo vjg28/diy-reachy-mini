@@ -378,15 +378,15 @@ DG.rod = { tag: "Set length", cap: "Screw both links on by the same amount so th
     R(476, 42, 60, 16, "box", 4) + C(550, 50, 16, "box") + C(550, 50, 7, "part") +
     dimH(90, 550, 98, "socket centre to socket centre: equal on all six (V1: 105 mm)")) };
 
-DG.horn = { tag: "Trim and drill", cap: "Top view of the double-arm horn. Clip both arms so it is 15 mm across, then drill a 1.5 mm hole in each arm 5.5 mm from the centre for the interface's M2 × 6 self-tapping screws. Dashed: the horn as it comes.",
+DG.horn = { tag: "Trim", cap: "Top view of the double-arm horn. Clip both arms so it is 15 mm across, keeping the hole 5.5 mm from the centre in each arm for the interface's M2 × 6 self-tapping screws. Dashed: the horn as it comes.",
   svg: SVG(640, 190, "Antenna horn: double-arm horn trimmed to 15 millimetres across, two 1.5 millimetre holes 5.5 millimetres from the centre",
     P("M175 85 L305 80 A16 16 0 0 1 335 80 L465 85 A10 10 0 0 1 465 105 L335 110 A16 16 0 0 1 305 110 L175 105 A10 10 0 0 1 175 85 Z", "ghost") +
     P("M245 83 L305 80 A16 16 0 0 1 335 80 L395 83 L395 107 L335 110 A16 16 0 0 1 305 110 L245 107 Z", "box") +
     C(320, 95, 14, "part") + C(320, 95, 5, "box") + C(265, 95, 7.5, "part") + C(375, 95, 7.5, "part") +
     P("M245 58 V128", "cut") + P("M395 58 V128", "cut") + T(245, 140, "cut", "acc sm", "middle") + T(395, 140, "cut", "acc sm", "middle") +
-    dimH(245, 395, 40, "15 mm across") + dimH(320, 375, 160, "5.5 mm") + T(375, 182, "drill 1.5 mm, both arms", "sm", "middle")) };
+    dimH(245, 395, 40, "15 mm across") + dimH(320, 375, 160, "5.5 mm") + T(375, 182, "keep this hole, both arms", "sm", "middle")) };
 
-DG.camera = { tag: "Side view", cap: "Four M2 × 20 go in from behind: holder plate, standoff, the camera's white base, the board, and a nut on the board's front. Drill the base and board holes to 2.2 mm first. The 90° plug leaves from the base's bottom edge with its cable running back.",
+DG.camera = { tag: "Side view", cap: "Four M2 × 20 go in from behind: holder plate, standoff, the camera's white base, the board, and a nut on the board's front. The 90° plug leaves from the base's bottom edge with its cable running back.",
   svg: SVG(640, 260, "Camera mount side view: M2 by 20 screw through holder plate, standoff, white base and board into a nut, lens facing forward, 90 degree USB-C plug at the bottom",
     R(40, 90, 10, 22, "part") + R(40, 188, 10, 22, "part") +
     R(60, 70, 12, 160, "box") + R(72, 92, 24, 18, "part") + R(72, 190, 24, 18, "part") +
@@ -724,13 +724,13 @@ var PHASES = [
     todo: [
       "A flat 1 mm watch glass (Ø40, Ø30) in each of the glasses frame's lens seats (Pollen step 30), a 6.0 mm black spacer ring behind each.",
       "Lens caps onto the frame (Pollen steps 31–32). The big eye's cap takes the camera's lens ring.",
-      "Camera: keep the white base. Take out its four short screws and drill the board's and the base's holes to 2.2 mm.",
+      "Camera: keep the white base. Take out its four short screws.",
       "Four M2 × 20 from behind: holder plate, standoff, base, board; a nut on the board's front.",
       "Plug the 90° USB-C lead into the base's bottom edge, cable pointing back under the plate.",
-      "Drill the holder's two holes to 2.7 mm, then screw it into the glasses frame's two bosses: 2 × M2.5 × 8 (M2 spins in the frame's 2.1 mm holes)."
+      "Screw the holder into the glasses frame's two bosses: 2 × M2.5 × 8 (M2 spins in the frame's 2.1 mm holes)."
     ],
     parts: [["<code>glasses_dolder</code> (hole plugged), plate 3", "1"], ["Lens caps d40, d30, plate 1", "1 + 1"], ["<code>camera_holder</code>, plate 7", "1"], ["OV4689 camera, 90° lead", "1"], ["Watch glasses Ø40 and Ø30, black spacer rings", "2, 2"]],
-    screws: [["Camera board on the standoffs", "M2 × 20 + nut", "4"], ["Holder into the frame (holes drilled 2.7 mm)", "M2.5 × 8", "2"]],
+    screws: [["Camera board on the standoffs", "M2 × 20 + nut", "4"], ["Holder into the frame", "M2.5 × 8", "2"]],
     watch: ["A straight USB-C plug won't fit: there are 15 mm under the camera.", "Don't put Pollen's moulded lens in front of the camera: it's a strong negative lens."]
   },
   { n: "4.2", t: "Head electronics", goal: "Hub, amp and sound card on the head's tray.", img: "img/assembly/s10_head_electronics.jpg",
@@ -758,7 +758,7 @@ var PHASES = [
   { n: "4.4", t: "Antennas onto head_back", goal: "Both antenna servos in their holders, on head_back's own bosses.", img: "img/assembly/s11_antennas.jpg", dg: ["horn"],
     todo: [
       "Each centred antenna servo into its holder by its ears.",
-      "Trim each double-arm horn to 15 mm across; drill its arms 1.5 mm at 5.5 mm from the centre.",
+      "Trim each double-arm horn to 15 mm across, keeping the hole 5.5 mm from the centre in each arm.",
       "Horn on the spline, interface onto it: 2 × M2 × 6 self-tapping per side. File any tip that pokes through.",
       "Each holder into head_back's three bosses: 3 × M2.5 × 8 per side (Pollen step 35)."
     ],

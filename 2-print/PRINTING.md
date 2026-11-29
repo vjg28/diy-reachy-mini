@@ -159,7 +159,7 @@ Colour parts cannot be sanded and sprayed like the grey ones, so the visible fac
 | **USB-C breakout** (Robu R122667) | **Done**: board 20 x 13 x 1.6, socket 9 x 3 flush with the front edge, M2 holes 16 apart on that edge | `base_a.py` USB_C, USB_BOARD, USB_HOLES (the holes' 2.5 mm in from the edge is a guess) | `foot` |
 | **KCD11 rocker** | **Done**: body 12 x 8, bezel 14 x 11, clips grip 3 mm, 15 deep | `base_a.py` SWITCH, SWITCH_T (its own flat, 2.8 mm) | `foot` |
 | **5.5 x 2.1 DC jack** | **Done**: thread 12, 9 long; flange 13; nut 16 across corners, 2 thick; 18 deep | `base_a.py` DC_JACK (hole 12.3) | `foot` |
-| **OV4689 camera** | Measured: board 25 x 25 x 1.6, holes 2.0 at 21 (drill to 2.2), base 4.4, seat 13 x 3, ears 20 x 4, ring 14 x 6, lens front 16 off the board, USB-C centred on the bottom edge, 1.67 from the base's back | `src/camera.py` | `camera_holder` (done) |
+| **OV4689 camera** | Measured: board 25 x 25 x 1.6, holes 2.0 at 21, base 4.4, seat 13 x 3, ears 20 x 4, ring 14 x 6, lens front 16 off the board, USB-C centred on the bottom edge, 1.67 from the base's back | `src/camera.py` | `camera_holder` (done) |
 | **USB hub, sound card, PAM8403** | Hub 41 x 33 x 16 with sockets; sound card 45 x 18 x 12; amp 18.5 x 21 | `camera.py` (envelopes) | `hub_shelf`, `camera_holder` |
 | **6012ZZ** | OD 95, width 18, bore 60; push it into the printed `bearing_adapter` | `layout.py` BEARING_* | already printed: reprint only if the press is loose or cracks the adapter |
 
