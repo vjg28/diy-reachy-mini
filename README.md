@@ -8,7 +8,7 @@
 
 **This is a DIY [Reachy Mini](https://pollen-robotics.com/reachy-mini/), built from generic parts you can buy in India and around the world.** Affordable motors and sensors, no custom PCBs or electronics, and no kit to buy. Just order the parts, 3D print the body and put it together.
 
-**What it is: a desktop AI companion.** It talks with you, tracks your face, plays emotions, dances and goes to sleep when you're done. Drive it from the app on your laptop, or build your own apps on it in Python.
+**What it is: a desktop AI companion.** It talks with you, tracks your face, plays emotions, dances and goes to sleep when you're done. Drive it from the app on your laptop, or build your own robot harness, apps and more.
 
 [Pollen Robotics](https://www.pollen-robotics.com/) and [Hugging Face](https://huggingface.co/) open-sourced Reachy Mini's design and software ([GitHub](https://github.com/pollen-robotics/reachy_mini)), so you can hack it and make it your own, but their hardware kits start from $399 (\~₹55,000 in India). Recreating their kit and PCBs yourself, as some alternatives do, costs significantly more, often more than the kit itself. **I redesigned it around generic parts available in India, so the whole robot comes to <!--var:cost_inr-->\~₹8,800<!--/var--> (<!--var:cost_usd-->\~$93<!--/var-->).**
 
