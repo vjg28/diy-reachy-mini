@@ -128,8 +128,8 @@ This is plausible but not documented specifically for the MG90S: [forum] plus Po
 
 | Option | Deadband / feedback | Approx. price | Notes |
 |---|---|---|---|
-| Keep MG90S, add a bulk cap and power fixes | — | <$3 | 1000–2200 µF low-ESR at the servo rail, short thick wires (18 AWG). A guide suggests 470–1000 µF at distribution plus 100 µF per servo on long runs. The owner's notes dropped the capacitor because the RP2040 is USB-powered; but supply sag also makes **all servos twitch together**, which a capacitor addresses. Also check the 5 V supply (6 A or more) and the 3 A-rated KCD11 rocker switch carrying 5 A peaks. |
-| Stagger PWM phases | — | free | All 5 slices start in phase, so 9 drive bursts coincide. Offset each slice's counter (CHn_CTR via `machine.mem32`) by \~2 ms to spread current peaks [inference; PCA9685 libraries expose the same per-channel on-time offset]. |
+| Keep MG90S, add a bulk cap and power fixes | - | <$3 | 1000–2200 µF low-ESR at the servo rail, short thick wires (18 AWG). A guide suggests 470–1000 µF at distribution plus 100 µF per servo on long runs. The owner's notes dropped the capacitor because the RP2040 is USB-powered; but supply sag also makes **all servos twitch together**, which a capacitor addresses. Also check the 5 V supply (6 A or more) and the 3 A-rated KCD11 rocker switch carrying 5 A peaks. |
+| Stagger PWM phases | - | free | All 5 slices start in phase, so 9 drive bursts coincide. Offset each slice's counter (CHn_CTR via `machine.mem32`) by \~2 ms to spread current peaks [inference; PCA9685 libraries expose the same per-channel on-time offset]. |
 | Tower Pro MG90D (digital) | 1 µs listed | \~$9–10 (Adafruit $9.95) | Same size and speed as the MG90S, 2.1–2.4 kg·cm; a near drop-in. Digital servos hold harder (more buzz and heat under constant load). |
 | EMAX ES08MD II (digital) | 1 µs listed | \~$11–14 | 12–13 g; check spline and horn fit. |
 | KST micro digital (e.g. X08 series) | \~1 µs typical | \~$30–45 | Higher quality gearing and less backlash (vendor claim); expensive ×6. |

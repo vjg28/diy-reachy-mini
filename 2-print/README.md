@@ -26,7 +26,7 @@ The same settings for every plate (Cura names):
 | Hole / XY compensation | off: screws cut their own threads |
 | Z seam | back |
 
-<p><a href="../media/photos/2-printing/01_ender-grey-plate.jpg"><img src="../media/photos/2-printing/thumbs/01_ender-grey-plate.jpg" alt="A plate of grey PLA+ parts finished on the Ender" width="150"></a> <a href="../media/video/printing-grey-plate.mp4"><img src="../media/video/posters/printing-grey-plate.jpg" alt="Video: the Ender printing a plate of grey PLA+ parts" width="150"></a> <a href="../media/photos/2-printing/02_head-back-grey.jpg"><img src="../media/photos/2-printing/thumbs/02_head-back-grey.jpg" alt="The grey head_back shell, printed" width="150"></a></p>
+<p><img src="../media/gif/printing-plate.gif" alt="A plate of grey PLA+ parts printing on the Ender 3 V2 Neo" width="260"> <img src="../media/gif/printing-deck-closeup.gif" alt="Close-up of the servo deck printing" width="260"></p>
 
 ## 1. Print the test plate first
 

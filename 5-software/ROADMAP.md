@@ -15,7 +15,7 @@ Last checked: 394 tests pass, no hardware.
 | 5 | Conversation: voice in/out, pluggable brain, tools = the action library | **Done with Claude**: one personality "brain" agent on an Anthropic key (default `claude-haiku-5-5`) with tools for emotions, dances, gestures, looking, following and sleep; smart replies (it may stay silent); local whisper speech-to-text with a hallucination guard; a daily budget. First real conversations followed. OpenAI provider stubbed ("coming soon"); a local brain (Ollama) not started. |
 | 6 | Vision to the brain: camera snapshots in the conversation | done: the `look_at_scene` tool sends a camera frame when the brain asks; look-before-claiming rule. |
 | 7 | Shop-ready: shop settings, autostart, logs, recovery | **Mostly done**: App v2 with first-run setup (name, place, personality, voice, key), status bar (connection, power), moves gallery, camera, listen, talk, say, and Dev mode with the log; reconnect after a USB re-plug; the **Mac app** `Reachy.app` / `.dmg` (`0792145`, sim-tested). Open: autostart, audio auto-recovery, and the **Windows app (installer written, never built or run)**. |
-| — | MCP server: Claude Desktop / Claude Code drive the robot (`reachy mcp`) | done, sim-tested; set aside for the shop because the robot cannot start a turn through it (`docs/claude-brain.md`). |
+| - | MCP server: Claude Desktop / Claude Code drive the robot (`reachy mcp`) | done, sim-tested; set aside for the shop because the robot cannot start a turn through it (`docs/claude-brain.md`). |
 
 ## Open
 
