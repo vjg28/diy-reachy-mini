@@ -3,10 +3,10 @@
      Keep each paragraph on one line: a line that starts with a var marker breaks the paragraph. -->
 
 <p align="center">
-  <img src="media/readme/banner.png" alt="Build your own Reachy Mini. Order parts, 3D print, assemble." width="100%">
+  <img src="media/readme/banner.png" alt="Build your own Reachy Mini. Generic parts from India and around the world. No custom PCBs, no kit to buy. Order parts, 3D print, assemble. Based on the open design by Pollen Robotics × Hugging Face." width="100%">
 </p>
 
-**A DIY [Reachy Mini](https://pollen-robotics.com/reachy-mini/) made from generic parts you can buy in India and around the world.** No custom PCBs, no kit to buy: order the parts, 3D print the body and put it together.
+**This is a DIY [Reachy Mini](https://pollen-robotics.com/reachy-mini/).** Every part is listed with a shop link, every printed part is ready to slice, and the software runs on your laptop.
 
 **What it is: a desktop AI companion.** It talks with you, tracks your face, plays emotions, dances and goes to sleep when you're done. Drive it from the app on your laptop, or build your own robot harness, apps and more.
 
