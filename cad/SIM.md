@@ -17,6 +17,20 @@ uv run --no-project --with mujoco mjpython -m mujoco.viewer --mjcf MJCF/scene_a.
 
 `sim_a.py` needs cadgen (it places option A's parts and reads their masses); `sim_run.py` and the viewer need only MuJoCo. Rebuild `MJCF/` after any change to the parts. In the viewer, geom group 4 holds the shells: switch it off to see inside.
 
+### Using your measured rods
+
+The commands above keep Pollen's 85 mm rods. To use your own ball-to-ball length, set `rod_mm` in your calibration file and rebuild from the `cad` directory. For the supplied 105 mm example:
+
+```bash
+cadgen +0.8.0 run src/sim_a.py --calibration ../5-software/calibration.json
+uv run --no-project --with mujoco --with numpy python src/check_sim_rods.py 105
+uv run --no-project --with mujoco --with numpy python src/sim_run.py --no-render
+```
+
+The runner reads the length from the exported scene. Rebuild after changing the file. The check takes the expected length in millimetres and tests all six rods, the five closed loops and a small nod. Use `85` for the reference build.
+
+The cranks stay level at home. The 105 mm rods lift the head about 22.56 mm. The model stretches each rod mesh along its length and estimates its mass and inertia at constant density. It does not measure the mass of your hardware.
+
 ## What `sim_a.py` changes in Pollen's model
 
 | | Pollen | Option A |

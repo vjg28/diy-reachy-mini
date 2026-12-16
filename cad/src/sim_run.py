@@ -44,6 +44,9 @@ class Sim:
         self.head = self.m.site("head").id
         mujoco.mj_forward(self.m, self.d)
         self.head_home = self.d.site_xpos[self.head].copy()
+        # Read the exported model so editing calibration later cannot change its IK.
+        self.rod_mm = 1000 * np.linalg.norm(self.m.body("xl_330").pos)
+        self.legs, self.head_geometry = S.option_a_geometry(self.rod_mm)
         self.head_rot_home = self.d.site_xmat[self.head].reshape(3, 3).copy()
         self.pairs = [(self.m.site(f"closing_{i}_1").id, self.m.site(f"closing_{i}_2").id) for i in range(1, 6)]
 
@@ -83,7 +86,8 @@ def main(render=True):
           f"head servos hold {100 * home[[sim.act[n] for n in HEAD_SERVOS]].max():.0f}% of stall at most")
 
     # 2. head poses through the IK
-    legs, head = S.legs(), S.head()
+    legs, head = sim.legs, sim.head_geometry
+    print(f"rod length: {sim.rod_mm:g} mm")
     centre = head.centre
     print("head poses (x, y, z mm, roll, pitch, yaw deg), 1 s ramp + 0.5 s hold:")
     for pose in head_poses(*EVERYDAY):
