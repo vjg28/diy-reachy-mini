@@ -74,6 +74,21 @@ def legs(crank: float | None = None) -> list[Leg]:
     return out
 
 
+def option_a_geometry(rod_mm: float):
+    """Raise the level head with all six cranks at zero, keeping its anchors fixed in the head."""
+    if not 60.0 <= rod_mm <= 160.0:  # same range as reachy.kinematics.set_rod_length
+        raise ValueError(f"implausible rod length: {rod_mm} mm")
+    reference = legs()
+    h = head()
+    if abs(reference[-1].rod - rod_mm) < 1e-6:
+        return reference, h
+    # The sixth rod carries the head in the MJCF tree. The other five close onto it.
+    offset = reference[-1].head_ball - reference[-1].crank_ball(0.0)
+    rise = np.array([0.0, 0.0, np.sqrt(rod_mm**2 - offset[:2] @ offset[:2]) - offset[2]])
+    adjusted = [replace(leg, head_ball=leg.head_ball + rise, rod=rod_mm) for leg in reference]
+    return adjusted, replace(h, centre=h.centre + rise, com=h.com + rise)
+
+
 def legs_b() -> list[Leg]:
     """Option B's legs: Pollen's anchors spread and raised, the head raised, rods re-cut."""
     from . import layout_b as B

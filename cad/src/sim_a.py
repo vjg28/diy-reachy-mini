@@ -24,6 +24,8 @@ option A's model is that file with option A's changes:
 MJCF/ is written, not committed: Pollen's meshes it points at are fetched (fetch_reference.py).
 """
 
+import argparse
+import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -157,12 +159,49 @@ def merge_inertial(el, body, points):
     return mass
 
 
-def build():
+def resize_rods(root, bodies, rod_mm):
+    """Stretch Pollen's rods along their length at constant density."""
+    legs, _ = S.option_a_geometry(rod_mm)
+    scale = rod_mm / S.legs()[-1].rod
+    root.find(".//mesh[@file='stewart_link_rod.stl']").set("scale", _fmt([scale, 1, 1]))
+    for i, leg in enumerate(legs, 1):
+        name = R.joints()[f"passive_{i}"].body
+        rod = bodies[name]
+        end = rod.find(f"site[@name='closing_{i}_1']") if i < 6 else bodies["xl_330"]
+        offset = np.fromstring(end.get("pos"), sep=" ")
+        axis = offset / np.linalg.norm(offset)
+        target = _local(name, leg.head_ball)
+        direction = target / np.linalg.norm(target)
+        # Shortest rotation from the reference rod to its new direction in the rod frame.
+        turn = R.quat_to_matrix([1 + axis @ direction, *np.cross(axis, direction)])
+        rod.set("quat", _fmt(_quat(R.quat_to_matrix(rod.get("quat").split()) @ turn)))
+        end.set("pos", _fmt(offset * scale))
+        if i == 6:  # the head must stay level as its parent rod tilts
+            end.set("quat", _fmt(_quat(turn.T @ R.quat_to_matrix(end.get("quat").split()))))
+
+        geom = rod.find("geom[@mesh='stewart_link_rod']")
+        geom.set("pos", _fmt(np.fromstring(geom.get("pos"), sep=" ") * scale))
+        inertial = rod.find("inertial")
+        inertial.set("mass", f"{float(inertial.get('mass')) * scale:.9g}")
+        inertial.set("pos", _fmt(np.fromstring(inertial.get("pos"), sep=" ") * scale))
+        # Stretch the second moment along the rod, which is not always the body's X axis.
+        xx, yy, zz, xy, xz, yz = np.fromstring(inertial.get("fullinertia"), sep=" ")
+        inertia = np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
+        moment = np.trace(inertia) / 2 * np.eye(3) - inertia
+        stretch = np.eye(3) + (scale - 1) * np.outer(axis, axis)
+        moment = scale * stretch @ moment @ stretch.T
+        inertia = np.trace(moment) * np.eye(3) - moment
+        inertial.set("fullinertia", _fmt([*inertia.diagonal(), inertia[0, 1], inertia[0, 2], inertia[1, 2]]))
+
+
+def build(rod_mm=None):
     tree = ET.parse(R.MJCF)
     root = tree.getroot()
     root.set("model", "reachy_mini_hobby_a")
     root.find("compiler").set("meshdir", str(Path("..") / "reference" / "mjcf" / "assets"))
     bodies = {b.get("name"): b for b in root.iter("body") if b.get("name")}
+    if rod_mm is not None:
+        resize_rods(root, bodies, rod_mm)
 
     # the MG90S class, on every actuated joint and its actuator
     defaults = root.find("default")
@@ -268,4 +307,7 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description="Build the option A physics model.")
+    parser.add_argument("--calibration", type=Path, help="read rod_mm from this calibration JSON")
+    calibration = parser.parse_args().calibration
+    build(float(json.loads(calibration.read_text(encoding="utf-8"))["rod_mm"]) if calibration else None)
